@@ -21,15 +21,18 @@ export const nombreBicho = i => BICHOS[i];
 export const bicho = (i, fantasma = false) => `<img class="bicho" src="img/${i % NUM_BICHOS}${fantasma ? 'f' : ''}.webp" alt="${BICHOS[i % NUM_BICHOS]}" width="360" height="360" draggable="false">`;
 // Se cargan desde el principio para que no parpadeen en plena partida.
 export const precargar = () => BICHOS.forEach((_, i) => ['', 'f'].forEach(f => { new Image().src = `img/${i}${f}.webp`; }));
+export const precargarDibujos = () => Object.keys(TAM).forEach(n => { new Image().src = `img/${n}.webp`; });
 
-// La condesa Penumbra: el fantasma más dramático de la mansión.
-export const CONDESA = `<svg class="condesa" viewBox="0 0 200 240" aria-hidden="true">
-<path d="M100 120C52 120 34 170 28 240q12-9 24 0 12-9 24 0 12-9 24 0 12-9 24 0 12-9 24 0 12-9 24 0c-6-70-24-120-72-120z" fill="#6b5bb8"/>
-<path d="M58 150 38 92l44 30zM142 150l20-58-44 30z" fill="#3b2d78"/>
-<path d="M100 2C62 2 54 34 60 72h80C146 34 138 2 100 2z" fill="#f3efff"/><path d="M82 10q-12 24-8 54M100 6v50M118 10q12 24 8 54" fill="none" stroke="#c9bff0" stroke-width="4" stroke-linecap="round"/>
-<ellipse cx="100" cy="84" rx="35" ry="41" fill="#cfd8ff"/><path d="M66 74q8-28 34-28t34 28q-16-14-34-14T66 74z" fill="#f3efff"/>
-<path d="M77 70q8-7 16-2M107 68q8-5 16 2" fill="none" stroke="#2b2150" stroke-width="3.5" stroke-linecap="round"/>
-<circle class="ojo" cx="86" cy="82" r="5.5" fill="#2b2150"/><circle class="ojo" cx="114" cy="82" r="5.5" fill="#2b2150"/>
-<path d="M86 101q14 13 28 0z" fill="#d8416b"/><circle cx="118" cy="96" r="2.2" fill="#2b2150"/>
-<circle cx="100" cy="142" r="8" fill="#ffcb3d" stroke="#2b2150" stroke-width="3"/>
-<path d="M150 178h16v42h-16z" fill="#f4e7c6"/><path class="fuego" d="M158 146q15 18 0 30-15-12 0-30z" fill="#ffb02e"/></svg>`;
+// Dibujos de los juegos: img/<nombre>.webp, con su tamaño para que nada brinque al cargar.
+const TAM = {'condesa0': [229, 280], 'condesa1': [228, 280], 'condesa2': [229, 284], 'condesa3': [227, 284], 'vela': [186, 291], 'vela-off': [174, 291], 'puerta': [218, 261], 'puerta-abierta': [239, 278], 'polilla': [294, 226], 'luna': [235, 235], 'campana': [256, 256], 'sombrero': [252, 252], 'rosa': [260, 260], 'buho': [285, 285], 'llave': [263, 263], 'sol': [268, 286], 'papel': [180, 194], 'chispa': [190, 207], 'corona': [178, 182], 'risa': [198, 191], 'confeti': [172, 191]};
+export const dibujo = (n, clase = '', alt = '') => `<img class="dibujo ${clase}" src="img/${n}.webp" alt="${alt}" width="${TAM[n][0]}" height="${TAM[n][1]}" draggable="false">`;
+// Caras de la condesa Penumbra: 0 aburrida, 1 con malas intenciones, 2 ofendida, 3 riéndose de ti.
+export const condesa = (cara = 0) => dibujo('condesa' + cara, 'condesa', 'Condesa Penumbra');
+
+// Títulos hechos con letras y dibujos propios.
+const TITULOS = {
+  todos: ['Todos a Jugar', 'T<i class="ojazo"></i>d<i class="ojazo dos"></i>s a Jugar'],
+  chispa: ['Pura Chispa', `Pura Ch<span class="punto">\u0131${dibujo('chispa')}</span>spa`],
+  vela: ['La Última Vela', `LA ÚLT${dibujo('vela')}MA VELA`],
+};
+export const titulo = k => `<span class="logo logo-${k}" role="img" aria-label="${TITULOS[k][0]}"><span aria-hidden="true">${TITULOS[k][1]}</span></span>`;

@@ -1,5 +1,5 @@
 // Pura Chispa: escribe algo gracioso y que el grupo vote.
-import { esc, mezclar, uno, bicho, plano } from './comun.js';
+import { esc, mezclar, uno, bicho, plano, dibujo, titulo } from './comun.js';
 import { FRASES, PALABRAS, REFRANES } from './contenido.js';
 
 const LARGO = 60;
@@ -79,7 +79,7 @@ export default {
       d.par.forEach((j, i) => suma(j, premio[i]));
       const gana = premio[0] === premio[1] ? -1 : premio[0] > premio[1] ? 0 : 1;
       M.pinta(cuerpo([0, 1].map(i => i === gana ? 'gana' : ''), [0, 1].map(i => autor(d.par[i], premio[i]) + `<div class="votos">${votos[i].map(j => bicho(j.av)).join('')}</div>`))
-        + (chispazo ? '<div class="chispazo">¡Chispazo! Votación unánime</div>' : ''));
+        + (chispazo ? `<div class="chispazo">${dibujo('chispa')}¡Chispazo! Votación unánime</div>` : ''));
       M.suena(chispazo ? 'final' : 'bien');
       await M.pausa(chispazo ? 8 : 6.5);
     }
@@ -105,12 +105,13 @@ export default {
       pinta(true); M.suena('bien'); await M.pausa(11);
     }
 
+    M.pinta(`<h1>${titulo('chispa')}</h1>${dibujo('risa', 'media')}`); M.celulares({ tipo: 'espera', titulo: 'Prepárate', texto: 'Ve pensando en algo gracioso.' }); M.suena('final'); await M.pausa(3.5);
     await ronda(1); await marcador('Así vamos');
     await ronda(2); await marcador('Así vamos');
     await refran();
     const max = Math.max(...puntos.values()), g = J.filter(j => puntos.get(j.id) === max);
     M.celulares(j => ({ tipo: 'espera', titulo: g.includes(j) ? '¡Ganaste!' : 'Fin del juego', texto: `Hiciste ${puntos.get(j.id)} puntos.` }));
-    M.pinta(`<h1>${g.length > 1 ? 'Empate de chispas' : 'Pura chispa'}</h1><div class="fila podio">${g.map(j => M.persona(j)).join('')}</div><p>${max} puntos</p>`);
+    M.pinta(`<h1>${g.length > 1 ? 'Empate de chispas' : 'Pura chispa'}</h1><div class="fila podio gana-todo">${dibujo('confeti', 'papelitos')}${dibujo('confeti', 'papelitos der')}${g.map(j => M.persona(j)).join('')}</div><p>${max} puntos</p>`);
     M.suena('final'); M.di('¡Ganó ' + g.map(j => j.nombre).join(' y ') + '!');
     await M.pausa(8); await marcador('Marcador final', 12);
   },

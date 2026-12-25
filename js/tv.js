@@ -1,5 +1,5 @@
 // La TV manda: guarda el estado de la partida y le dice a cada celular qué mostrar.
-import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, pantallaDespierta } from './comun.js';
+import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, pantallaDespierta } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import chispa from './chispa.js';
@@ -82,13 +82,36 @@ function suena(n) {
   }
 }
 addEventListener('pointerdown', () => { audio ??= new AudioContext(); audio.resume(); pantallaDespierta(); });
-function di(texto) {
+let hablando = null;
+// La condesa habla grave y despacio; en lo demás se usa la voz normal.
+function di(texto, quien) {
   if (!voz || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const v = speechSynthesis.getVoices().filter(x => x.lang.startsWith('es'));
   const u = new SpeechSynthesisUtterance(texto.replace(/<[^>]+>|&#\d+;|[«»…]/g, ' '));
   u.lang = 'es-MX'; u.voice = v.find(x => /MX|US|419|CO|AR|CR/.test(x.lang)) ?? v[0] ?? null;
+  if (quien === 'condesa') { u.pitch = .2; u.rate = .78; }
+  hablando = new Promise(ok => { u.onend = u.onerror = ok; setTimeout(ok, 2500 + texto.length * 130); });
   speechSynthesis.speak(u);
+}
+// Tormenta de fondo para la mansión: viento, un zumbido grave y truenos.
+let tormenta = null;
+function ambiente(si) {
+  if (tormenta) { const { sal, fuentes, reloj } = tormenta; clearInterval(reloj); sal.gain.setTargetAtTime(0, audio.currentTime, .4); setTimeout(() => fuentes.forEach(f => f.stop()), 2500); tormenta = null; }
+  if (!si || !sonido || !audio) return;
+  const sal = audio.createGain(), fuentes = []; sal.gain.value = 0; sal.gain.setTargetAtTime(1, audio.currentTime, 2); sal.connect(audio.destination);
+  const ruido = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate), d = ruido.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const soplo = (frec, vol, bucle) => {
+    const f = audio.createBufferSource(), b = audio.createBiquadFilter(), g = audio.createGain();
+    f.buffer = ruido; f.loop = bucle; b.type = bucle ? 'bandpass' : 'lowpass'; b.frequency.value = frec; b.Q.value = bucle ? 5 : 1; g.gain.value = vol;
+    f.connect(b).connect(g).connect(sal); f.start(); return { f, b, g };
+  };
+  const osc = (frec, destino, vol) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = frec; g.gain.value = vol; o.connect(g).connect(destino); o.start(); fuentes.push(o); };
+  const viento = soplo(420, .09, true); fuentes.push(viento.f); osc(.09, viento.b.frequency, 190);
+  osc(55, sal, .05); osc(58.3, sal, .04); // dos notas que chocan un poco
+  const trueno = () => { const { f, b, g } = soplo(160, 0, false), t = audio.currentTime; g.gain.linearRampToValueAtTime(.55, t + .06); g.gain.exponentialRampToValueAtTime(.001, t + 3.4); b.frequency.exponentialRampToValueAtTime(45, t + 3); };
+  trueno(); tormenta = { sal, fuentes, reloj: setInterval(trueno, 38000) };
 }
 
 // ---------- Herramientas que usan los juegos ----------
@@ -116,6 +139,13 @@ document.fonts?.ready.then(ajusta);
 async function pausa(seg) {
   const p = partida; vivo(p);
   await new Promise(ok => { const t = setTimeout(ok, seg * 1000); despertar = () => { clearTimeout(t); ok(); }; });
+  despertar = null; vivo(p);
+}
+// No interrumpe a quien esté hablando (el botón Saltar sí).
+async function hastaCallar() {
+  const p = partida; vivo(p);
+  if (!voz || !hablando) return;
+  await new Promise(ok => { despertar = () => { speechSynthesis.cancel(); ok(); }; hablando.then(ok); });
   despertar = null; vivo(p);
 }
 // Pone la misma vista (o una por jugador) en los celulares.
@@ -154,7 +184,7 @@ function sacar(banco, clave, n, propios = []) {
 }
 const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}<span>${esc(j.nombre)}</span></div>`;
 const M = {
-  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, persona,
+  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, hastaCallar, ambiente, persona,
   frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []),
   marcaListo: j => document.querySelector(`#mesa .persona[data-id="${CSS.escape(j.id)}"]`)?.classList.replace('falta', 'listo'),
 };
@@ -162,17 +192,17 @@ const M = {
 // ---------- Sala de espera ----------
 function lobby() {
   if (partida) return;
-  document.body.classList.remove('noche');
+  document.body.classList.remove('noche'); if (tormenta) ambiente(false);
   reloj(0);
   const url = new URL('./', location.href); url.search = '?sala=' + codigo;
   const q = qrcode(0, 'M'); q.addData(url.href); q.make();
   const n = jugadores.length;
-  pinta(`<h1>Todos a Jugar</h1>
+  pinta(`<h1>${titulo('todos')}</h1>
   <div class="lobby"><div class="tarjeta qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<b>${codigo}</b><small>Escanea con tu celular</small></div>
   <div class="gente">${Array.from({ length: MAX }, (_, i) => jugadores[i]
     ? `<button class="persona" data-fuera="${esc(jugadores[i].id)}" title="Sacar a ${esc(jugadores[i].nombre)}">${bicho(jugadores[i].av)}<span>${esc(jugadores[i].nombre)}</span></button>`
     : '<div class="persona vacia"></div>').join('')}</div></div>
-  <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${g.nombre}</b>${g.lema} ${n < g.min ? `<br><strong>Desde ${g.min} jugadores.</strong>` : ''}</button>`).join('')}</div>`);
+  <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${titulo(k)}</b>${g.lema} ${n < g.min ? `<br><strong>Desde ${g.min} jugadores.</strong>` : ''}</button>`).join('')}</div>`);
   celulares(j => j === jugadores[0]
     ? { tipo: 'opciones', titulo: '¿Qué jugamos?', nota: n < 2 ? 'Faltan más jugadores.' : 'Cuando estén todos, elige.', opciones: Object.entries(JUEGOS).filter(([, g]) => n >= g.min).map(([v, g]) => ({ v, t: g.nombre })) }
     : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jugadores[0]?.nombre} elige el juego.` });
@@ -198,7 +228,7 @@ $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la s
 $('#b-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 const alterna = (b, v, t) => { b.setAttribute('aria-pressed', v); b.textContent = t; };
 $('#b-voz').onclick = e => { voz = !voz; if (!voz) window.speechSynthesis?.cancel(); alterna(e.target, voz, 'Voz: ' + (voz ? 'sí' : 'no')); di('Hola, familia'); };
-$('#b-son').onclick = e => { sonido = !sonido; alterna(e.target, sonido, 'Sonido: ' + (sonido ? 'sí' : 'no')); };
+$('#b-son').onclick = e => { sonido = !sonido; ambiente(document.body.classList.contains('noche')); alterna(e.target, sonido, 'Sonido: ' + (sonido ? 'sí' : 'no')); };
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();
 $('#b-frases').onclick = () => {
@@ -214,5 +244,5 @@ $('#g-frases').onclick = () => {
   $('#d-frases').close();
 };
 addEventListener('beforeunload', e => { if (partida) e.preventDefault(); });
-precargar();
+precargar(); precargarDibujos();
 lobby();

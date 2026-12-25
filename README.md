@@ -17,7 +17,7 @@ Juegos de fiesta originales, en español, para jugar en familia: una pantalla gr
 
 La primera persona en entrar elige el juego desde su celular (también se puede desde la TV). En la barra de la TV:
 
-- **Voz** lee las preguntas en voz alta, si el navegador tiene una voz en español.
+- **Voz** lee las preguntas en voz alta, si el navegador tiene una voz en español. La condesa habla más grave y despacio, con tormenta de fondo.
 - **Tiempo: con calma** da 70 % más de tiempo.
 - **Nuestras preguntas** guarda frases y trivia de la familia en ese navegador; salen primero.
 - **Saltar** no espera a los que faltan.
@@ -45,7 +45,7 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `js/tv.js` | Sala, turnos, relojes, sonido. La TV decide todo. |
 | `js/chispa.js`, `js/vela.js` | Las reglas de cada juego. |
 | `js/cel.js` | Lo que ve y manda cada celular. |
-| `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. |
+| `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
 | `js/red.js` | Conexión con Supabase. |
 
-Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Lilita One, Asap y Patrick Hand (SIL OFL).
+Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Climate Crisis, Dela Gothic One, Abril Fatface, Bricolage Grotesque, Asap y Patrick Hand (SIL OFL).

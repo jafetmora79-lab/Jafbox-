@@ -6,7 +6,7 @@ body{--c:44px;min-height:100dvh;display:flex;flex-direction:column}
 @keyframes baja{to{transform:scaleX(0)}}
 #aviso{background:var(--tomate);color:#fff;text-align:center;padding:8px 16px;font-weight:700}
 main{flex:1;width:100%;max-width:520px;margin:auto;padding:20px 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;justify-content:center}
-main>h1{color:#fff;font-size:2.7rem;text-align:center;text-shadow:0 4px 0 var(--tinta)}
+main>h1{color:#fff;font-size:min(8.6vw,2.5rem);text-align:center;text-shadow:0 4px 0 var(--tinta)}
 .hoja{background:var(--papel);border-radius:18px;padding:20px;box-shadow:0 6px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;gap:14px}
 .hoja h2{font-size:1.55rem}.hoja p{line-height:1.4}
 label{font-weight:700;display:flex;flex-direction:column;gap:6px}
@@ -23,6 +23,7 @@ mark{background:var(--maiz);padding:0 .2em;border-radius:4px}
 .teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.teclas button{font-size:2.3rem;min-height:76px;border:3px solid var(--tinta);border-radius:12px;background:var(--papel)}
 .puesto{font-size:2rem;min-height:2.8rem;letter-spacing:4px;text-align:center}
 .reparto{display:grid;grid-template-columns:1fr 48px 34px 48px;gap:8px;align-items:center;border-top:1px solid #d9ceb2;padding-top:10px;font:1.3rem Mano}
-.reparto span{overflow-wrap:anywhere}.reparto b{text-align:center;font:1.5rem Lilita}.reparto button{height:48px;border:2px solid var(--tinta);border-radius:10px;background:var(--maiz);font:700 1.5rem Asap}.reparto button:disabled{opacity:.3}
+.reparto span{overflow-wrap:anywhere}.reparto b{text-align:center;font:1.5rem Brico}.reparto button{height:48px;border:2px solid var(--tinta);border-radius:10px;background:var(--maiz);font:700 1.5rem Asap}.reparto button:disabled{opacity:.3}
 .apretar{width:220px;height:220px;border-radius:50%;align-self:center;font-size:1.6rem}
 .grande{text-align:center;align-items:center}.grande .bicho{width:130px}
+.teclas img{width:58px;height:58px}.puesto{display:flex;justify-content:center;align-items:center}.puesto img{width:44px;height:44px}

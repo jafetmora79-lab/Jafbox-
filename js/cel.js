@@ -1,5 +1,5 @@
 // El celular solo muestra lo que la TV le pide y manda la respuesta.
-import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, pantallaDespierta } from './comun.js';
+import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, dibujo, titulo, pantallaDespierta } from './comun.js';
 import { conectar } from './red.js';
 
 const q = new URLSearchParams(location.search);
@@ -15,7 +15,7 @@ const aviso = t => { $('#aviso').hidden = !t; $('#aviso').textContent = t || '';
 
 function inicio() {
   $('#yo').hidden = $('#reloj').hidden = true;
-  app.innerHTML = `<h1>Todos a Jugar</h1><form class="hoja">
+  app.innerHTML = `<h1>${titulo('todos')}</h1><form class="hoja">
   <label>Código de la sala<input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" required value="${esc((q.get('sala') ?? '').slice(0, 4))}"></label>
   <label>Tu nombre<input id="nombre" maxlength="12" autocomplete="off" required value="${esc(mem.nombre)}"></label>
   <div class="bichos" role="group" aria-label="Tu personaje">${Array.from({ length: NUM_BICHOS }, (_, i) => `<button type="button" data-b="${i}" aria-label="${nombreBicho(i)}" aria-pressed="${i === mem.av}">${bicho(i)}</button>`).join('')}</div>
@@ -103,8 +103,8 @@ const VISTAS = {
   },
   secuencia: v => {
     const r = [];
-    app.innerHTML = `<div class="hoja"><h2>${esc(v.titulo)}</h2><div class="puesto"></div></div><div class="teclas">${v.simbolos.map((s, i) => `<button data-i="${i}">${s}</button>`).join('')}</div><button class="opc" id="borra">Borrar el último</button>`;
-    const p = () => { app.querySelector('.puesto').textContent = r.map(i => v.simbolos[i]).join('') + '·'.repeat(v.n - r.length); }; p();
+    app.innerHTML = `<div class="hoja"><h2>${esc(v.titulo)}</h2><div class="puesto"></div></div><div class="teclas">${v.simbolos.map((s, i) => `<button data-i="${i}" aria-label="${s}">${dibujo(s)}</button>`).join('')}</div><button class="opc" id="borra">Borrar el último</button>`;
+    const p = () => { app.querySelector('.puesto').innerHTML = r.map(i => dibujo(v.simbolos[i])).join('') + '·'.repeat(v.n - r.length); }; p();
     app.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { if (r.length >= v.n) return; r.push(+b.dataset.i); p(); if (r.length === v.n) manda(r); }; });
     $('#borra').onclick = () => { r.pop(); p(); };
   },
