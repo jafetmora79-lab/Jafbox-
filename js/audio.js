@@ -17,7 +17,10 @@ export function suena(n) {
   }
 }
 // Los navegadores solo dejan sonar después de un toque o clic.
-export function despiertaAudio() { audio ??= new AudioContext(); audio.resume(); }
+export function despiertaAudio() {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: suena aunque esté en silencio
+  audio ??= new AudioContext(); audio.resume(); pidePermiso();
+}
 
 // Ajustes de voz, compartidos entre el laboratorio y el juego por medio del navegador.
 export const VOZ_BASE = { nombre: '', condesaTono: .2, condesaRitmo: .78, normalTono: 1, normalRitmo: 1 };
@@ -26,17 +29,28 @@ export const guardaVoz = a => { try { localStorage.setItem('voz', JSON.stringify
 export const voces = () => (window.speechSynthesis?.getVoices() ?? []).filter(v => v.lang.startsWith('es'));
 
 // ---------- Grabaciones ----------
-const cintas = new Map(); let turno = 0, cinta = null;
+// Un solo reproductor: así basta un toque para que el navegador le dé permiso de sonar durante toda la partida.
+const boca = new Audio(), cintas = new Map(); let turno = 0, permiso = false;
+const SILENCIO = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+function pidePermiso() {
+  if (permiso || !boca.paused) return;
+  boca.src = SILENCIO; boca.play().then(() => { permiso = true; }).catch(() => { /* se intenta en el siguiente toque */ });
+}
 function carga(t, quien) {
   const k = clave(t, quien);
-  if (!cintas.has(k)) cintas.set(k, fetch(`voz/${k}.mp3`).then(r => { if (!r.ok) throw new Error('Falta la grabación ' + k); return r.arrayBuffer(); }).then(b => audio.decodeAudioData(b)).catch(e => { cintas.delete(k); throw e; }));
+  if (!cintas.has(k)) cintas.set(k, fetch(`voz/${k}.mp3`).then(r => { if (!r.ok) throw new Error('Falta la grabación ' + k); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { cintas.delete(k); throw e; }));
   return cintas.get(k);
 }
-export const precargaVoz = (textos, quien) => { if (audio && opciones.voz) textos.filter(t => grabada(t, quien)).forEach(t => carga(t, quien).catch(() => {})); };
+export const precargaVoz = (textos, quien) => { if (opciones.voz) textos.filter(t => grabada(t, quien)).forEach(t => carga(t, quien).catch(() => {})); };
 async function reproduce(partes, quien, yo) {
-  for (const b of await Promise.all(partes.map(t => carga(t, quien)))) {
+  for (const url of await Promise.all(partes.map(t => carga(t, quien)))) {
     if (yo !== turno) return;
-    await new Promise(ok => { cinta = audio.createBufferSource(); cinta.buffer = b; cinta.connect(audio.destination); cinta.onended = ok; setTimeout(ok, b.duration * 1000 + 1500); cinta.start(); });
+    boca.src = url;
+    let listo; const fin = new Promise((ok, mal) => { listo = ok; boca.onended = boca.onpause = ok; boca.onerror = () => mal(new Error('No se pudo reproducir')); });
+    fin.catch(() => {});
+    try { await boca.play(); } catch (e) { if (yo !== turno) return; throw e; }
+    setTimeout(listo, (boca.duration || 15) * 1000 + 1500); // por si el navegador no avisa que terminó
+    await fin;
   }
 }
 // quien: 'condesa' o 'chispa' (el presentador). Usa sus grabaciones y, si falta alguna, la voz del navegador.
@@ -44,8 +58,7 @@ async function reproduce(partes, quien, yo) {
 export function di(texto, quien, partes = [texto]) {
   if (!opciones.voz) return;
   calla();
-  if (quien && !audio) despiertaAudio();
-  if (quien && audio && partes.every(t => grabada(t, quien))) {
+  if (quien && partes.every(t => grabada(t, quien))) {
     const yo = turno;
     hablando = reproduce(partes, quien, yo).catch(() => { if (yo === turno) { habla(texto, quien); return hablando; } });
   } else habla(texto, quien);
@@ -61,7 +74,7 @@ export function habla(texto, quien) {
   hablando = new Promise(ok => { u.onend = u.onerror = ok; setTimeout(ok, 2500 + texto.length * 100 / u.rate); });
   speechSynthesis.speak(u);
 }
-export function calla() { turno++; try { cinta?.stop(); } catch { /* aún no empezaba */ } cinta = null; window.speechSynthesis?.cancel(); }
+export function calla() { turno++; boca.pause(); window.speechSynthesis?.cancel(); }
 export const finDeVoz = () => (opciones.voz && hablando) || Promise.resolve();
 
 // Tormenta de fondo para la mansión: viento, un zumbido grave y truenos.

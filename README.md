@@ -38,6 +38,14 @@ CARTESIA_KEY=tu-clave node herramientas/graba.mjs
 
 Solo graba lo que falta y borra lo que ya no se usa. **Nunca** guardes la clave en el repositorio.
 
+### Publicar cambios
+
+Después de tocar algo en `js/` o `css/`, y antes de subirlo, corre esto para que ningún navegador mezcle archivos viejos con nuevos:
+
+```bash
+node herramientas/version.mjs
+```
+
 ## Probar sin juntar a nadie
 
 En la TV, toca **Probar**:
