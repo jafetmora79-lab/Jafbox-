@@ -3,9 +3,9 @@ import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, nombreBicho, pantallaDes
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import chispa from './chispa.js';
-import velorio from './velorio.js';
+import vela from './vela.js';
 
-const MAX = 8, JUEGOS = { chispa, velorio };
+const MAX = 8, JUEGOS = { chispa, vela };
 const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
 
@@ -167,15 +167,15 @@ function lobby() {
   const url = new URL('./', location.href); url.search = '?sala=' + codigo;
   const q = qrcode(0, 'M'); q.addData(url.href); q.make();
   const n = jugadores.length;
-  pinta(`<h1>La Sobremesa</h1>
-  <div class="lobby"><div class="servilleta qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<b>${codigo}</b><small>Escanea con tu celular</small></div>
+  pinta(`<h1>Todos a Jugar</h1>
+  <div class="lobby"><div class="tarjeta qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<b>${codigo}</b><small>Escanea con tu celular</small></div>
   <div class="gente">${Array.from({ length: MAX }, (_, i) => jugadores[i]
     ? `<button class="persona" data-fuera="${esc(jugadores[i].id)}" title="Sacar a ${esc(jugadores[i].nombre)}">${bicho(jugadores[i].av)}<span>${esc(jugadores[i].nombre)}</span></button>`
     : '<div class="persona vacia"></div>').join('')}</div></div>
   <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${g.nombre}</b>${g.lema} ${n < g.min ? `<br><strong>Desde ${g.min} jugadores.</strong>` : ''}</button>`).join('')}</div>`);
   celulares(j => j === jugadores[0]
     ? { tipo: 'opciones', titulo: '¿Qué jugamos?', nota: n < 2 ? 'Faltan más jugadores.' : 'Cuando estén todos, elige.', opciones: Object.entries(JUEGOS).filter(([, g]) => n >= g.min).map(([v, g]) => ({ v, t: g.nombre })) }
-    : { tipo: 'espera', titulo: '¡Ya estás en la mesa!', texto: `${jugadores[0]?.nombre} elige el juego.` });
+    : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jugadores[0]?.nombre} elige el juego.` });
 }
 async function jugar(k) {
   if (partida || jugadores.length < JUEGOS[k].min) return;

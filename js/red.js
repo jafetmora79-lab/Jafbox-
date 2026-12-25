@@ -6,7 +6,7 @@ export const enLinea = Boolean(SUPABASE_URL && SUPABASE_CLAVE);
 
 // alEstado(true|false) avisa cuando la conexión sube o baja.
 export function conectar(codigo, alRecibir, alEstado = () => {}) {
-  const nombre = 'sobremesa-' + codigo;
+  const nombre = 'todosajugar-' + codigo;
   if (!enLinea) {
     const c = new BroadcastChannel(nombre);
     c.onmessage = e => alRecibir(e.data);

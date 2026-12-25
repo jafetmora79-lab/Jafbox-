@@ -14,7 +14,7 @@ export async function pantallaDespierta() {
   try { await navigator.wakeLock?.request('screen'); } catch { /* no es indispensable */ }
 }
 
-// Ocho bichos de colores. Cada uno: nombre, piel, manchas, orejas/cuernos y boca.
+// Ocho bichos de colores. Cada uno: nombre, piel, mejillas, orejas/cuernos y boca.
 const BICHOS = [
   ['Gato',   '#f2603c', '#ffd34d', '<path d="M18 48 20 10 46 26zM82 48 80 10 54 26z"/>', '<path d="M42 66q4 6 8 0q4 6 8 0" class="l"/><path d="M12 60h14M12 68h13M88 60H74M88 68H75" class="l"/>'],
   ['Búho',   '#7a4fc4', '#5fe0c0', '<path d="M16 40 14 12 40 24zM84 40 86 12 60 24z"/>', '<path d="M44 58h12l-6 13z" fill="#ffb02e"/>'],
@@ -32,16 +32,17 @@ export function bicho(i, triste = false) {
   const ojos = triste
     ? '<path d="m29 42 10 10m0-10L29 52M61 42l10 10m0-10L61 52" class="l"/>'
     : '<circle cx="34" cy="47" r="9" fill="#fff"/><circle cx="66" cy="47" r="9" fill="#fff"/><circle cx="36" cy="48" r="4.5" fill="#22172b"/><circle cx="64" cy="48" r="4.5" fill="#22172b"/>';
-  return `<svg class="bicho" viewBox="0 -4 100 104" role="img" aria-label="${n}"><g fill="${piel}">${orejas}</g><path d="M50 20c26 0 37 17 37 38S72 92 50 92 13 79 13 58s11-38 37-38z" fill="${piel}"/><g fill="${mancha}"><circle cx="50" cy="29" r="4"/><circle cx="40" cy="33" r="2.5"/><circle cx="60" cy="33" r="2.5"/><circle cx="22" cy="64" r="3.5"/><circle cx="78" cy="64" r="3.5"/><circle cx="26" cy="73" r="2.5"/><circle cx="74" cy="73" r="2.5"/></g>${ojos}${boca}</svg>`;
+  return `<svg class="bicho" viewBox="0 -4 100 104" role="img" aria-label="${n}"><g fill="${piel}">${orejas}</g><path d="M50 20c26 0 37 17 37 38S72 92 50 92 13 79 13 58s11-38 37-38z" fill="${piel}"/><g fill="${mancha}" opacity=".75"><ellipse cx="22" cy="64" rx="6" ry="4"/><ellipse cx="78" cy="64" rx="6" ry="4"/></g>${ojos}${boca}</svg>`;
 }
 
-// Doña Remedios: la señora que organiza el velorio.
-export const DONA = `<svg class="dona" viewBox="0 0 200 240" aria-hidden="true">
-<path d="M100 8C48 8 34 60 30 120L10 240h180l-20-120C166 60 152 8 100 8z" fill="#191022"/>
-<path d="M100 34c-30 0-42 22-42 52s16 52 42 52 42-22 42-52-12-52-42-52z" fill="#c9a58e"/>
-<path d="M58 78c2-30 18-46 42-46s40 16 42 46c-16-22-28-26-42-26s-26 4-42 26z" fill="#d9d4de"/>
-<g fill="none" stroke="#191022" stroke-width="3.5" stroke-linecap="round"><circle cx="81" cy="86" r="13"/><circle cx="119" cy="86" r="13"/><path d="M94 86h12M84 117q18 9 34-3M70 66l18 3M130 64l-18 6"/></g>
-<circle class="ojo" cx="83" cy="87" r="4.5" fill="#ffb347"/><circle class="ojo" cx="121" cy="87" r="4.5" fill="#ffb347"/>
-<path d="M34 170q66 34 132 0" fill="none" stroke="#54405f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
-<path d="M76 184h42l-5 34H81z" fill="#e8e2d2"/><path d="M118 192q16 0 12 13-4 9-15 6" fill="none" stroke="#e8e2d2" stroke-width="5"/>
-<path class="vapor" d="M90 178q-6-8 0-15t0-15M104 178q-6-8 0-15t0-15" fill="none" stroke="#e8e2d2" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>`;
+// La condesa Penumbra: el fantasma más dramático de la mansión.
+export const CONDESA = `<svg class="condesa" viewBox="0 0 200 240" aria-hidden="true">
+<path d="M100 120C52 120 34 170 28 240q12-9 24 0 12-9 24 0 12-9 24 0 12-9 24 0 12-9 24 0 12-9 24 0c-6-70-24-120-72-120z" fill="#6b5bb8"/>
+<path d="M58 150 38 92l44 30zM142 150l20-58-44 30z" fill="#3b2d78"/>
+<path d="M100 2C62 2 54 34 60 72h80C146 34 138 2 100 2z" fill="#f3efff"/><path d="M82 10q-12 24-8 54M100 6v50M118 10q12 24 8 54" fill="none" stroke="#c9bff0" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="100" cy="84" rx="35" ry="41" fill="#cfd8ff"/><path d="M66 74q8-28 34-28t34 28q-16-14-34-14T66 74z" fill="#f3efff"/>
+<path d="M77 70q8-7 16-2M107 68q8-5 16 2" fill="none" stroke="#2b2150" stroke-width="3.5" stroke-linecap="round"/>
+<circle class="ojo" cx="86" cy="82" r="5.5" fill="#2b2150"/><circle class="ojo" cx="114" cy="82" r="5.5" fill="#2b2150"/>
+<path d="M86 101q14 13 28 0z" fill="#d8416b"/><circle cx="118" cy="96" r="2.2" fill="#2b2150"/>
+<circle cx="100" cy="142" r="8" fill="#ffcb3d" stroke="#2b2150" stroke-width="3"/>
+<path d="M150 178h16v42h-16z" fill="#f4e7c6"/><path class="fuego" d="M158 146q15 18 0 30-15-12 0-30z" fill="#ffb02e"/></svg>`;

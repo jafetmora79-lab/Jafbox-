@@ -1,9 +1,9 @@
-# La Sobremesa
+# Todos a Jugar
 
 Juegos de fiesta originales, en español, para jugar en familia: una pantalla grande (TV o computadora) y cada quien con su celular. Sin instalar nada. De 2 a 8 jugadores.
 
 - **Pura Chispa** (3 a 8): escribe la respuesta más graciosa y gana los votos. Dos rondas de duelos, la segunda con palabra obligada, y un final donde todos rompen el mismo refrán.
-- **El Velorio** (2 a 8): trivia con doña Remedios. Si fallas, defiendes tu vela en una prueba. Quien se queda sin velas sigue jugando como ánima y puede ganar en la caminata al amanecer.
+- **La Última Vela** (2 a 8): trivia en una mansión a oscuras con la condesa Penumbra. Si fallas, defiendes tu vela en una prueba. Quien se queda sin velas sigue jugando como fantasma y puede ganar en la caminata al amanecer.
 
 ## Ponerlo en marcha
 
@@ -26,7 +26,7 @@ Para sacar a alguien, haz clic en su dibujo en la sala. Si un celular se recarga
 
 ## Agregar contenido
 
-Todo está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por un nombre de la mesa.
+Todo está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por el nombre de un jugador.
 
 ## Probar sin internet
 
@@ -43,8 +43,8 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | Archivo | Qué hace |
 | --- | --- |
 | `js/tv.js` | Sala, turnos, relojes, sonido. La TV decide todo. |
-| `js/chispa.js`, `js/velorio.js` | Las reglas de cada juego. |
+| `js/chispa.js`, `js/vela.js` | Las reglas de cada juego. |
 | `js/cel.js` | Lo que ve y manda cada celular. |
 | `js/red.js` | Conexión con Supabase. |
 
-Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Sansita Swashed, Asap y Patrick Hand (SIL OFL).
+Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Lilita One, Asap y Patrick Hand (SIL OFL).

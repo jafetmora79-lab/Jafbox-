@@ -2,18 +2,18 @@
 // {jugador} se reemplaza por el nombre de alguien de la partida.
 
 export const FRASES = `Lo peor que puede gritar tu mamá desde la cocina
-El verdadero ingrediente secreto de la abuela
-Una excusa creíble para no ir al bautizo
+El verdadero ingrediente secreto de la receta familiar
+Una excusa creíble para no ir a una boda
 Lo que {jugador} hace cuando cree que nadie lo ve
-El nombre perfecto para un puesto de tacos embrujado
+El nombre perfecto para un restaurante embrujado
 Lo primero que haría {jugador} si fuera presidente
-Mala frase para romper el hielo en un velorio
+Mala frase para romper el hielo en un ascensor
 El regalo de intercambio que nadie quiere recibir
-Lo que de verdad hay dentro de la lata de galletas danesas
+Lo que de verdad hay dentro de el cajón de los cables viejos
 Un nuevo sabor de papitas que sería un fracaso total
 La señal inequívoca de que la fiesta ya se terminó
 Lo que el perro cuenta de ti a los otros perros
-Título de la telenovela sobre la vida de {jugador}
+Título de la película sobre la vida de {jugador}
 Algo que no deberías decir en el altar
 La peor cosa para gritar en un avión
 Lo que tu tío dice que inventó él primero
@@ -22,12 +22,12 @@ Lo que {jugador} tiene escondido debajo de la cama
 El peor consejo para una primera cita
 Una mala razón para llamar a emergencias
 Lo que dice la nota que dejó el ratón de los dientes
-El nombre de la banda de cumbia de {jugador}
+El nombre de la banda de rock de {jugador}
 Un letrero que no quieres ver en un restaurante
-Lo que piensa el pollo cuando ve la olla
+Lo que piensa el pollo cuando ve el horno
 La peor canción para una boda sería una que se llame así
 Lo que en realidad significa «ya voy llegando»
-Un invento que haría felices a todas las suegras
+Un invento que haría felices a todos los gatos
 El peor nombre para una clínica dental
 Lo que encontró el plomero en la casa de {jugador}
 Una regla nueva y absurda para el fútbol
@@ -36,13 +36,13 @@ La queja más rara en el grupo de WhatsApp del barrio
 Lo que nunca debes mezclar con el café
 El último mensaje que mandó {jugador} antes de perder el celular
 Algo que suena romántico, pero da miedo
-Lo que hace la chancla cuando nadie la está usando
+Lo que hacen los calcetines que se pierden en la lavadora
 Un premio que {jugador} ganaría sin esfuerzo
-La peor sorpresa dentro de una piñata
+La peor sorpresa dentro de un regalo
 Lo que dice el GPS cuando se harta de ti
-Nombre de un perfume que nadie compraría
+Nombre de un champú que nadie compraría
 El motivo real por el que se extinguieron los dinosaurios
-Una mala idea para una fiesta de quince años
+Una mala idea para una fiesta de cumpleaños
 Lo que le pedirías a un genio con muy poca ambición
 El peor lugar para quedarse dormido
 La frase que arruina cualquier cena familiar
@@ -56,29 +56,29 @@ La peor respuesta a «te amo»
 El trabajo más raro que podría tener {jugador}
 Lo que pasa si no esperas dos horas para meterte a la piscina
 Una app que nadie pidió
-Cómo se llamaría el tequila de {jugador}
-Lo que le dice un frijol a un arroz
+Cómo se llamaría el perfume de {jugador}
+Lo que le dice el tenedor a la cuchara
 El peor eslogan para una aerolínea
 Algo que tu vecino hace a las tres de la mañana
 La nueva materia obligatoria en las escuelas
 Lo que hizo {jugador} para que lo sacaran del supermercado
 Una mala forma de empezar un discurso
 El peor disfraz para una fiesta de disfraces
-Lo que realmente guardan en la sala que no se puede usar
+Lo que de verdad guardan en el sótano
 El animal que menos ayuda en una mudanza
 Lo que dirá la estatua de {jugador} en el parque
 La forma más dramática de decir que no hay papel de baño
-Una tradición navideña que acabas de inventar
-El recalentado más peligroso del refrigerador
+Un día festivo que acabas de inventar
+Lo más peligroso que hay en el refrigerador
 Lo que pasa cuando dejas a {jugador} a cargo de la parrilla
 El peor apodo para un cirujano
 Un titular de periódico sobre tu familia
 Lo que llevaría {jugador} a una isla desierta
 La clave del wifi más vergonzosa
-Lo que descubrió la señora de la tienda sobre ti
-Una película de terror que ocurre en la sala de tu tía
+Lo que tu vecina sabe de ti
+Una película de terror que ocurre en una oficina
 El peor momento para que te dé hipo
-Lo que diría un mango si pudiera hablar
+Lo que diría una silla si pudiera hablar
 La razón por la que {jugador} siempre llega tarde
 Algo que no quieres escuchar de tu peluquero
 Un mal nombre para un barco
@@ -90,7 +90,7 @@ Lo que gritaría {jugador} al meter un gol
 Una mala idea para hacerse un tatuaje
 Lo que dice el horóscopo de {jugador} para mañana
 La cosa más elegante que puedes hacer con un balde
-El secreto mejor guardado de los mariachis
+El secreto mejor guardado de los magos
 La peor manera de pedir un aumento
 Lo que de verdad hace el gato todo el día
 Una nueva excusa para no lavar los platos
@@ -102,7 +102,7 @@ La letra pequeña del contrato de ser primo
 Lo que los extraterrestres opinan de nuestras fiestas
 La mascota menos recomendable para un departamento`.split('\n');
 
-export const PALABRAS = `chancla,suegra,aguacate,licuadora,burro,calzón,bigote,cumbia,chisme,tamal,gallina,sobrino,frijoles,escoba,piñata,dentadura,cocodrilo,sandía,compadre,novela,cebolla,zancudo,peluca,calcetín,taxista,mango,hipo,ventilador,cobija,sartén,dentista,guitarra,fantasma,pantufla,queso,trompeta`.split(',');
+export const PALABRAS = `calcetín,licuadora,burro,bigote,gallina,sobrino,escoba,dentadura,cocodrilo,sandía,cebolla,mosquito,peluca,taxista,banana,hipo,ventilador,manta,sartén,dentista,guitarra,fantasma,pantufla,queso,trompeta,pingüino,robot,paraguas,pirata,sopa,elefante,almohada,ascensor,pepino,vampiro,tostadora`.split(',');
 
 export const REFRANES = `Camarón que se duerme…
 Más vale pájaro en mano…
@@ -131,25 +131,15 @@ En boca cerrada…`.split('\n');
 
 // Pregunta | correcta | incorrecta | incorrecta | incorrecta
 export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Argentina|Perú|Colombia
-¿Qué lago comparten Perú y Bolivia?|Titicaca|Nicaragua|Maracaibo|Atitlán
 ¿En qué país está Machu Picchu?|Perú|Bolivia|Ecuador|Chile
-¿Cuál es la capital de Honduras?|Tegucigalpa|San Pedro Sula|Managua|San Salvador
-¿Quién escribió «Cien años de soledad»?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Pablo Neruda
-¿Qué país no tiene ejército desde 1948?|Costa Rica|Uruguay|Paraguay|Cuba
 ¿Cuál es el desierto cálido más grande del mundo?|Sahara|Atacama|Gobi|Kalahari
 ¿Cuántos corazones tiene un pulpo?|Tres|Uno|Dos|Ocho
 ¿Cuál es el hueso más largo del cuerpo humano?|El fémur|La tibia|El húmero|El radio
 ¿Cuál es el planeta más grande del sistema solar?|Júpiter|Saturno|Neptuno|La Tierra
-¿Qué fruta es la base del guacamole?|Aguacate|Tomate verde|Mango|Papaya
-¿De qué se hace el tequila?|Agave|Caña de azúcar|Maíz|Uva
-¿En qué país nació el ajedrecista José Raúl Capablanca?|Cuba|Argentina|España|México
 ¿Quién pintó «Las dos Fridas»?|Frida Kahlo|Diego Rivera|Remedios Varo|Fernando Botero
-¿Qué artista colombiano es famoso por sus figuras voluminosas?|Fernando Botero|Diego Rivera|Joaquín Torres García|Oswaldo Guayasamín
 ¿Qué selección ganó el primer Mundial de fútbol, en 1930?|Uruguay|Argentina|Brasil|Italia
 ¿Qué selección ganó el Mundial de 2022?|Argentina|Francia|Croacia|Marruecos
 ¿Qué selección masculina ha ganado cinco Mundiales?|Brasil|Alemania|Italia|Argentina
-¿Cuál es la moneda de Guatemala?|Quetzal|Lempira|Córdoba|Colón
-¿Cómo se llama la moneda de Paraguay?|Guaraní|Peso|Sol|Real
 ¿Qué canal une el Atlántico con el Pacífico en Centroamérica?|El de Panamá|El de Suez|El de Corinto|El de Kiel
 ¿Cuál es la capital de Australia?|Canberra|Sídney|Melbourne|Perth
 ¿Cuál es la capital de Canadá?|Ottawa|Toronto|Montreal|Vancouver
@@ -164,16 +154,10 @@ export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Ar
 ¿En qué año llegó Colón a América?|1492|1521|1453|1519
 ¿En qué año cayó el Muro de Berlín?|1989|1979|1991|1985
 ¿Quién escribió «Don Quijote de la Mancha»?|Miguel de Cervantes|Lope de Vega|Federico García Lorca|Francisco de Quevedo
-¿Qué poeta chilena ganó el Nobel de Literatura en 1945?|Gabriela Mistral|Violeta Parra|Isabel Allende|Alfonsina Storni
 ¿Qué civilización construyó Chichén Itzá?|Maya|Inca|Olmeca|Azteca
 ¿Cuál era la capital del Imperio inca?|Cusco|Lima|Quito|Tikal
-¿Qué ciudad mexica estaba donde hoy está la Ciudad de México?|Tenochtitlan|Teotihuacan|Palenque|Monte Albán
 ¿Qué instrumento tiene normalmente 88 teclas?|El piano|El acordeón|El clavecín|La marimba
 ¿De qué país es originario el tango, junto con Uruguay?|Argentina|Cuba|Chile|España
-¿De qué país es originario el merengue?|República Dominicana|Panamá|Colombia|Venezuela
-¿Cuál es la cascada más alta del mundo?|Salto Ángel|Iguazú|Niágara|Victoria
-¿En qué país está el Salto Ángel?|Venezuela|Brasil|Colombia|Guyana
-¿En qué país está el salar de Uyuni?|Bolivia|Chile|Argentina|Perú
 ¿A qué país pertenecen las islas Galápagos?|Ecuador|Perú|Colombia|Costa Rica
 ¿A qué país pertenece la Isla de Pascua?|Chile|Perú|Ecuador|México
 ¿Cuál es la cordillera continental más larga del mundo?|Los Andes|El Himalaya|Los Alpes|Las Rocosas
@@ -190,15 +174,10 @@ export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Ar
 ¿Cuántos dientes suele tener un adulto, contando las muelas del juicio?|32|28|30|36
 ¿Qué animal es el más grande que existe?|La ballena azul|El elefante africano|El tiburón ballena|El calamar gigante
 ¿Qué come principalmente el panda gigante?|Bambú|Eucalipto|Peces|Frutas
-¿Qué ave aparece en el escudo de México?|Un águila|Un cóndor|Un quetzal|Un halcón
-¿Cuál es el ave nacional de Guatemala?|El quetzal|El tucán|La guacamaya|El colibrí
-¿Dónde viven los ajolotes en estado silvestre?|México|Brasil|Japón|Australia
 ¿Qué país inventó la pizza margarita, según la tradición?|Italia|Grecia|Francia|Estados Unidos
 ¿De qué grano se hace la polenta?|Maíz|Trigo|Arroz|Avena
 ¿Cuál es el ingrediente principal del hummus?|Garbanzo|Lenteja|Frijol|Berenjena
 ¿Qué especia se saca de la flor del crocus?|Azafrán|Cúrcuma|Pimentón|Canela
-¿Qué plato emblema del Perú lleva pescado crudo curtido en limón?|Ceviche|Lomo saltado|Causa|Anticucho
-¿De qué está hecha la masa de las arepas?|Maíz|Trigo|Yuca|Papa
 ¿De qué planta sale el chocolate?|Cacao|Café|Algarrobo|Vainilla
 ¿Quién pintó «La Gioconda»?|Leonardo da Vinci|Miguel Ángel|Rafael|Botticelli
 ¿Quién pintó el «Guernica»?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya
@@ -207,7 +186,6 @@ export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Ar
 ¿En qué ciudad está el Cristo del Corcovado?|Río de Janeiro|São Paulo|Salvador de Bahía|Brasilia
 ¿Cuál es el idioma con más hablantes nativos del mundo?|Chino mandarín|Inglés|Español|Hindi
 ¿Qué idioma se habla en Brasil?|Portugués|Español|Brasileño|Francés
-¿Qué idioma indígena es cooficial con el español en Paraguay?|Guaraní|Quechua|Náhuatl|Aimara
 ¿Quién formuló la teoría de la relatividad?|Albert Einstein|Isaac Newton|Galileo Galilei|Nikola Tesla
 ¿Quién ganó premios Nobel de Física y de Química?|Marie Curie|Albert Einstein|Louis Pasteur|Rosalind Franklin
 ¿A qué temperatura hierve el agua al nivel del mar?|100 °C|90 °C|110 °C|80 °C
@@ -217,13 +195,7 @@ export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Ar
 ¿Cuántos jugadores por equipo hay en la cancha en el voleibol de sala?|Seis|Cinco|Siete|Nueve
 ¿Cuántos puntos vale un triple en baloncesto?|Tres|Dos|Uno|Cuatro
 ¿En qué deporte se usa un «birdie»?|Golf|Tenis|Béisbol|Esgrima
-¿Qué libertador da nombre a Bolivia?|Simón Bolívar|José de San Martín|Antonio José de Sucre|Bernardo O'Higgins
-¿Quién fue el primer presidente indígena de México?|Benito Juárez|Porfirio Díaz|Emiliano Zapata|Lázaro Cárdenas
 ¿Cuál es la isla más grande del Caribe?|Cuba|La Española|Puerto Rico|Jamaica
-¿Qué país comparte isla con República Dominicana?|Haití|Jamaica|Puerto Rico|Bahamas
-¿Cuál es el único país de Centroamérica con el inglés como idioma oficial?|Belice|Panamá|Honduras|Nicaragua
-¿Qué se celebra el 2 de noviembre en México?|Día de Muertos|Independencia|Revolución|Día de la Bandera
-¿Qué monstruo de leyenda recorre los ríos llorando por sus hijos?|La Llorona|El Chupacabras|La Patasola|El Cadejo
 ¿Qué fobia es el miedo a las arañas?|Aracnofobia|Claustrofobia|Acrofobia|Hidrofobia
 ¿Qué fobia es el miedo a los espacios cerrados?|Claustrofobia|Agorafobia|Acrofobia|Nictofobia
 ¿Qué emperador romano, según la leyenda, tocaba la lira mientras ardía Roma?|Nerón|Calígula|Augusto|Trajano
@@ -231,7 +203,35 @@ export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Ar
 ¿Quién escribió «Drácula»?|Bram Stoker|Mary Shelley|Edgar Allan Poe|Arthur Conan Doyle
 ¿Quién escribió «Frankenstein»?|Mary Shelley|Bram Stoker|Jane Austen|Emily Brontë
 ¿Qué barco se hundió en 1912 tras chocar con un iceberg?|Titanic|Lusitania|Britannic|Andrea Doria
-¿Qué volcán sepultó Pompeya?|Vesubio|Etna|Estrómboli|Krakatoa`.split('\n');
+¿Qué volcán sepultó Pompeya?|Vesubio|Etna|Estrómboli|Krakatoa
+¿Cuál es la capital de Japón?|Tokio|Kioto|Osaka|Seúl
+¿En qué país está la ciudad de Marrakech?|Marruecos|Túnez|Egipto|Turquía
+¿Qué ciudad italiana es famosa por sus canales?|Venecia|Roma|Milán|Nápoles
+¿En qué país se inventó el sushi tal como lo conocemos hoy?|Japón|China|Corea del Sur|Tailandia
+¿De qué país es típico el queso feta?|Grecia|Francia|Suiza|Italia
+¿Cuántas cuerdas tiene un violín?|Cuatro|Seis|Cinco|Ocho
+¿Quién compuso la Novena Sinfonía conocida por el «Himno a la alegría»?|Beethoven|Mozart|Bach|Vivaldi
+¿Quién pintó «La noche estrellada»?|Vincent van Gogh|Claude Monet|Pablo Picasso|Edvard Munch
+¿Quién escribió «Romeo y Julieta»?|William Shakespeare|Charles Dickens|Oscar Wilde|Homero
+¿Quién escribió «El principito»?|Antoine de Saint-Exupéry|Julio Verne|Victor Hugo|Roald Dahl
+¿En qué país está el Taj Mahal?|India|Pakistán|Irán|Nepal
+¿En qué país está la ciudad antigua de Petra?|Jordania|Egipto|Siria|Arabia Saudita
+¿Cuál es la montaña más alta del mundo sobre el nivel del mar?|Everest|K2|Kilimanjaro|Mont Blanc
+¿Qué animal aparece en la bandera de Sri Lanka?|Un león|Un tigre|Un elefante|Un dragón
+¿Cuál es el único mamífero capaz de volar de verdad?|El murciélago|La ardilla voladora|El lémur|El ornitorrinco
+¿De qué está hecho el esqueleto de un tiburón?|Cartílago|Hueso|Coral|Queratina
+¿En qué continente viven los canguros en estado silvestre?|Oceanía|África|Asia|América
+¿Qué animal duerme de pie con frecuencia?|El caballo|El perro|El conejo|El león
+¿Qué instrumento mide la temperatura?|El termómetro|El barómetro|El altímetro|El sismógrafo
+¿Qué mide un sismógrafo?|Los terremotos|El viento|La lluvia|La humedad
+¿Cuántas piezas tiene cada jugador al empezar una partida de ajedrez?|16|12|18|20
+¿Qué pieza de ajedrez se mueve en forma de L?|El caballo|El alfil|La torre|La reina
+¿Cuántas caras tiene un cubo?|Seis|Ocho|Cuatro|Doce
+¿Qué número romano es la letra L?|50|100|500|10
+¿De qué color resulta mezclar pintura azul y amarilla?|Verde|Morado|Naranja|Marrón
+¿Qué país regaló la Estatua de la Libertad a Estados Unidos?|Francia|Reino Unido|España|Italia
+¿En qué ciudad se celebraron los primeros Juegos Olímpicos modernos, en 1896?|Atenas|París|Londres|Roma
+¿Cuál es el continente más grande?|Asia|África|América|Europa`.split('\n');
 
 // V| o F| y luego la afirmación
 export const VERDAD = `V|Los plátanos son ligeramente radiactivos.
@@ -250,13 +250,13 @@ F|El Nilo está en Sudamérica.
 V|Los caballitos de mar machos llevan las crías.
 F|Napoleón nació en París.
 V|El español es idioma oficial en Guinea Ecuatorial.
-F|La capital de Brasil es Río de Janeiro.
+F|La capital de Turquía es Estambul.
 V|La papa es originaria de Sudamérica.
 F|Los pingüinos viven en el Polo Norte.
 V|Hay más de 200 huesos en el cuerpo de un adulto.
 F|Los bebés nacen con menos huesos que un adulto.
-V|Bolivia tiene marina de guerra aunque no tiene mar.
-F|Chile y Brasil comparten frontera.
+V|En Suiza hay más de mil lagos.
+F|Portugal y Francia comparten frontera.
 V|Ecuador está atravesado por la línea ecuatorial.
 F|El agua del mar se congela a la misma temperatura que el agua dulce.
 V|Los tiburones ya existían antes que los dinosaurios.
@@ -265,13 +265,13 @@ V|La Antártida se considera un desierto.
 F|Los toros se enfurecen por el color rojo.
 V|Los flamencos son rosados por lo que comen.
 F|Shakespeare escribió «Don Quijote».
-V|El aeropuerto de El Alto, en Bolivia, está a más de 4000 metros de altura.
-F|El café nació en Colombia.
+V|La Torre Eiffel crece unos centímetros con el calor.
+F|El café es originario de Italia.
 V|El maíz fue domesticado en México.
 F|Una semana tiene 188 horas.
 V|El ojo del avestruz es más grande que su cerebro.
 F|Los peces no pueden tener dientes.
-V|Panamá es más estrecho que México.
+V|El corazón de una ballena azul pesa más de 100 kilos.
 F|El Everest está en Sudáfrica.
 V|La Luna se aleja poco a poco de la Tierra.
 F|Todos los mamíferos dan a luz crías vivas.

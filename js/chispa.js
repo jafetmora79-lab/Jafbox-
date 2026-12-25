@@ -1,4 +1,4 @@
-// Pura Chispa: escribe algo gracioso y que la mesa vote.
+// Pura Chispa: escribe algo gracioso y que el grupo vote.
 import { esc, mezclar, uno, bicho, plano } from './comun.js';
 import { FRASES, PALABRAS, REFRANES } from './contenido.js';
 
@@ -14,7 +14,7 @@ export const resalta = (texto, palabra) => {
 
 export default {
   nombre: 'Pura Chispa', min: 3,
-  lema: 'Escribe la respuesta más graciosa y gana los votos de la mesa.',
+  lema: 'Escribe la respuesta más graciosa y gana los votos del grupo.',
   async jugar(M) {
     const J = [...M.jugadores], puntos = new Map(J.map(j => [j.id, 0]));
     const suma = (j, n) => puntos.set(j.id, puntos.get(j.id) + n);
@@ -53,9 +53,9 @@ export default {
     }
 
     async function duelo(d, mult) {
-      const cuerpo = (clases = ['', ''], pies = ['', '']) => `<div class="servilleta pregunta">${esc(d.texto)}</div><div class="duelo">${[0, 1].map(i =>
-        `<div class="resp ${clases[i]}"><div class="servilleta mano"><span>${d.r[i] ? resalta(d.r[i], d.palabra) : '(servilleta en blanco)'}</span></div>${pies[i]}</div>`).join('')}</div>`;
-      M.pinta(`<div class="servilleta pregunta">${esc(d.texto)}</div>`); M.suena('pregunta'); M.di(d.texto);
+      const cuerpo = (clases = ['', ''], pies = ['', '']) => `<div class="tarjeta pregunta">${esc(d.texto)}</div><div class="duelo">${[0, 1].map(i =>
+        `<div class="resp ${clases[i]}"><div class="tarjeta mano"><span>${d.r[i] ? resalta(d.r[i], d.palabra) : '(en blanco)'}</span></div>${pies[i]}</div>`).join('')}</div>`;
+      M.pinta(`<div class="tarjeta pregunta">${esc(d.texto)}</div>`); M.suena('pregunta'); M.di(d.texto);
       await M.pausa(4);
       if (!d.r[0] && !d.r[1]) { M.pinta(`<h2>Nadie contestó «${esc(d.texto)}»</h2><p>Qué silencio tan incómodo.</p>`); return M.pausa(4); }
       const vacio = d.r.findIndex(x => !x);
@@ -66,7 +66,7 @@ export default {
         M.pinta(cuerpo()); M.di(`${d.r[0]}. O: ${d.r[1]}`);
         const votan = J.filter(j => !d.par.includes(j));
         const v = await M.pedir({
-          quienes: votan, seg: 20, gracias: 'Voto en la mesa.', validar: x => x === 0 || x === 1 ? x : undefined,
+          quienes: votan, seg: 20, gracias: 'Voto recibido.', validar: x => x === 0 || x === 1 ? x : undefined,
           vista: () => ({ tipo: 'opciones', titulo: '¿Cuál te dio más risa?', mano: true, opciones: d.r.map((t, i) => ({ v: i, t })) }),
           resto: { tipo: 'espera', titulo: 'Están votando tu respuesta', texto: 'Cara de inocente, por favor.' },
         });
@@ -90,8 +90,8 @@ export default {
       const resp = await escribir('El refrán roto', `Todos terminan el mismo refrán, pero a su manera: «${r}»`, () => [{ pregunta: r, palabra: '' }], 70);
       const hay = mezclar(J.filter(j => resp.get(j.id)?.[0]).map(j => ({ j, t: resp.get(j.id)[0], n: 0 })));
       if (!hay.length) return;
-      const pinta = fin => M.pinta(`<div class="servilleta pregunta">${esc(r)}</div><div class="rejilla" style="--n:${Math.min(4, hay.length > 4 ? Math.ceil(hay.length / 2) : hay.length)}">${hay.map(h =>
-        `<div class="resp ${fin && h.n === Math.max(...hay.map(x => x.n)) && h.n ? 'gana' : ''}"><div class="servilleta"><div class="mano">${esc(h.t)}</div>${fin ? `<small>${esc(h.j.nombre)}: ${h.n} ${h.n === 1 ? 'chispa' : 'chispas'}, +${h.n * vale}</small>` : ''}</div></div>`).join('')}</div>${fin ? '' : '<p>Reparte tres chispas entre las que más te gusten.</p>'}`);
+      const pinta = fin => M.pinta(`<div class="tarjeta pregunta">${esc(r)}</div><div class="rejilla" style="--n:${Math.min(4, hay.length > 4 ? Math.ceil(hay.length / 2) : hay.length)}">${hay.map(h =>
+        `<div class="resp ${fin && h.n === Math.max(...hay.map(x => x.n)) && h.n ? 'gana' : ''}"><div class="tarjeta"><div class="mano">${esc(h.t)}</div>${fin ? `<small>${esc(h.j.nombre)}: ${h.n} ${h.n === 1 ? 'chispa' : 'chispas'}, +${h.n * vale}</small>` : ''}</div></div>`).join('')}</div>${fin ? '' : '<p>Reparte tres chispas entre las que más te gusten.</p>'}`);
       pinta(false); M.di(r);
       if (hay.length > 1) {
         const votos = await M.pedir({

@@ -3,7 +3,7 @@ import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, pantallaDespierta } from
 import { conectar } from './red.js';
 
 const q = new URLSearchParams(location.search);
-const LL = 'sobremesa' + (q.get('j') ?? ''); // ?j=2 permite probar varios jugadores en un navegador
+const LL = 'todosajugar' + (q.get('j') ?? ''); // ?j=2 permite probar varios jugadores en un navegador
 const mem = (() => { try { return JSON.parse(localStorage.getItem(LL)) ?? {}; } catch { return {}; } })();
 const guarda = () => { try { localStorage.setItem(LL, JSON.stringify(mem)); } catch { /* modo privado */ } };
 mem.id ??= Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36)).join('');
@@ -15,11 +15,11 @@ const aviso = t => { $('#aviso').hidden = !t; $('#aviso').textContent = t || '';
 
 function inicio() {
   $('#yo').hidden = $('#reloj').hidden = true;
-  app.innerHTML = `<h1>La Sobremesa</h1><form class="hoja">
+  app.innerHTML = `<h1>Todos a Jugar</h1><form class="hoja">
   <label>Código de la sala<input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" required value="${esc((q.get('sala') ?? '').slice(0, 4))}"></label>
   <label>Tu nombre<input id="nombre" maxlength="12" autocomplete="off" required value="${esc(mem.nombre)}"></label>
   <div class="bichos" role="group" aria-label="Tu animal">${Array.from({ length: NUM_BICHOS }, (_, i) => `<button type="button" data-b="${i}" aria-label="${nombreBicho(i)}" aria-pressed="${i === mem.av}">${bicho(i)}</button>`).join('')}</div>
-  <button class="boton">Sentarme a la mesa</button><a href="tv.html">Abrir la pantalla grande (TV o computadora)</a></form>`;
+  <button class="boton">Entrar a jugar</button><a href="tv.html">Abrir la pantalla grande (TV o computadora)</a></form>`;
   app.querySelector('.bichos').onclick = e => {
     const b = e.target.closest('[data-b]'); if (!b) return;
     mem.av = +b.dataset.b; app.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -34,7 +34,7 @@ function inicio() {
 function entrar(c) {
   if (red) { red.cerrar(); red = null; }
   sala = c; quiereEntrar = true; dentro = false; ultimo = Date.now(); firma = ''; fase = -1;
-  aviso('Buscando la mesa…');
+  aviso('Buscando la sala…');
   red = conectar(c, recibir, ok => { if (ok) pide(); });
 }
 const pide = () => red?.enviar(quiereEntrar && !dentro ? { t: 'entrar', id: mem.id, nombre: mem.nombre, av: mem.av } : { t: 'hola', id: mem.id });
@@ -46,7 +46,7 @@ function recibir(m) {
   if (!yo) {
     if (dentro) { dentro = quiereEntrar = false; aviso('Saliste de la sala.'); return inicio(); }
     if (m.jugando) aviso('Hay un juego en curso. Entrarás cuando termine.');
-    else if (m.lleno) aviso('La mesa está llena (8 jugadores).');
+    else if (m.lleno) aviso('La sala está llena (8 jugadores).');
     return;
   }
   dentro = true; aviso('');

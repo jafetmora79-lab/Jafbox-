@@ -1,15 +1,15 @@
-@font-face{font-family:Sansita;src:url(../fonts/sansita-swashed-latin-800-normal.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Lilita;src:url(../fonts/lilita-one-latin-400-normal.woff2);font-display:swap}
 @font-face{font-family:Asap;src:url(../fonts/asap-latin-400-normal.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Asap;src:url(../fonts/asap-latin-700-normal.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Mano;src:url(../fonts/patrick-hand-latin-400-normal.woff2);font-display:swap}
-:root{--tinta:#22172b;--papel:#fffdf6;--tomate:#d8382b;--mantel:#1f8f86;--cuadro:rgba(255,255,255,.17);--maiz:#ffcb3d}
+:root{--tinta:#22172b;--papel:#fffdf6;--tomate:#d8382b;--fondo:#3d4fd6;--punto:rgba(255,255,255,.13);--maiz:#ffcb3d}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-/* Mantel de hule a cuadros: la mesa es el tablero */
-body{font-family:Asap,system-ui,sans-serif;color:var(--tinta);background-color:var(--mantel);
- background-image:linear-gradient(90deg,var(--cuadro) 50%,transparent 50%),linear-gradient(var(--cuadro) 50%,transparent 50%);background-size:var(--c,56px) var(--c,56px);transition:background-color 1s}
-body.noche{--mantel:#2a1836;--cuadro:rgba(255,190,110,.045)}
-h1,h2,.titulo{font-family:Sansita,Georgia,serif;font-weight:800;line-height:1.05;text-wrap:balance}
+/* Fondo de lunares: azul de fiesta, o morado oscuro en la mansión */
+body{font-family:Asap,system-ui,sans-serif;color:var(--tinta);background-color:var(--fondo);
+ background-image:radial-gradient(circle,var(--punto) 22%,transparent 23%),radial-gradient(circle,var(--punto) 12%,transparent 13%);background-size:var(--c,56px) var(--c,56px);background-position:0 0,calc(var(--c,56px)/2) calc(var(--c,56px)/2);transition:background-color 1s}
+body.noche{--fondo:#1d1838;--punto:rgba(160,150,255,.09)}
+h1,h2,.titulo{font-family:Lilita,Arial Black,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--maiz);outline-offset:2px}
 .bicho{display:block;width:100%}
