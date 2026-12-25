@@ -28,6 +28,13 @@ Para sacar a alguien, haz clic en su dibujo en la sala. Si un celular se recarga
 
 Todo está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por el nombre de un jugador.
 
+## Probar sin juntar a nadie
+
+En la TV, toca **Probar**:
+
+- **Agregar jugadores falsos**: contestan, votan y se equivocan solos. Puedes entrar también con tu celular.
+- **Escuchar voces y ver textos** (`prueba.html`): cambia la voz de la condesa, escucha cada efecto y repasa todos los textos.
+
 ## Probar sin internet
 
 Con `config.js` vacío funciona entre pestañas del mismo navegador:
@@ -46,6 +53,8 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `js/chispa.js`, `js/vela.js` | Las reglas de cada juego. |
 | `js/cel.js` | Lo que ve y manda cada celular. |
 | `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
+| `js/audio.js` | Efectos, voz y tormenta. |
+| `js/robots.js` | Los jugadores falsos. |
 | `js/red.js` | Conexión con Supabase. |
 
 Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Climate Crisis, Dela Gothic One, Abril Fatface, Bricolage Grotesque, Asap y Patrick Hand (SIL OFL).

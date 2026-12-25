@@ -4,7 +4,7 @@
 <body>
 <header id="barra"><span class="sala" id="sala"></span>
 <button id="b-voz" aria-pressed="false">Voz: no</button><button id="b-son" aria-pressed="true">Sonido: sí</button><button id="b-lento" aria-pressed="false">Tiempo: normal</button>
-<button id="b-frases">Nuestras preguntas</button><button id="b-saltar" hidden>Saltar</button><button id="b-fin" hidden>Terminar juego</button><button id="b-full">Pantalla completa</button></header>
+<button id="b-frases">Nuestras preguntas</button><button id="b-prueba">Probar</button><button id="b-saltar" hidden>Saltar</button><button id="b-fin" hidden>Terminar juego</button><button id="b-full">Pantalla completa</button></header>
 <div id="reloj"></div><main id="mesa"></main>
 <dialog id="d-frases"><h2>Nuestras preguntas</h2><p>Se guardan en este navegador y salen primero en la partida.</p>
 <label for="t-frases">Frases para Pura Chispa (una por línea; usa {jugador} para meter un nombre al azar)</label>
@@ -13,4 +13,7 @@
 <textarea id="t-trivia" placeholder="¿En qué año se casaron los abuelos? | 1968 | 1970 | 1965 | 1972"></textarea>
 <p id="e-frases" role="alert"></p>
 <div class="fila"><button class="boton" id="g-frases">Guardar</button></div></dialog>
+<dialog id="d-prueba"><h2>Probar los juegos</h2><p>Los jugadores falsos contestan, votan y se equivocan solos. Sirven para ver una partida completa sin juntar a nadie.</p>
+<div class="fila"><a class="boton" href="prueba.html" target="_blank">Escuchar voces y ver textos</a><button class="boton" id="r-robots">Agregar jugadores falsos</button></div>
+<form method="dialog"><button>Cerrar</button></form></dialog>
 <script src="vendor/supabase.js"></script><script type="module" src="js/tv.js"></script></body></html>

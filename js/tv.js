@@ -2,6 +2,8 @@
 import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, pantallaDespierta } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
+import { opciones, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio } from './audio.js';
+import { mete, saca, contesta, esRobot } from './robots.js';
 import chispa from './chispa.js';
 import vela from './vela.js';
 
@@ -13,7 +15,11 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 const vieja = (() => { try { return JSON.parse(sessionStorage.sala); } catch { return null; } })();
 const codigo = vieja?.codigo ?? Array.from({ length: 4 }, () => uno([...'BCDFGHJKLMNPRSTVXZ'])).join('');
 let jugadores = vieja?.jugadores ?? [];
-const guardarSala = () => { sessionStorage.sala = JSON.stringify({ codigo, jugadores: jugadores.map(({ id, nombre, av }) => ({ id, nombre, av })) }); };
+const guardarSala = () => { sessionStorage.sala = JSON.stringify({ codigo, jugadores: jugadores.map(({ id, nombre, av, robot }) => ({ id, nombre, av, robot })) }); };
+
+// Manda la primera persona real; los jugadores falsos solo si no hay nadie más.
+const jefe = () => jugadores.find(j => !esRobot(j)) ?? jugadores[0];
+const llena = () => jugadores.filter(j => !esRobot(j)).length >= MAX;
 
 let vistas = {}, fase = 0, finFase = 0, esperando = null, partida = null, enviarT = 0;
 class Abortado extends Error {}
@@ -26,7 +32,7 @@ function difundir() {
   clearTimeout(enviarT);
   enviarT = setTimeout(() => red.enviar({
     t: 'estado', fase, resta: finFase ? Math.max(0, finFase - Date.now()) : 0,
-    jugando: !!partida, lleno: jugadores.length >= MAX,
+    jugando: !!partida, lleno: llena(),
     gente: Object.fromEntries(jugadores.map(j => [j.id, { nombre: j.nombre, av: j.av }])), vistas,
   }), 60);
 }
@@ -40,7 +46,8 @@ function recibir(m) {
     const nombre = String(m.nombre ?? '').trim().slice(0, 12);
     if (!nombre) return;
     if (!j) {
-      if (partida || jugadores.length >= MAX) return difundir();
+      if (partida || llena()) return difundir();
+      if (jugadores.length >= MAX) jugadores.splice(jugadores.findLastIndex(esRobot), 1); // una persona real le quita el lugar a uno falso
       const libre = i => !jugadores.some(x => x.av === i);
       let av = Number.isInteger(m.av) && m.av >= 0 && m.av < NUM_BICHOS ? m.av : 0;
       while (!libre(av)) av = (av + 1) % NUM_BICHOS;
@@ -52,67 +59,25 @@ function recibir(m) {
     return difundir();
   }
   if (m.t === 'acto' && j) {
-    if (!partida && m.fase === fase && JUEGOS[m.dato] && j === jugadores[0]) return jugar(m.dato);
+    if (!partida && m.fase === fase && JUEGOS[m.dato] && j === jefe()) return jugar(m.dato);
     if (!esperando || m.fase !== fase || esperando.r.has(j.id) || !esperando.quienes.includes(j)) return difundir();
-    const dato = esperando.validar(m.dato, j);
-    if (dato === undefined) return;
-    esperando.r.set(j.id, dato);
-    vistas[j.id] = { tipo: 'espera', titulo: '¡Listo!', texto: esperando.gracias };
-    suena('listo');
-    esperando.cadaUno(j, dato);
-    if (esperando.r.size === esperando.quienes.length) esperando.cerrar();
-    difundir();
+    aceptar(j, m.dato);
   }
+}
+function aceptar(j, bruto) {
+  const dato = esperando.validar(bruto, j);
+  if (dato === undefined) return;
+  esperando.r.set(j.id, dato);
+  vistas[j.id] = { tipo: 'espera', titulo: '¡Listo!', texto: esperando.gracias };
+  suena('listo');
+  esperando.cadaUno(j, dato);
+  if (esperando.r.size === esperando.quienes.length) esperando.cerrar();
+  difundir();
 }
 
-// ---------- Sonido y voz ----------
-let audio, sonido = true, voz = false, lento = guardado('lento', false);
-const NOTAS = {
-  entra: [[392, 0], [587, .09]], listo: [[784, 0]], pregunta: [[330, 0], [415, .1], [494, .2]],
-  bien: [[523, 0], [659, .08], [784, .16], [1047, .24]], mal: [[220, 0], [185, .16], [147, .32]],
-  tic: [[880, 0]], final: [[392, 0], [523, .13], [659, .26], [784, .39], [1047, .6]],
-};
-function suena(n) {
-  if (!sonido || !audio) return;
-  for (const [f, t] of NOTAS[n]) {
-    const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime + t;
-    o.type = n === 'mal' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.16, a + .01); g.gain.exponentialRampToValueAtTime(.001, a + .32);
-    o.connect(g).connect(audio.destination); o.start(a); o.stop(a + .35);
-  }
-}
-addEventListener('pointerdown', () => { audio ??= new AudioContext(); audio.resume(); pantallaDespierta(); });
-let hablando = null;
-// La condesa habla grave y despacio; en lo demás se usa la voz normal.
-function di(texto, quien) {
-  if (!voz || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const v = speechSynthesis.getVoices().filter(x => x.lang.startsWith('es'));
-  const u = new SpeechSynthesisUtterance(texto.replace(/<[^>]+>|&#\d+;|[«»…]/g, ' '));
-  u.lang = 'es-MX'; u.voice = v.find(x => /MX|US|419|CO|AR|CR/.test(x.lang)) ?? v[0] ?? null;
-  if (quien === 'condesa') { u.pitch = .2; u.rate = .78; }
-  hablando = new Promise(ok => { u.onend = u.onerror = ok; setTimeout(ok, 2500 + texto.length * 130); });
-  speechSynthesis.speak(u);
-}
-// Tormenta de fondo para la mansión: viento, un zumbido grave y truenos.
-let tormenta = null;
-function ambiente(si) {
-  if (tormenta) { const { sal, fuentes, reloj } = tormenta; clearInterval(reloj); sal.gain.setTargetAtTime(0, audio.currentTime, .4); setTimeout(() => fuentes.forEach(f => f.stop()), 2500); tormenta = null; }
-  if (!si || !sonido || !audio) return;
-  const sal = audio.createGain(), fuentes = []; sal.gain.value = 0; sal.gain.setTargetAtTime(1, audio.currentTime, 2); sal.connect(audio.destination);
-  const ruido = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate), d = ruido.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const soplo = (frec, vol, bucle) => {
-    const f = audio.createBufferSource(), b = audio.createBiquadFilter(), g = audio.createGain();
-    f.buffer = ruido; f.loop = bucle; b.type = bucle ? 'bandpass' : 'lowpass'; b.frequency.value = frec; b.Q.value = bucle ? 5 : 1; g.gain.value = vol;
-    f.connect(b).connect(g).connect(sal); f.start(); return { f, b, g };
-  };
-  const osc = (frec, destino, vol) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = frec; g.gain.value = vol; o.connect(g).connect(destino); o.start(); fuentes.push(o); };
-  const viento = soplo(420, .09, true); fuentes.push(viento.f); osc(.09, viento.b.frequency, 190);
-  osc(55, sal, .05); osc(58.3, sal, .04); // dos notas que chocan un poco
-  const trueno = () => { const { f, b, g } = soplo(160, 0, false), t = audio.currentTime; g.gain.linearRampToValueAtTime(.55, t + .06); g.gain.exponentialRampToValueAtTime(.001, t + 3.4); b.frequency.exponentialRampToValueAtTime(45, t + 3); };
-  trueno(); tormenta = { sal, fuentes, reloj: setInterval(trueno, 38000) };
-}
+// ---------- Sonido ----------
+let lento = guardado('lento', false);
+addEventListener('pointerdown', () => { despiertaAudio(); pantallaDespierta(); });
 
 // ---------- Herramientas que usan los juegos ----------
 let despertar = null;
@@ -144,8 +109,7 @@ async function pausa(seg) {
 // No interrumpe a quien esté hablando (el botón Saltar sí).
 async function hastaCallar() {
   const p = partida; vivo(p);
-  if (!voz || !hablando) return;
-  await new Promise(ok => { despertar = () => { speechSynthesis.cancel(); ok(); }; hablando.then(ok); });
+  await new Promise(ok => { despertar = () => { calla(); ok(); }; finDeVoz().then(ok); });
   despertar = null; vivo(p);
 }
 // Pone la misma vista (o una por jugador) en los celulares.
@@ -156,13 +120,18 @@ function celulares(v) {
 }
 const MIRA = { tipo: 'espera', titulo: 'Mira la pantalla', texto: '' };
 // Pide algo a varios jugadores y espera a todos o a que acabe el tiempo. Devuelve Map id → dato.
-async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, gracias = 'Esperando a los demás…', cadaUno = () => {} }) {
+async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, gracias = 'Esperando a los demás…', cadaUno = () => {}, robot }) {
   const p = partida; vivo(p);
   const r = new Map();
   if (!quienes.length) return r;
   const ms = seg * 1000 * (lento ? 1.7 : 1);
   celulares(j => quienes.includes(j) ? vista(j) : resto);
   finFase = Date.now() + ms; reloj(ms);
+  const turno = fase;
+  for (const j of quienes.filter(esRobot)) {
+    const v = vista(j);
+    setTimeout(() => { if (esperando && fase === turno && !r.has(j.id)) aceptar(j, robot ? robot(j) : contesta(v)); }, 1200 + azar(3500));
+  }
   await new Promise(ok => {
     // 1.5 s de gracia: el celular manda solo lo que esté escrito al llegar a cero.
     const t = setTimeout(ok, ms + 1500);
@@ -192,7 +161,7 @@ const M = {
 // ---------- Sala de espera ----------
 function lobby() {
   if (partida) return;
-  document.body.classList.remove('noche'); if (tormenta) ambiente(false);
+  document.body.classList.remove('noche'); if (hayTormenta()) ambiente(false);
   reloj(0);
   const url = new URL('./', location.href); url.search = '?sala=' + codigo;
   const q = qrcode(0, 'M'); q.addData(url.href); q.make();
@@ -203,17 +172,17 @@ function lobby() {
     ? `<button class="persona" data-fuera="${esc(jugadores[i].id)}" title="Sacar a ${esc(jugadores[i].nombre)}">${bicho(jugadores[i].av)}<span>${esc(jugadores[i].nombre)}</span></button>`
     : '<div class="persona vacia"></div>').join('')}</div></div>
   <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${titulo(k)}</b>${g.lema} ${n < g.min ? `<br><strong>Desde ${g.min} jugadores.</strong>` : ''}</button>`).join('')}</div>`);
-  celulares(j => j === jugadores[0]
+  celulares(j => j === jefe()
     ? { tipo: 'opciones', titulo: '¿Qué jugamos?', nota: n < 2 ? 'Faltan más jugadores.' : 'Cuando estén todos, elige.', opciones: Object.entries(JUEGOS).filter(([, g]) => n >= g.min).map(([v, g]) => ({ v, t: g.nombre })) }
-    : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jugadores[0]?.nombre} elige el juego.` });
+    : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jefe()?.nombre} elige el juego.` });
 }
 async function jugar(k) {
   if (partida || jugadores.length < JUEGOS[k].min) return;
   const p = partida = {};
-  $('#b-saltar').hidden = $('#b-fin').hidden = false; $('#b-frases').hidden = true;
+  $('#b-saltar').hidden = $('#b-fin').hidden = false; $('#b-frases').hidden = $('#b-prueba').hidden = true;
   try { await JUEGOS[k].jugar(M); }
   catch (e) { if (!(e instanceof Abortado)) console.error(e); }
-  if (partida === p || !partida) { partida = null; $('#b-saltar').hidden = $('#b-fin').hidden = true; $('#b-frases').hidden = false; lobby(); }
+  if (partida === p || !partida) { partida = null; $('#b-saltar').hidden = $('#b-fin').hidden = true; $('#b-frases').hidden = $('#b-prueba').hidden = false; lobby(); }
 }
 $('#mesa').addEventListener('click', e => {
   if (partida) return;
@@ -227,13 +196,22 @@ $('#b-saltar').onclick = () => despertar?.();
 $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la sala?')) { partida = null; despertar?.(); } };
 $('#b-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 const alterna = (b, v, t) => { b.setAttribute('aria-pressed', v); b.textContent = t; };
-$('#b-voz').onclick = e => { voz = !voz; if (!voz) window.speechSynthesis?.cancel(); alterna(e.target, voz, 'Voz: ' + (voz ? 'sí' : 'no')); di('Hola, familia'); };
-$('#b-son').onclick = e => { sonido = !sonido; ambiente(document.body.classList.contains('noche')); alterna(e.target, sonido, 'Sonido: ' + (sonido ? 'sí' : 'no')); };
+$('#b-voz').onclick = e => { ponVoz(!opciones.voz); di('Hola, familia'); };
+function ponVoz(si) { opciones.voz = si; if (!si) calla(); alterna($('#b-voz'), si, 'Voz: ' + (si ? 'sí' : 'no')); }
+$('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; ambiente(document.body.classList.contains('noche')); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();
 $('#b-frases').onclick = () => {
   $('#t-frases').value = guardado('mis-frases', []).join('\n'); $('#t-trivia').value = guardado('mi-trivia', []).join('\n');
   $('#e-frases').textContent = ''; $('#d-frases').showModal();
+};
+// ---------- Pruebas ----------
+const hayRobots = () => jugadores.some(esRobot);
+$('#b-prueba').onclick = () => { $('#r-robots').textContent = hayRobots() ? 'Quitar jugadores falsos' : 'Agregar jugadores falsos'; $('#d-prueba').showModal(); };
+$('#r-robots').onclick = () => {
+  if (hayRobots()) jugadores = saca(jugadores);
+  else { jugadores = mete(jugadores, NUM_BICHOS, Math.max(4, Math.min(MAX, jugadores.length + 3))); ponVoz(true); }
+  guardarSala(); $('#d-prueba').close(); lobby();
 };
 $('#g-frases').onclick = () => {
   const lineas = s => $(s).value.split('\n').map(x => x.trim()).filter(Boolean);

@@ -100,3 +100,4 @@ dialog .fila{margin-top:1rem;justify-content:flex-end}
 .gana-todo .persona::before{content:"";position:absolute;top:0;left:50%;width:6rem;height:6rem;margin-left:-3rem;background:url(../img/corona.webp) center/contain no-repeat;transform:rotate(-8deg)}
 .papelitos{position:absolute;height:15rem;width:auto;right:calc(100% + 1rem);top:1rem}.papelitos.der{right:auto;left:calc(100% + 1rem);transform:scaleX(-1)}
 .juego{display:block}.juego b{font-size:2.5rem!important;margin-bottom:.5rem;padding-top:.45rem}#mesa>h1 .logo{font-size:1.15em}
+dialog a.boton{text-decoration:none}dialog form{margin-top:1rem;text-align:right}dialog form button{background:none;border:0;text-decoration:underline}

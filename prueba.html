@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voces y textos · Todos a Jugar</title><link rel="icon" href="img/chispa.webp"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/prueba.css"></head>
+<body class="noche"><main>
+<header><img src="img/condesa1.webp" alt="" width="228" height="280"><div><h1>Voces y textos</h1><p>Los cambios de voz se guardan en este navegador y se usan en el juego.</p></div></header>
+<section aria-labelledby="t-voz"><h2 id="t-voz">Voz</h2><p id="sin-voz" role="alert" hidden>Este navegador no tiene voces en español. Prueba con Microsoft Edge o Chrome en una computadora.</p>
+<label>Voz del equipo<select id="voz"></select></label>
+<div class="dos"><fieldset><legend>Condesa</legend><label>Tono <output></output><input type="range" id="condesaTono" min="0" max="2" step="0.05"></label><label>Velocidad <output></output><input type="range" id="condesaRitmo" min="0.4" max="1.6" step="0.02"></label><button data-prueba="condesa">Escuchar condesa</button></fieldset>
+<fieldset><legend>Voz normal (Pura Chispa)</legend><label>Tono <output></output><input type="range" id="normalTono" min="0" max="2" step="0.05"></label><label>Velocidad <output></output><input type="range" id="normalRitmo" min="0.4" max="1.6" step="0.02"></label><button data-prueba="">Escuchar voz normal</button></fieldset></div>
+<button id="base">Volver a los ajustes originales</button></section>
+<section aria-labelledby="t-son"><h2 id="t-son">Sonidos</h2><div class="botones" id="sonidos"></div></section>
+<section aria-labelledby="t-tex"><h2 id="t-tex">Textos</h2><div class="botones" id="grupos" role="group" aria-label="Grupo de textos"></div>
+<div class="barra"><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar en los textos"><button id="todo">Escuchar todo</button><button id="calla">Callar</button></div>
+<p id="cuenta"></p><ol id="lista"></ol></section>
+</main><script type="module" src="js/prueba.js"></script></body></html>

@@ -1,6 +1,31 @@
 // Todo el texto de los juegos vive aquí. Para agregar más, solo añade líneas.
 // {jugador} se reemplaza por el nombre de alguien de la partida.
 
+// ---------- Lo que dice la condesa Penumbra ----------
+// {nombres} son los jugadores a los que les habla y {n} es un número. <b> pone negritas.
+export const CONDESA = {
+  bienvenida: 'Bienvenidos a mi mansión. Soy la condesa Penumbra. La tormenta cortó la luz, y yo llevo siglos sin visitas.',
+  reglas: 'Cada quien tiene dos velas. Si fallan una pregunta, les pongo una prueba. Si pierden la prueba, les soplo una vela. Sin velas se vuelven fantasmas, pero los fantasmas siguen jugando.',
+  espejo: '<b>El espejo caprichoso.</b> Memoricen los cinco símbolos en orden. {nombres}, pongan atención.',
+  polillas: '<b>Las polillas del armario.</b> Cuenten cuántas salen. Vale equivocarse por una. Van {nombres}.',
+  reloj: '<b>El reloj descompuesto.</b> Presionen el botón y suéltenlo cuando crean que pasaron <b>{n} segundos</b>. Sin contar en voz alta. Van {nombres}.',
+  puertas: '<b>Cuatro puertas.</b> Detrás de una estoy yo. Y si dos eligen la misma, no caben. Van {nombres}.',
+  seSalvan: 'Se salvan: {nombres}.',
+  pierden: 'Pierden una vela: {nombres}.',
+  nuevosFantasmas: 'Bienvenidos al otro lado: {nombres}.',
+  todosSalvos: 'Qué lástima. Digo, qué alegría.',
+  amanecer: 'Ya casi amanece. Caminen hacia la luz: un paso por cada acierto. Las velas que conservan les dan ventaja. Y los fantasmas dan dos pasos si algún vivo se equivoca. El miedo los alimenta.',
+  gana: 'Ganó {nombres}',
+};
+// Una al azar cada vez que alguien pierde una vela.
+export const PULLAS = `Llevo trescientos años aquí y nunca había oído algo así.
+Alguien apagó una vela. No fue el viento.
+Así contestaba mi mayordomo. Ahora es ese retrato de la pared.
+No se preocupen, hay habitaciones de sobra. Para siempre.
+Qué respuestas. Hasta la armadura del pasillo suspiró.
+La estadía es gratis. Equivocarse, no.`.split('\n');
+
+// ---------- Pura Chispa ----------
 export const FRASES = `Lo peor que puede gritar tu mamá desde la cocina
 El verdadero ingrediente secreto de la receta familiar
 Una excusa creíble para no ir a una boda
@@ -129,6 +154,7 @@ Más sabe el diablo por viejo…
 Candil de la calle…
 En boca cerrada…`.split('\n');
 
+// ---------- Trivia ----------
 // Pregunta | correcta | incorrecta | incorrecta | incorrecta
 export const TRIVIA = `¿Cuál es el país más grande de Sudamérica?|Brasil|Argentina|Perú|Colombia
 ¿En qué país está Machu Picchu?|Perú|Bolivia|Ecuador|Chile
