@@ -89,7 +89,7 @@ export default {
 
     // ----- Final: la caminata hacia el amanecer -----
     J.forEach(x => { x.paso = x.velas; });
-    const camino = () => `<div class="camino">${J.map(x => { const p = Math.min(x.paso, META) / META; return `<div class="paso"><div class="${x.velas ? '' : 'fantasma'} ${p > .6 ? 'meta' : ''}" style="${p > .6 ? `right:${(1 - p) * 90}%` : `left:${p * 90}%`}">${bicho(x.j.av)}${esc(x.j.nombre)}</div></div>`; }).join('')}</div>`;
+    const camino = () => `<div class="camino">${J.map(x => { const p = Math.min(x.paso, META) / META; return `<div class="paso"><div class="${x.velas ? '' : 'fantasma'} ${p > .6 ? 'meta' : ''}" style="${p > .6 ? `right:${(1 - p) * 90}%` : `left:${p * 90}%`}">${bicho(x.j.av, !x.velas)}${esc(x.j.nombre)}</div></div>`; }).join('')}</div>`;
     await habla('Ya casi amanece. Caminen hacia la luz: un paso por cada acierto. Las velas que conservan les dan ventaja. Y los fantasmas dan dos pasos si algún vivo se equivoca. El miedo los alimenta.', 10, camino());
     for (const l of M.sacar(VERDAD, 'verdad', 14)) {
       const cierto = l[0] === 'V', t = l.slice(2);

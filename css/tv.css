@@ -26,7 +26,7 @@ body{--c:6rem;overflow:hidden;display:flex;flex-direction:column}
 .qr small{font-size:1rem;overflow-wrap:anywhere;display:block}
 .gente{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
 .persona{text-align:center;color:#fff;font-weight:700;font-size:1.25rem;border:0;background:none;min-width:0}
-.persona .bicho{width:5rem;margin:auto}.persona span{display:block;background:var(--tinta);border-radius:.5rem;padding:.15rem .5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.persona .bicho{width:6rem;margin:auto}.persona span{display:block;background:var(--tinta);border-radius:.5rem;padding:.15rem .5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .persona.falta{opacity:.45}.persona.listo .bicho{animation:brinca .4s}
 @keyframes brinca{50%{transform:translateY(-1.2rem)}}
 .persona.vacia{border:.2rem dashed rgba(255,255,255,.5);border-radius:1rem;min-height:7rem}
@@ -42,7 +42,7 @@ body{--c:6rem;overflow:hidden;display:flex;flex-direction:column}
 .gana .tarjeta{outline:.4rem solid var(--maiz);outline-offset:.2rem}
 .autor{display:flex;align-items:center;gap:.8rem;color:#fff;font-weight:700;font-size:1.6rem;background:var(--tinta);border-radius:.7rem;padding:.3rem 1rem}
 .autor .bicho{width:3.2rem}.autor em{color:var(--maiz);font-style:normal}
-.votos{display:flex;gap:.3rem;min-height:3.4rem;flex-wrap:wrap;justify-content:center}.votos .bicho{width:3.2rem;animation:brinca .4s}
+.votos{display:flex;gap:.3rem;min-height:3.4rem;flex-wrap:wrap;justify-content:center}.votos .bicho{width:4rem;animation:brinca .4s}
 .chispazo{font-family:Lilita;font-size:3.6rem;color:var(--maiz);text-shadow:0 .25rem 0 var(--tinta);animation:pum .5s cubic-bezier(.2,2,.4,1)}
 @keyframes pum{from{transform:scale(0) rotate(-20deg)}}
 .rejilla{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:1.4rem;width:100%;max-width:68rem}
@@ -62,7 +62,7 @@ mark{background:var(--maiz);color:inherit;padding:0 .15em;border-radius:.15em}
 .opciones .mal{opacity:.3}.opciones .bien{background:var(--maiz)}
 .velas{display:flex;gap:1.8rem;justify-content:center;align-items:flex-end}
 .velador{width:6.6rem;color:#fff;font-weight:700;font-size:1.1rem;text-align:center}
-.velador .bicho{width:4.4rem;margin:auto}.velador.fantasma .bicho{filter:grayscale(1) brightness(1.5);opacity:.6;animation:flota 3s ease-in-out infinite}
+.velador .bicho{width:5rem;margin:auto}.velador.fantasma .bicho{animation:flota 3s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-.8rem)}}
 .velador span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .llamas{display:flex;justify-content:center;gap:.5rem;height:4rem;align-items:flex-end}
@@ -82,7 +82,7 @@ mark{background:var(--maiz);color:inherit;padding:0 .15em;border-radius:.15em}
 .camino{width:100%;max-width:66rem;display:flex;flex-direction:column;gap:.4rem;background:linear-gradient(90deg,#170c20 40%,#6d2f5c 75%,#ffb35c);border-radius:1rem;padding:.8rem}
 .paso{position:relative;height:2.9rem;border-bottom:.12rem dashed rgba(255,255,255,.2)}
 .paso div{position:absolute;bottom:0;display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:700;transition:left 1s;font-size:1.1rem;white-space:nowrap;text-shadow:0 0 .4rem #000}
-.paso .bicho{width:2.7rem}.paso .fantasma .bicho{filter:grayscale(1) brightness(1.5);opacity:.7}
+.paso .bicho{width:3.1rem}.paso .fantasma .bicho{}
 .paso .meta{flex-direction:row-reverse}
 .noche .marcador div{background:#f4e7c6}.noche .marcador div:first-child{background:var(--maiz)}
 /* Diálogo de frases propias */

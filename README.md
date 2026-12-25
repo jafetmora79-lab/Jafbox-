@@ -45,6 +45,7 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `js/tv.js` | Sala, turnos, relojes, sonido. La TV decide todo. |
 | `js/chispa.js`, `js/vela.js` | Las reglas de cada juego. |
 | `js/cel.js` | Lo que ve y manda cada celular. |
+| `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. |
 | `js/red.js` | Conexión con Supabase. |
 
 Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Lilita One, Asap y Patrick Hand (SIL OFL).

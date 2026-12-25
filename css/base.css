@@ -12,8 +12,7 @@ body.noche{--fondo:#1d1838;--punto:rgba(160,150,255,.09)}
 h1,h2,.titulo{font-family:Lilita,Arial Black,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--maiz);outline-offset:2px}
-.bicho{display:block;width:100%}
-.bicho .l{fill:none;stroke:#22172b;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.bicho{display:block;width:100%;height:auto;aspect-ratio:1}
 .boton{background:var(--tomate);color:#fff;border:0;border-radius:.6em;padding:.7em 1.3em;font-weight:700;box-shadow:0 .25em 0 #8f1f16}
 .boton:active{transform:translateY(.18em);box-shadow:0 .07em 0 #8f1f16}
 .boton[disabled]{opacity:.45}

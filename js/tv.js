@@ -1,5 +1,5 @@
 // La TV manda: guarda el estado de la partida y le dice a cada celular qué mostrar.
-import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, nombreBicho, pantallaDespierta } from './comun.js';
+import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, pantallaDespierta } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import chispa from './chispa.js';
@@ -214,4 +214,5 @@ $('#g-frases').onclick = () => {
   $('#d-frases').close();
 };
 addEventListener('beforeunload', e => { if (partida) e.preventDefault(); });
+precargar();
 lobby();

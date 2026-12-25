@@ -18,7 +18,7 @@ function inicio() {
   app.innerHTML = `<h1>Todos a Jugar</h1><form class="hoja">
   <label>Código de la sala<input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" required value="${esc((q.get('sala') ?? '').slice(0, 4))}"></label>
   <label>Tu nombre<input id="nombre" maxlength="12" autocomplete="off" required value="${esc(mem.nombre)}"></label>
-  <div class="bichos" role="group" aria-label="Tu animal">${Array.from({ length: NUM_BICHOS }, (_, i) => `<button type="button" data-b="${i}" aria-label="${nombreBicho(i)}" aria-pressed="${i === mem.av}">${bicho(i)}</button>`).join('')}</div>
+  <div class="bichos" role="group" aria-label="Tu personaje">${Array.from({ length: NUM_BICHOS }, (_, i) => `<button type="button" data-b="${i}" aria-label="${nombreBicho(i)}" aria-pressed="${i === mem.av}">${bicho(i)}</button>`).join('')}</div>
   <button class="boton">Entrar a jugar</button><a href="tv.html">Abrir la pantalla grande (TV o computadora)</a></form>`;
   app.querySelector('.bichos').onclick = e => {
     const b = e.target.closest('[data-b]'); if (!b) return;
