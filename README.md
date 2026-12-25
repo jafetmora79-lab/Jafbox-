@@ -1,0 +1,50 @@
+# La Sobremesa
+
+Juegos de fiesta originales, en español, para jugar en familia: una pantalla grande (TV o computadora) y cada quien con su celular. Sin instalar nada. De 2 a 8 jugadores.
+
+- **Pura Chispa** (3 a 8): escribe la respuesta más graciosa y gana los votos. Dos rondas de duelos, la segunda con palabra obligada, y un final donde todos rompen el mismo refrán.
+- **El Velorio** (2 a 8): trivia con doña Remedios. Si fallas, defiendes tu vela en una prueba. Quien se queda sin velas sigue jugando como ánima y puede ganar en la caminata al amanecer.
+
+## Ponerlo en marcha
+
+1. **Supabase.** Crea un proyecto. Copia la URL del proyecto y la clave **publishable** (o `anon`) y pégalas en `config.js`. No hacen falta tablas: solo se usa Realtime Broadcast. En los ajustes de Realtime debe estar permitido el acceso público a los canales.
+   - Esa clave es pública por diseño. **Nunca** pongas en el repositorio la clave `secret` ni `service_role`.
+   - Los proyectos gratuitos se pausan tras un tiempo sin uso. Si la TV se queda en «Conectando…», entra a Supabase y reactívalo.
+2. **GitHub Pages.** En *Settings → Pages* elige *Deploy from a branch*, tu rama principal y la carpeta `/ (root)`.
+3. Abre `tv.html` en la pantalla grande. Los demás escanean el código QR.
+
+## Jugar
+
+La primera persona en entrar elige el juego desde su celular (también se puede desde la TV). En la barra de la TV:
+
+- **Voz** lee las preguntas en voz alta, si el navegador tiene una voz en español.
+- **Tiempo: con calma** da 70 % más de tiempo.
+- **Nuestras preguntas** guarda frases y trivia de la familia en ese navegador; salen primero.
+- **Saltar** no espera a los que faltan.
+
+Para sacar a alguien, haz clic en su dibujo en la sala. Si un celular se recarga, vuelve a entrar con el mismo código y sigue donde iba. Si se recarga la TV, se conserva la sala, pero se pierde el juego en curso.
+
+## Agregar contenido
+
+Todo está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por un nombre de la mesa.
+
+## Probar sin internet
+
+Con `config.js` vacío funciona entre pestañas del mismo navegador:
+
+```bash
+python3 -m http.server 8000
+```
+
+Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:8000/?j=1`, `?j=2`, `?j=3`: cada número es un jugador distinto.
+
+## Código
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/tv.js` | Sala, turnos, relojes, sonido. La TV decide todo. |
+| `js/chispa.js`, `js/velorio.js` | Las reglas de cada juego. |
+| `js/cel.js` | Lo que ve y manda cada celular. |
+| `js/red.js` | Conexión con Supabase. |
+
+Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Sansita Swashed, Asap y Patrick Hand (SIL OFL).
