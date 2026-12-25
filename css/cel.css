@@ -35,3 +35,4 @@ main>*{animation:brota .45s cubic-bezier(.2,1.7,.4,1) backwards}main>:nth-child(
 .grande .bicho{animation:bote 1.1s ease-in-out infinite}
 .teclas button{transition:transform .3s cubic-bezier(.3,2.4,.5,1)}.teclas button:active,.reparto button:active{transform:scale(1.08,.85)}
 #yo{position:relative;z-index:2}#yo:not([hidden])~main{padding-top:80px}
+.cera{height:7rem}

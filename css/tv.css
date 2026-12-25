@@ -1,9 +1,9 @@
-html{font-size:min(1.5vw,2.67vh)}
+html{font-size:min(1.22vw,2.2vh)}
 body{overflow:hidden;display:flex;flex-direction:column}
-#barra{position:relative;z-index:5;display:flex;align-items:center;gap:.9rem;padding:.55rem 1.4rem;height:4.4rem;font-size:1.05rem}
+#barra{position:relative;z-index:5;display:flex;align-items:center;gap:.9rem;padding:.3rem 1.4rem;height:3.2rem;font-size:1rem}
 #barra .sala{margin-right:auto;font-family:Brico;font-size:1.5rem;color:var(--tinta)}.noche #barra .sala{color:#fff}
-#barra>.cerita{padding:.4rem 1.1rem}
-#menu{position:absolute;right:1.4rem;top:4.2rem;display:flex;flex-direction:column;gap:.35rem;background:var(--papel);border:.24rem solid var(--tinta);border-radius:1.4rem 1rem 1.5rem 1.1rem;padding:.8rem;box-shadow:0 .4rem 0 var(--tinta);animation:brota .3s cubic-bezier(.2,1.8,.4,1);transform-origin:80% 0}
+#barra>.cerita{padding:.22rem 1rem}
+#menu{position:absolute;right:1.4rem;top:3.2rem;display:flex;flex-direction:column;gap:.35rem;background:var(--papel);border:.24rem solid var(--tinta);border-radius:1.4rem 1rem 1.5rem 1.1rem;padding:.8rem;box-shadow:0 .4rem 0 var(--tinta);animation:brota .3s cubic-bezier(.2,1.8,.4,1);transform-origin:80% 0}
 #menu button{background:none;border:0;border-radius:.7rem;padding:.55rem 1.1rem;text-align:left;font-weight:700}#menu button:hover{background:var(--maiz)}
 @keyframes brota{from{transform:scale(.6,.3);opacity:0}}
 #reloj{height:1.1rem;margin:.9rem auto 0;width:46rem;border:.22rem solid var(--tinta);border-radius:1rem;background:rgba(20,12,40,.55);overflow:hidden;visibility:hidden}
@@ -135,8 +135,8 @@ dialog a.boton{text-decoration:none}dialog form{margin-top:1rem;text-align:right
 dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animation:brota .35s cubic-bezier(.2,1.6,.4,1)}
 
 /* Sala: código, gente y juegos a lo ancho */
-#reloj{position:absolute;top:5rem;left:50%;margin:0 0 0 -23rem;z-index:3}
-#mesa{padding:2.6rem 2.2rem 2.4rem}
+#reloj{position:absolute;top:5.3rem;left:50%;width:36rem;height:.9rem;margin:0 0 0 -18rem;z-index:3}
+#mesa{padding:3.6rem 2.2rem 2.4rem}
 .lobby{grid-template-columns:12.6rem minmax(0,1fr) 21.5rem;gap:1.4rem;max-width:62.3rem}
 .lobby .qr{width:12.6rem;padding:1.1rem 1.1rem .9rem}.qr b{font-size:3rem}
 .gente{gap:1.1rem .3rem;grid-template-columns:repeat(4,minmax(0,1fr))}.gente .persona{font-size:.92rem;padding:0}.gente .persona span{padding:.15rem .2rem}.gente .persona .bicho{width:min(100%,5.6rem)}.persona.vacia{min-height:7.2rem}.persona.vacia img{height:4.8rem}

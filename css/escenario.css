@@ -7,9 +7,9 @@ body.noche{--fondo:#33245f;--cera:#7b5bc7;--cera-luz:#c5aef5}
 body:not(.chispa):not(.noche) #escenario .ciudad,body.chispa #escenario .club,body.noche #escenario .mansion{opacity:1;visibility:visible}
 #escenario>div *{animation-play-state:paused}
 body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion *{animation-play-state:running!important}
-.cera{position:absolute;top:0;left:0;width:100%;height:15vw;min-height:150px;overflow:visible}
+.cera{position:absolute;top:0;left:0;width:100%;height:10rem;overflow:visible}
 .cera .borde{fill:var(--tinta);stroke:var(--tinta);stroke-width:15;stroke-linejoin:round}.cera .masa,.cera .cae{fill:var(--cera)}.cera path{transition:fill .8s}
-.cera .cae{stroke:var(--tinta);stroke-width:6;opacity:0;animation:cae var(--d) ease-in infinite}
+.cera .cae{stroke:var(--tinta);stroke-width:6;opacity:0;animation:cae var(--d) ease-in var(--r) infinite}
 .cera .brillo{stroke:var(--cera-luz);stroke-width:6;stroke-linecap:round;fill:none}
 .gota{transform-origin:0 -8px;animation:estira var(--d) ease-in-out var(--r) infinite alternate}
 @keyframes estira{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
@@ -22,7 +22,7 @@ body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion 
 .lejos{animation:mece 26s ease-in-out infinite alternate}.medio{animation:mece 19s ease-in-out infinite alternate-reverse}@keyframes mece{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
 .brasa{position:absolute;bottom:0;width:.5vw;height:.5vw;min-width:5px;min-height:5px;border-radius:50%;background:#ffd27a;animation:sube var(--d) linear var(--r) infinite}@keyframes sube{0%{transform:none;opacity:0}12%{opacity:.9}50%{transform:translate(2vw,-45vh)}100%{transform:translate(-1vw,-90vh);opacity:0}}
 .cortina{animation:ondea 6s ease-in-out infinite alternate}@keyframes ondea{to{transform:scaleX(1.05)}}
-.haz{transform-origin:360px 0;animation:barre 7s ease-in-out infinite alternate}.haz.b{transform-origin:1240px 0;animation-duration:9s}@keyframes barre{from{transform:rotate(calc(var(--g)*-1))}to{transform:rotate(var(--g))}}
+.haz{transform-origin:360px 0;animation:barre 18s ease-in-out infinite alternate}.haz.b{transform-origin:1240px 0;animation-duration:23s}@keyframes barre{from{transform:rotate(calc(var(--g)*-1))}to{transform:rotate(var(--g))}}
 .cabeza{animation:rie var(--d) ease-in-out var(--r) infinite}@keyframes rie{0%,100%{transform:scale(1.04,.95)}50%{transform:translateY(-8px) scale(.97,1.05)}}
 .niebla{animation:pasea 24s ease-in-out infinite alternate}.niebla.b{animation-duration:33s;animation-direction:alternate-reverse}
 .rayo{opacity:0;animation:relampago 13s infinite}@keyframes relampago{0%,90%,93%,100%{opacity:0}91%{opacity:.95}92%{opacity:.2}92.5%{opacity:.8}}
@@ -43,8 +43,8 @@ body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion 
 @keyframes respira{0%,100%{transform:scale(1.035,.95)}50%{transform:scale(.97,1.05)}}
 
 /* Títulos con vida */
-.logo b{font:inherit;display:inline-block;animation:salta-letra .7s cubic-bezier(.2,1.8,.4,1) backwards,ola 3.4s ease-in-out 1s infinite;animation-delay:calc(var(--i)*45ms),calc(1s + var(--i)*110ms)}
-@keyframes salta-letra{from{transform:translateY(-1.1em) scale(.6,1.4);opacity:0}}@keyframes ola{0%,24%,100%{transform:none}8%{transform:translateY(-.08em) scale(.97,1.05)}16%{transform:translateY(.02em) scale(1.04,.95)}}
+.logo b{font:inherit;display:inline-block;animation:salta-letra .7s cubic-bezier(.2,1.8,.4,1) backwards,ola 8s ease-in-out 1s infinite;animation-delay:calc(var(--i)*45ms),calc(1s + var(--i)*110ms)}
+@keyframes salta-letra{from{transform:translateY(-1.1em) scale(.6,1.4);opacity:0}}@keyframes ola{0%,12%,100%{transform:none}4%{transform:translateY(-.08em) scale(.97,1.05)}8%{transform:translateY(.02em) scale(1.04,.95)}}
 .ojazo{position:relative;overflow:hidden;background:#fffdf6!important}
 .ojazo::after{content:"";position:absolute;width:38%;height:38%;left:36%;top:46%;border-radius:50%;background:var(--tinta);animation:pupilea 7s ease-in-out infinite}
 .ojazo::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:44%;background:var(--tomate);border-bottom:.05em solid var(--tinta);animation:cierra 5.3s infinite}
@@ -54,3 +54,8 @@ body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion 
 
 body.tranquilo #escenario *{animation-play-state:paused!important}
 body.tranquilo .cae{visibility:hidden}
+
+/* Suaviza el fondo para que lo de adelante se lea sin esfuerzo */
+.velo{position:absolute;inset:0;background:radial-gradient(ellipse 75% 80% at 50% 55%,rgba(18,9,38,.42),rgba(18,9,38,.16))}
+.izq{transform:translateX(calc(var(--dx,0px)*-1))}.der{transform:translateX(var(--dx,0px))}
+.angosto .candelabro{display:none}
