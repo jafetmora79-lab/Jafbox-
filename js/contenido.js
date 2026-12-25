@@ -5,7 +5,7 @@
 // {nombres} son los jugadores a los que les habla y {n} es un número. <b> pone negritas.
 export const CONDESA = {
   bienvenida: 'Bienvenidos a mi mansión. Soy la condesa Penumbra. La tormenta cortó la luz, y yo llevo siglos sin visitas.',
-  reglas: 'Cada quien tiene dos velas. Si fallan una pregunta, les pongo una prueba. Si pierden la prueba, les soplo una vela. Sin velas se vuelven fantasmas, pero los fantasmas siguen jugando.',
+  reglas: 'Solo una persona saldrá viva de aquí. Cada quien tiene dos velas. Quien falle una pregunta va a una prueba, y ahí siempre pierde alguien. Sin velas son fantasmas, pero un fantasma todavía puede robarse la salida.',
   espejo: '<b>El espejo caprichoso.</b> Memoricen los cinco símbolos en orden. {nombres}, pongan atención.',
   polillas: '<b>Las polillas del armario.</b> Cuenten cuántas salen. Vale equivocarse por una. Van {nombres}.',
   reloj: '<b>El reloj descompuesto.</b> Presionen el botón y suéltenlo cuando crean que pasaron <b>{n} segundos</b>. Sin contar en voz alta. Van {nombres}.',
@@ -13,8 +13,11 @@ export const CONDESA = {
   seSalvan: 'Se salvan: {nombres}.',
   pierden: 'Pierden una vela: {nombres}.',
   nuevosFantasmas: 'Bienvenidos al otro lado: {nombres}.',
+  masLento: 'Todos pasaron, así que castigo a quien tardó más.',
   todosSalvos: 'Qué lástima. Digo, qué alegría.',
-  amanecer: 'Ya casi amanece. Caminen hacia la luz: un paso por cada acierto. Las velas que conservan les dan ventaja. Y los fantasmas dan dos pasos si algún vivo se equivoca. El miedo los alimenta.',
+  amanecer: 'Ya casi amanece y la puerta se abre para una sola persona. Un paso por cada acierto. Las velas que conservan les dan ventaja. Y los fantasmas dan dos pasos si algún vivo se equivoca.',
+  unaVela: 'Queda una sola vela: {nombres}. Pero la puerta aún no se abre, y los fantasmas quieren tu lugar. Un paso por cada acierto. Si te equivocas, ellos dan dos.',
+  empate: 'Empate entre {nombres}. Qué ternura. Solo sale una persona: gana quien acierte primero.',
   gana: 'Ganó {nombres}',
 };
 // Una al azar cada vez que alguien pierde una vela.

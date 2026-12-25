@@ -3,7 +3,7 @@
 Juegos de fiesta originales, en español, para jugar en familia: una pantalla grande (TV o computadora) y cada quien con su celular. Sin instalar nada. De 2 a 8 jugadores.
 
 - **Pura Chispa** (3 a 8): escribe la respuesta más graciosa y gana los votos. Dos rondas de duelos, la segunda con palabra obligada, y un final donde todos rompen el mismo refrán.
-- **La Última Vela** (2 a 8): trivia en una mansión a oscuras con la condesa Penumbra. Si fallas, defiendes tu vela en una prueba. Quien se queda sin velas sigue jugando como fantasma y puede ganar en la caminata al amanecer.
+- **La Última Vela** (2 a 8): trivia en una mansión a oscuras con la condesa Penumbra. Todos contra todos: solo una persona sale viva. Si fallas vas a una prueba, y ahí siempre pierde alguien. Quien se queda sin velas sigue como fantasma y puede robarse la salida al final.
 
 ## Ponerlo en marcha
 

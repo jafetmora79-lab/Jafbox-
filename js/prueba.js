@@ -1,6 +1,7 @@
 // Laboratorio: escuchar voces y efectos, y repasar todos los textos.
 import { $, esc, plano } from './comun.js';
 import { opciones, NOTAS, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio, voces, ajustesVoz, guardaVoz, VOZ_BASE } from './audio.js';
+import { montaEscenario } from './escenario.js';
 import { CONDESA, PULLAS, FRASES, PALABRAS, REFRANES, TRIVIA, VERDAD } from './contenido.js';
 
 opciones.voz = true;
@@ -68,4 +69,4 @@ $('#todo').onclick = async () => {
   marca();
 };
 $('#calla').onclick = () => { corrida++; calla(); marca(); };
-pintaVoz(); pintaLista();
+montaEscenario(); pintaVoz(); pintaLista();

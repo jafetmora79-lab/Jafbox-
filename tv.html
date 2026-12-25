@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Todos a Jugar · Pantalla</title><link rel="icon" href="img/chispa.webp"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/tv.css"></head>
+<title>Todos a Jugar · Pantalla</title><link rel="icon" href="img/chispa.webp"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/escenario.css"><link rel="stylesheet" href="css/tv.css"></head>
 <body>
 <header id="barra"><span class="sala" id="sala"></span>
-<button id="b-voz" aria-pressed="false">Voz: no</button><button id="b-son" aria-pressed="true">Sonido: sí</button><button id="b-lento" aria-pressed="false">Tiempo: normal</button>
-<button id="b-frases">Nuestras preguntas</button><button id="b-prueba">Probar</button><button id="b-saltar" hidden>Saltar</button><button id="b-fin" hidden>Terminar juego</button><button id="b-full">Pantalla completa</button></header>
+<button id="b-saltar" class="cerita" hidden>Saltar</button><button id="b-menu" class="cerita" aria-expanded="false" aria-controls="menu">Opciones</button><button id="b-full" class="cerita">Pantalla completa</button>
+<div id="menu" hidden><button id="b-voz" aria-pressed="false">Voz: no</button><button id="b-son" aria-pressed="true">Sonido: sí</button><button id="b-lento" aria-pressed="false">Tiempo: normal</button><button id="b-frases">Nuestras preguntas</button><button id="b-prueba">Probar</button><button id="b-fin" hidden>Terminar juego</button></div></header>
 <div id="reloj"></div><main id="mesa"></main>
 <dialog id="d-frases"><h2>Nuestras preguntas</h2><p>Se guardan en este navegador y salen primero en la partida.</p>
 <label for="t-frases">Frases para Pura Chispa (una por línea; usa {jugador} para meter un nombre al azar)</label>

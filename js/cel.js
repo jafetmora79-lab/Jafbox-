@@ -1,5 +1,6 @@
 // El celular solo muestra lo que la TV le pide y manda la respuesta.
 import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, dibujo, titulo, pantallaDespierta } from './comun.js';
+import { montaEscenario, ponEscena } from './escenario.js';
 import { conectar } from './red.js';
 
 const q = new URLSearchParams(location.search);
@@ -9,7 +10,7 @@ const guarda = () => { try { localStorage.setItem(LL, JSON.stringify(mem)); } ca
 mem.id ??= Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36)).join('');
 mem.av ??= Math.floor(Math.random() * NUM_BICHOS); guarda();
 
-let red = null, sala = '', firma = '', fase = -1, pendiente = null, borrador = null, tFin = 0, ultimo = 0, quiereEntrar = false, dentro = false;
+let miBicho = 0, red = null, sala = '', firma = '', fase = -1, pendiente = null, borrador = null, tFin = 0, ultimo = 0, quiereEntrar = false, dentro = false;
 const app = $('#app');
 const aviso = t => { $('#aviso').hidden = !t; $('#aviso').textContent = t || ''; };
 
@@ -49,7 +50,7 @@ function recibir(m) {
     else if (m.lleno) aviso('La sala está llena (8 jugadores).');
     return;
   }
-  dentro = true; aviso('');
+  dentro = true; aviso(''); ponEscena(m.escena); miBicho = yo.av;
   $('#yo').hidden = false; $('#yo').innerHTML = `${bicho(yo.av)}${esc(yo.nombre)}<span>${esc(sala)}</span>`;
   const v = m.vistas[mem.id] ?? { tipo: 'espera', titulo: 'Un momento', texto: '' }, f = m.fase + JSON.stringify(v);
   if (f === firma) return;
@@ -76,7 +77,7 @@ setInterval(() => { if (tFin && Date.now() > tFin && !pendiente && borrador) { t
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { pide(); if (red) pantallaDespierta(); } });
 
 const VISTAS = {
-  espera: v => { app.innerHTML = `<div class="hoja grande"><h2>${esc(v.titulo)}</h2>${v.texto ? `<p>${esc(v.texto)}</p>` : ''}</div>`; },
+  espera: v => { app.innerHTML = `<div class="hoja grande">${bicho(miBicho)}<h2>${esc(v.titulo)}</h2>${v.texto ? `<p>${esc(v.texto)}</p>` : ''}</div>`; },
   opciones: v => {
     app.innerHTML = `<div class="hoja"><h2>${esc(v.titulo)}</h2>${v.nota ? `<p>${esc(v.nota)}</p>` : ''}</div>${v.opciones.map((o, i) => `<button class="opc ${v.mano ? 'mano' : ''}" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
     app.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { b.classList.add('si'); manda(v.opciones[b.dataset.i].v); }; });
@@ -138,4 +139,5 @@ const VISTAS = {
     $('#ok').onclick = () => manda(dato());
   },
 };
+montaEscenario();
 inicio();

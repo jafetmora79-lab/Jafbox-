@@ -1,0 +1,56 @@
+/* Fondos: ver js/escenario.js */
+body{--fondo:#4a2580;--cera:#ff6f4e;--cera-luz:#ffb199;background:var(--fondo);transition:background-color .8s}
+body.chispa{--fondo:#451634;--cera:#ffcb3d;--cera-luz:#fff0b8}
+body.noche{--fondo:#33245f;--cera:#7b5bc7;--cera-luz:#c5aef5}
+#escenario{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#escenario>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+body:not(.chispa):not(.noche) #escenario .ciudad,body.chispa #escenario .club,body.noche #escenario .mansion{opacity:1;visibility:visible}
+#escenario>div *{animation-play-state:paused}
+body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion *{animation-play-state:running!important}
+.cera{position:absolute;top:0;left:0;width:100%;height:15vw;min-height:150px;overflow:visible}
+.cera .borde{fill:var(--tinta);stroke:var(--tinta);stroke-width:15;stroke-linejoin:round}.cera .masa,.cera .cae{fill:var(--cera)}.cera path{transition:fill .8s}
+.cera .cae{stroke:var(--tinta);stroke-width:6;opacity:0;animation:cae var(--d) ease-in infinite}
+.cera .brillo{stroke:var(--cera-luz);stroke-width:6;stroke-linecap:round;fill:none}
+.gota{transform-origin:0 -8px;animation:estira var(--d) ease-in-out var(--r) infinite alternate}
+@keyframes estira{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
+@keyframes cae{0%,72%{transform:none;opacity:0}74%{opacity:1}96%{opacity:1}100%{transform:translateY(1100px);opacity:1}}
+.ciudad svg,.club svg,.mansion svg{position:absolute;inset:0;width:100%;height:100%}
+.llama{animation:flamea .9s ease-in-out var(--r) infinite alternate}@keyframes flamea{0%{transform:scale(1,.94) skewX(-3deg)}50%{transform:scale(.94,1.08) skewX(3deg)}100%{transform:scale(1.05,.98) skewX(-1deg)}}
+.halo{animation:halo 1.7s ease-in-out var(--r) infinite alternate}@keyframes halo{from{opacity:.55}to{opacity:1}}
+.guino{animation:guino 9s var(--r) infinite}@keyframes guino{0%,70%,100%{opacity:1}78%,88%{opacity:.25}}
+.nube{animation:pasea var(--d) ease-in-out var(--r) infinite alternate}@keyframes pasea{from{transform:translateX(-160px)}to{transform:translateX(160px)}}
+.lejos{animation:mece 26s ease-in-out infinite alternate}.medio{animation:mece 19s ease-in-out infinite alternate-reverse}@keyframes mece{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.brasa{position:absolute;bottom:0;width:.5vw;height:.5vw;min-width:5px;min-height:5px;border-radius:50%;background:#ffd27a;animation:sube var(--d) linear var(--r) infinite}@keyframes sube{0%{transform:none;opacity:0}12%{opacity:.9}50%{transform:translate(2vw,-45vh)}100%{transform:translate(-1vw,-90vh);opacity:0}}
+.cortina{animation:ondea 6s ease-in-out infinite alternate}@keyframes ondea{to{transform:scaleX(1.05)}}
+.haz{transform-origin:360px 0;animation:barre 7s ease-in-out infinite alternate}.haz.b{transform-origin:1240px 0;animation-duration:9s}@keyframes barre{from{transform:rotate(calc(var(--g)*-1))}to{transform:rotate(var(--g))}}
+.cabeza{animation:rie var(--d) ease-in-out var(--r) infinite}@keyframes rie{0%,100%{transform:scale(1.04,.95)}50%{transform:translateY(-8px) scale(.97,1.05)}}
+.niebla{animation:pasea 24s ease-in-out infinite alternate}.niebla.b{animation-duration:33s;animation-direction:alternate-reverse}
+.rayo{opacity:0;animation:relampago 13s infinite}@keyframes relampago{0%,90%,93%,100%{opacity:0}91%{opacity:.95}92%{opacity:.2}92.5%{opacity:.8}}
+.lluvia{animation:llueve .5s linear infinite}@keyframes llueve{from{transform:translate(4px,-20px)}to{transform:translate(-4px,20px)}}
+.mira{transform-box:fill-box;transform-origin:center;animation:parpadea 6s var(--r) infinite}@keyframes parpadea{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.pupila{animation:espia 8s ease-in-out infinite}@keyframes espia{0%,35%{transform:translateX(-3px)}45%,80%{transform:translateX(3px)}}
+.luz{position:absolute;inset:0;background:radial-gradient(ellipse 62% 70% at 50% 78%,rgba(255,160,70,.3),transparent 70%);animation:vacila 2.6s ease-in-out infinite alternate}@keyframes vacila{0%{opacity:.7}40%{opacity:1}60%{opacity:.78}100%{opacity:.95}}
+
+/* Botones de cera: contorno grueso, se aplastan al tocarlos */
+.boton,.cerita{background:var(--tomate);color:#fff;font-weight:700;border:.19em solid var(--tinta);border-radius:1.1em 1.3em 1.05em 1.4em/1.25em 1.05em 1.35em 1.1em;box-shadow:0 .32em 0 var(--tinta),inset 0 .16em 0 rgba(255,255,255,.38),inset 0 -.2em 0 rgba(0,0,0,.14);transition:transform .35s cubic-bezier(.3,2.4,.5,1),box-shadow .12s;text-decoration:none}
+.boton:hover:not(:disabled),.cerita:hover:not(:disabled){transform:translateY(-.1em) scale(1.04) rotate(-1deg)}
+.boton:active:not(:disabled),.cerita:active:not(:disabled){transform:translateY(.26em) scale(1.05,.9);box-shadow:0 .06em 0 var(--tinta),inset 0 .16em 0 rgba(255,255,255,.38);transition-duration:.06s}
+.cerita{background:var(--papel);color:var(--tinta)}
+
+/* Los personajes respiran */
+.bicho{transform-origin:50% 100%;animation:respira 2.3s ease-in-out infinite}
+.bicho[src*="1"],.bicho[src*="5"]{animation-duration:2.9s;animation-delay:-.8s}.bicho[src*="2"],.bicho[src*="6"]{animation-duration:2s;animation-delay:-1.3s}.bicho[src*="3"],.bicho[src*="7"]{animation-duration:2.6s;animation-delay:-.4s}
+@keyframes respira{0%,100%{transform:scale(1.035,.95)}50%{transform:scale(.97,1.05)}}
+
+/* Títulos con vida */
+.logo b{font:inherit;display:inline-block;animation:salta-letra .7s cubic-bezier(.2,1.8,.4,1) backwards,ola 3.4s ease-in-out 1s infinite;animation-delay:calc(var(--i)*45ms),calc(1s + var(--i)*110ms)}
+@keyframes salta-letra{from{transform:translateY(-1.1em) scale(.6,1.4);opacity:0}}@keyframes ola{0%,24%,100%{transform:none}8%{transform:translateY(-.08em) scale(.97,1.05)}16%{transform:translateY(.02em) scale(1.04,.95)}}
+.ojazo{position:relative;overflow:hidden;background:#fffdf6!important}
+.ojazo::after{content:"";position:absolute;width:38%;height:38%;left:36%;top:46%;border-radius:50%;background:var(--tinta);animation:pupilea 7s ease-in-out infinite}
+.ojazo::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:44%;background:var(--tomate);border-bottom:.05em solid var(--tinta);animation:cierra 5.3s infinite}
+.ojazo.dos::before{height:28%;animation-duration:5.3s}
+@keyframes pupilea{0%,30%{transform:none}38%,55%{transform:translate(-55%,8%)}63%,85%{transform:translate(50%,-10%)}}@keyframes cierra{0%,92%,100%{height:var(--h,40%)}95%{height:100%}}
+.ojazo.dos{--h:26%}
+
+body.tranquilo #escenario *{animation-play-state:paused!important}
+body.tranquilo .cae{visibility:hidden}

@@ -5,19 +5,14 @@
 @font-face{font-family:Asap;src:url(../fonts/asap-latin-400-normal.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Asap;src:url(../fonts/asap-latin-700-normal.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Mano;src:url(../fonts/patrick-hand-latin-400-normal.woff2);font-display:swap}
-:root{--tinta:#22172b;--papel:#fffdf6;--tomate:#d8382b;--fondo:#3d4fd6;--punto:rgba(255,255,255,.13);--maiz:#ffcb3d}
+:root{--tinta:#22172b;--papel:#fffdf6;--tomate:#d8382b;--maiz:#ffcb3d}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-/* Fondo de lunares: azul de fiesta, o morado oscuro en la mansión */
-body{font-family:Asap,system-ui,sans-serif;color:var(--tinta);background-color:var(--fondo);
- background-image:radial-gradient(circle,var(--punto) 22%,transparent 23%),radial-gradient(circle,var(--punto) 12%,transparent 13%);background-size:var(--c,56px) var(--c,56px);background-position:0 0,calc(var(--c,56px)/2) calc(var(--c,56px)/2);transition:background-color 1s}
-body.noche{--fondo:#1d1838;--punto:rgba(160,150,255,.09)}
+body{font-family:Asap,system-ui,sans-serif;color:var(--tinta);}
 h1,h2,.titulo{font-family:Brico,Asap,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;text-wrap:balance}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--maiz);outline-offset:2px}
 .bicho{display:block;width:100%;height:auto;aspect-ratio:1}
-.boton{background:var(--tomate);color:#fff;border:0;border-radius:.6em;padding:.7em 1.3em;font-weight:700;box-shadow:0 .25em 0 #8f1f16}
-.boton:active{transform:translateY(.18em);box-shadow:0 .07em 0 #8f1f16}
 .boton[disabled]{opacity:.45}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
@@ -25,9 +20,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 /* Títulos: letras planas de verdad, cada una con su dibujo */
 .logo{display:inline-block;white-space:nowrap;line-height:1;text-shadow:none;letter-spacing:0;font-weight:400}
 .logo-todos{font-family:Clima,sans-serif;color:#fffdf6}
-.ojazo{display:inline-block;width:.74em;height:.74em;border-radius:50%;vertical-align:-.1em;margin:0 .03em;border:.05em solid var(--tinta);
- background:radial-gradient(circle at 60% 68%,var(--tinta) 21%,transparent 22%),linear-gradient(var(--tomate) 44%,var(--tinta) 44% 50%,#fffdf6 50%)}
-.ojazo.dos{background:radial-gradient(circle at 36% 60%,var(--tinta) 21%,transparent 22%),linear-gradient(var(--tomate) 24%,var(--tinta) 24% 30%,#fffdf6 30%)}
+.ojazo{display:inline-block;width:.74em;height:.74em;border-radius:50%;vertical-align:-.1em;margin:0 .03em;border:.05em solid var(--tinta)}
 .logo-chispa{font-family:Dela,sans-serif;color:var(--maiz)}
 .logo .punto{position:relative;display:inline-block}.logo .punto img{position:absolute;left:50%;bottom:.68em;width:.86em;height:auto;max-width:none;transform:translateX(-50%) rotate(8deg)}
 .logo-vela{font-family:Abril,Georgia,serif;color:#e9dcff;letter-spacing:.02em}

@@ -1,5 +1,6 @@
 // Pura Chispa: escribe algo gracioso y que el grupo vote.
 import { esc, mezclar, uno, bicho, plano, dibujo, titulo } from './comun.js';
+import { ponEscena } from './escenario.js';
 import { FRASES, PALABRAS, REFRANES } from './contenido.js';
 
 const LARGO = 60;
@@ -16,6 +17,7 @@ export default {
   nombre: 'Pura Chispa', min: 3,
   lema: 'Escribe la respuesta más graciosa y gana los votos del grupo.',
   async jugar(M) {
+    ponEscena('chispa');
     const J = [...M.jugadores], puntos = new Map(J.map(j => [j.id, 0]));
     const suma = (j, n) => puntos.set(j.id, puntos.get(j.id) + n);
     const autor = (j, n) => `<div class="autor">${bicho(j.av)}${esc(j.nombre)} <em>+${n}</em></div>`;

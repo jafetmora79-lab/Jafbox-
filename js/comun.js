@@ -30,9 +30,12 @@ export const dibujo = (n, clase = '', alt = '') => `<img class="dibujo ${clase}"
 export const condesa = (cara = 0) => dibujo('condesa' + cara, 'condesa', 'Condesa Penumbra');
 
 // Títulos hechos con letras y dibujos propios.
+const letras = (t, i = 0) => [...t].map(c => `<b style="--i:${i++}">${c === ' ' ? '&nbsp;' : c}</b>`).join('');
 const TITULOS = {
-  todos: ['Todos a Jugar', 'T<i class="ojazo"></i>d<i class="ojazo dos"></i>s a Jugar'],
-  chispa: ['Pura Chispa', `Pura Ch<span class="punto">\u0131${dibujo('chispa')}</span>spa`],
-  vela: ['La Última Vela', `LA ÚLT${dibujo('vela')}MA VELA`],
+  todos: ['Todos a Jugar', `${letras('T')}<b style="--i:1"><i class="ojazo"></i></b>${letras('d', 2)}<b style="--i:3"><i class="ojazo dos"></i></b>${letras('s a Jugar', 4)}`],
+  chispa: ['Pura Chispa', `${letras('Pura Ch')}<b style="--i:7" class="punto">\u0131${dibujo('chispa')}</b>${letras('spa', 8)}`],
+  vela: ['La Última Vela', `${letras('LA ÚLT')}<b style="--i:6">${dibujo('vela')}</b>${letras('MA VELA', 7)}`],
 };
 export const titulo = k => `<span class="logo logo-${k}" role="img" aria-label="${TITULOS[k][0]}"><span aria-hidden="true">${TITULOS[k][1]}</span></span>`;
+// Nombre debajo de un personaje; los largos van en letra más chica para que se lean completos.
+export const apodo = n => `<span${n.length > 8 ? ' class="largo"' : ''}>${esc(n)}</span>`;

@@ -1,9 +1,10 @@
 // La TV manda: guarda el estado de la partida y le dice a cada celular qué mostrar.
-import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, pantallaDespierta } from './comun.js';
+import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, dibujo, condesa, pantallaDespierta, apodo } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import { opciones, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio } from './audio.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
+import { montaEscenario, ponEscena } from './escenario.js';
 import chispa from './chispa.js';
 import vela from './vela.js';
 
@@ -21,7 +22,7 @@ const guardarSala = () => { sessionStorage.sala = JSON.stringify({ codigo, jugad
 const jefe = () => jugadores.find(j => !esRobot(j)) ?? jugadores[0];
 const llena = () => jugadores.filter(j => !esRobot(j)).length >= MAX;
 
-let vistas = {}, fase = 0, finFase = 0, esperando = null, partida = null, enviarT = 0;
+let nuevo = null, vistas = {}, fase = 0, finFase = 0, esperando = null, partida = null, enviarT = 0;
 class Abortado extends Error {}
 
 const red = conectar(codigo, recibir, ok => {
@@ -32,7 +33,7 @@ function difundir() {
   clearTimeout(enviarT);
   enviarT = setTimeout(() => red.enviar({
     t: 'estado', fase, resta: finFase ? Math.max(0, finFase - Date.now()) : 0,
-    jugando: !!partida, lleno: llena(),
+    jugando: !!partida, escena: document.body.classList.contains('noche') ? 'noche' : document.body.classList.contains('chispa') ? 'chispa' : '', lleno: llena(),
     gente: Object.fromEntries(jugadores.map(j => [j.id, { nombre: j.nombre, av: j.av }])), vistas,
   }), 60);
 }
@@ -54,7 +55,7 @@ function recibir(m) {
       let n = nombre, k = 2;
       while (jugadores.some(x => x.nombre.toLowerCase() === n.toLowerCase())) n = nombre.slice(0, 10) + ' ' + k++;
       jugadores.push({ id: m.id, nombre: n, av });
-      guardarSala(); suena('entra'); lobby();
+      nuevo = m.id; guardarSala(); suena('entra'); lobby(); nuevo = null;
     }
     return difundir();
   }
@@ -87,19 +88,25 @@ function reloj(ms) {
   $('#reloj').classList.toggle('activo', !!ms);
 }
 function pinta(html) {
-  const m = $('#mesa'); m.innerHTML = html;
-  m.classList.remove('entra'); ajusta(); m.classList.add('entra');
+  const m = $('#mesa'); m.innerHTML = html; medidor.disconnect();
+  m.classList.remove('entra'); ajusta(); for (const h of m.children) medidor.observe(h);
+  if (!nuevo) m.classList.add('entra'); // si solo entró alguien, no se vuelve a animar todo
 }
 // Si algo no cabe (muchos jugadores, textos largos, TV chica), lo encoge hasta que quepa.
 function ajusta() {
   const m = $('#mesa');
+  const css = getComputedStyle(m), alto = m.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
   for (let z = 1; z >= .5; z -= .05) {
     for (const h of m.children) h.style.zoom = z;
     m.style.gap = `${1.8 * z}rem`;
-    if (m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1) break;
+    // Se suma lo que mide cada parte (offsetHeight no incluye el zoom ni las animaciones).
+    const usa = [...m.children].reduce((t, h) => t + h.offsetHeight * z, 0) + parseFloat(getComputedStyle(m).rowGap) * (m.children.length - 1);
+    if (usa <= alto + 1 && m.scrollWidth <= m.clientWidth + 1) break;
   }
 }
 addEventListener('resize', ajusta);
+// Las imágenes y las letras pueden terminar de cargar después: se vuelve a medir.
+const medidor = new ResizeObserver(ajusta);
 document.fonts?.ready.then(ajusta);
 async function pausa(seg) {
   const p = partida; vivo(p);
@@ -151,7 +158,7 @@ function sacar(banco, clave, n, propios = []) {
   s.forEach(x => usados.add(x)); guardar('usados-' + clave, [...usados]);
   return mezclar(s);
 }
-const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}<span>${esc(j.nombre)}</span></div>`;
+const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}${apodo(j.nombre)}</div>`;
 const M = {
   get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, hastaCallar, ambiente, persona,
   frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []),
@@ -161,7 +168,7 @@ const M = {
 // ---------- Sala de espera ----------
 function lobby() {
   if (partida) return;
-  document.body.classList.remove('noche'); if (hayTormenta()) ambiente(false);
+  ponEscena(''); if (hayTormenta()) ambiente(false);
   reloj(0);
   const url = new URL('./', location.href); url.search = '?sala=' + codigo;
   const q = qrcode(0, 'M'); q.addData(url.href); q.make();
@@ -169,9 +176,9 @@ function lobby() {
   pinta(`<h1>${titulo('todos')}</h1>
   <div class="lobby"><div class="tarjeta qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<b>${codigo}</b><small>Escanea con tu celular</small></div>
   <div class="gente">${Array.from({ length: MAX }, (_, i) => jugadores[i]
-    ? `<button class="persona" data-fuera="${esc(jugadores[i].id)}" title="Sacar a ${esc(jugadores[i].nombre)}">${bicho(jugadores[i].av)}<span>${esc(jugadores[i].nombre)}</span></button>`
-    : '<div class="persona vacia"></div>').join('')}</div></div>
-  <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${titulo(k)}</b>${g.lema} ${n < g.min ? `<br><strong>Desde ${g.min} jugadores.</strong>` : ''}</button>`).join('')}</div>`);
+    ? `<button class="persona ${nuevo && nuevo !== jugadores[i].id ? 'quieta' : 'llega'}" style="--i:${i}" data-fuera="${esc(jugadores[i].id)}" title="Sacar a ${esc(jugadores[i].nombre)}">${bicho(jugadores[i].av)}${apodo(jugadores[i].nombre)}</button>`
+    : `<div class="persona vacia">${dibujo('vela-off')}</div>`).join('')}</div>
+  <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${titulo(k)}</b><span>${g.lema}</span><em>${n < g.min ? `Falta${g.min - n > 1 ? 'n' : ''} ${g.min - n}` : '¡A jugar!'}</em>${k === 'vela' ? condesa(n < g.min ? 0 : 1) : dibujo('chispa', 'mascota')}</button>`).join('')}</div></div>`);
   celulares(j => j === jefe()
     ? { tipo: 'opciones', titulo: '¿Qué jugamos?', nota: n < 2 ? 'Faltan más jugadores.' : 'Cuando estén todos, elige.', opciones: Object.entries(JUEGOS).filter(([, g]) => n >= g.min).map(([v, g]) => ({ v, t: g.nombre })) }
     : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jefe()?.nombre} elige el juego.` });
@@ -192,6 +199,10 @@ $('#mesa').addEventListener('click', e => {
 });
 
 // ---------- Botones ----------
+const abreMenu = si => { $('#menu').hidden = !si; $('#b-menu').setAttribute('aria-expanded', si); };
+$('#b-menu').onclick = () => abreMenu($('#menu').hidden);
+addEventListener('click', e => { if (!e.target.closest('#menu,#b-menu') || e.target.closest('#b-frases,#b-prueba,#b-fin')) abreMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') abreMenu(false); });
 $('#b-saltar').onclick = () => despertar?.();
 $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la sala?')) { partida = null; despertar?.(); } };
 $('#b-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -222,5 +233,5 @@ $('#g-frases').onclick = () => {
   $('#d-frases').close();
 };
 addEventListener('beforeunload', e => { if (partida) e.preventDefault(); });
-precargar(); precargarDibujos();
+montaEscenario(); precargar(); precargarDibujos();
 lobby();

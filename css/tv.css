@@ -1,19 +1,24 @@
 html{font-size:min(1.5vw,2.67vh)}
-body{--c:6rem;overflow:hidden;display:flex;flex-direction:column}
-#barra{display:flex;align-items:center;gap:1rem;padding:.8rem 1.6rem;color:#fff;font-size:1rem}
-#barra .sala{margin-right:auto;font-weight:700;background:var(--tinta);padding:.35rem .9rem;border-radius:.5rem}
-#barra button{background:var(--tinta);color:#fff;border:0;border-radius:.5rem;padding:.4rem .9rem;font-size:.95rem}
-#reloj{height:.7rem;margin:0 1.6rem;border-radius:1rem;background:rgba(0,0,0,.3);overflow:hidden;visibility:hidden}
+body{overflow:hidden;display:flex;flex-direction:column}
+#barra{position:relative;z-index:5;display:flex;align-items:center;gap:.9rem;padding:.55rem 1.4rem;height:4.4rem;font-size:1.05rem}
+#barra .sala{margin-right:auto;font-family:Brico;font-size:1.5rem;color:var(--tinta)}.noche #barra .sala{color:#fff}
+#barra>.cerita{padding:.4rem 1.1rem}
+#menu{position:absolute;right:1.4rem;top:4.2rem;display:flex;flex-direction:column;gap:.35rem;background:var(--papel);border:.24rem solid var(--tinta);border-radius:1.4rem 1rem 1.5rem 1.1rem;padding:.8rem;box-shadow:0 .4rem 0 var(--tinta);animation:brota .3s cubic-bezier(.2,1.8,.4,1);transform-origin:80% 0}
+#menu button{background:none;border:0;border-radius:.7rem;padding:.55rem 1.1rem;text-align:left;font-weight:700}#menu button:hover{background:var(--maiz)}
+@keyframes brota{from{transform:scale(.6,.3);opacity:0}}
+#reloj{height:1.1rem;margin:.9rem auto 0;width:46rem;border:.22rem solid var(--tinta);border-radius:1rem;background:rgba(20,12,40,.55);overflow:hidden;visibility:hidden}
 #reloj.activo{visibility:visible}
 #reloj i{display:block;height:100%;background:var(--maiz);transform-origin:left;animation:baja linear forwards}
 @keyframes baja{to{transform:scaleX(0)}}
-#mesa{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.8rem;padding:1rem 3rem 2rem;text-align:center}
+#mesa{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.8rem;padding:1.4rem 3rem 3rem;text-align:center}
 #mesa>h1{color:#fff;font-size:5rem;text-shadow:0 .28rem 0 var(--tinta)}
 #mesa>h2{color:#fff;font-size:3rem;text-shadow:0 .2rem 0 var(--tinta);max-width:56rem}
 #mesa>p{color:#fff;font-size:1.7rem;max-width:46rem;background:var(--tinta);padding:.6rem 1.3rem;border-radius:.7rem;line-height:1.35}
-#mesa.entra>*{animation:entra .45s cubic-bezier(.2,1.3,.4,1) backwards}
-#mesa.entra>:nth-child(2){animation-delay:.12s}#mesa.entra>:nth-child(3){animation-delay:.24s}
-@keyframes entra{from{opacity:0;transform:translateY(2rem) scale(.96)}}
+#mesa.entra>*{animation:entra .6s cubic-bezier(.2,1.7,.35,1) backwards}
+#mesa.entra>:nth-child(2){animation-delay:.1s}#mesa.entra>:nth-child(3){animation-delay:.2s}
+@keyframes entra{from{opacity:0;transform:translateY(3rem) scale(.8,1.15)}}
+.entra .opciones div,.entra .marcador div,.entra .rejilla .resp,.entra .duelo .resp,.entra .persona,.entra .velador{animation:entra .55s cubic-bezier(.2,1.8,.35,1) backwards;animation-delay:.3s}
+.entra :is(.opciones,.marcador,.rejilla,.duelo,.fila,.velas,.gente)>:nth-child(2){animation-delay:.38s}.entra :is(.opciones,.marcador,.rejilla,.duelo,.fila,.velas,.gente)>:nth-child(3){animation-delay:.46s}.entra :is(.opciones,.marcador,.rejilla,.fila,.velas,.gente)>:nth-child(4){animation-delay:.54s}.entra :is(.marcador,.rejilla,.fila,.velas,.gente)>:nth-child(n+5){animation-delay:.62s}
 /* Tarjetas: donde se escriben las cosas */
 .tarjeta{background:var(--papel);padding:1.6rem 2rem;box-shadow:0 .5rem 0 rgba(0,0,0,.22);border-radius:1.1rem;position:relative;}
 .pregunta{font-family:Brico;font-size:2.7rem;line-height:1.15;max-width:62rem;padding:1.6rem 3.2rem;text-wrap:balance}
@@ -29,11 +34,15 @@ body{--c:6rem;overflow:hidden;display:flex;flex-direction:column}
 .persona .bicho{width:6rem;margin:auto}.persona span{display:block;background:var(--tinta);border-radius:.5rem;padding:.15rem .5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .persona.falta{opacity:.45}.persona.listo .bicho{animation:brinca .4s}
 @keyframes brinca{50%{transform:translateY(-1.2rem)}}
-.persona.vacia{border:.2rem dashed rgba(255,255,255,.5);border-radius:1rem;min-height:7rem}
+.persona.vacia{display:flex;justify-content:center;align-items:flex-end;min-height:7.6rem}.persona.vacia img{height:5.6rem;width:auto;opacity:.42}
 .juegos{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem;width:100%;max-width:64rem}
-.juego{text-align:left;border:0;border-radius:.8rem;padding:1.3rem 1.6rem;font-size:1.2rem;color:#fff;box-shadow:0 .4rem 0 rgba(0,0,0,.35);line-height:1.3}
-.juego b{font-family:Brico;font-size:2.4rem;display:block}.juego.a{background:var(--tomate)}.juego.b{background:#1d1838}
-.juego[disabled]{filter:saturate(.35);cursor:default}
+.juego{position:relative;overflow:hidden;text-align:left;color:#fff;font-size:1.2rem;line-height:1.3;min-height:10.2rem;padding:1.2rem 11rem 1.2rem 1.6rem;border:.3rem solid var(--tinta);border-radius:1.8rem 2.2rem 1.7rem 2.4rem/2.1rem 1.7rem 2.3rem 1.8rem;box-shadow:0 .55rem 0 var(--tinta),inset 0 .3rem 0 rgba(255,255,255,.25);transition:transform .4s cubic-bezier(.3,2.2,.5,1),box-shadow .12s}
+.juego.a{background:var(--tomate)}.juego.b{background:#4b34a0}
+.juego:not(:disabled):hover{transform:translateY(-.3rem) rotate(-.8deg) scale(1.02)}.juego:not(:disabled):active{transform:translateY(.45rem) scale(1.02,.95);box-shadow:0 .1rem 0 var(--tinta)}
+.juego>span{display:block}.juego em{display:inline-block;margin-top:.6rem;font-style:normal;font-weight:700;background:var(--maiz);color:var(--tinta);border:.18rem solid var(--tinta);border-radius:1rem;padding:.1rem .9rem}.juego:disabled em{background:var(--papel)}
+.juego .mascota{position:absolute;right:1.3rem;top:1.2rem;height:7.6rem;width:auto;animation:bota 1.5s cubic-bezier(.5,0,.5,1) infinite;transform-origin:50% 100%}
+.juego .condesa{position:absolute;right:1rem;bottom:-1.4rem;height:10.4rem;width:auto}.juego:disabled .mascota{animation-duration:4s}
+@keyframes bota{0%,100%{transform:scale(1.12,.86)}45%{transform:translateY(-.9rem) scale(.95,1.06) rotate(5deg)}}
 /* Duelo */
 .duelo{display:grid;grid-template-columns:1fr 1fr;gap:3rem;width:100%;max-width:66rem}
 .resp{display:flex;flex-direction:column;gap:1rem;align-items:center}
@@ -60,8 +69,8 @@ mark{background:var(--maiz);color:inherit;padding:0 .15em;border-radius:.15em}
 .opciones div{background:var(--papel);border-radius:.6rem;padding:1rem 1.4rem;font-size:1.9rem;font-weight:700;text-align:left;display:flex;gap:1rem;align-items:center}
 .opciones i{font-style:normal;font-family:Brico;background:var(--tinta);color:#fff;border-radius:.4rem;min-width:2.8rem;text-align:center}
 .opciones .mal{opacity:.3}.opciones .bien{background:var(--maiz)}
-.velas{display:flex;gap:1.8rem;justify-content:center;align-items:flex-end}
-.velador{width:6.6rem;color:#fff;font-weight:700;font-size:1.1rem;text-align:center}
+.velas{display:flex;gap:1.3rem;justify-content:center;align-items:flex-end}
+.velador{width:7rem;color:#fff;font-weight:700;font-size:1.1rem;text-align:center}
 .velador .bicho{width:5rem;margin:auto}.velador.fantasma .bicho{animation:flota 3s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-.8rem)}}
 .velador span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -99,5 +108,43 @@ dialog .fila{margin-top:1rem;justify-content:flex-end}
 .gana-todo{position:relative}.gana-todo .persona{position:relative;padding-top:4.5rem}
 .gana-todo .persona::before{content:"";position:absolute;top:0;left:50%;width:6rem;height:6rem;margin-left:-3rem;background:url(../img/corona.webp) center/contain no-repeat;transform:rotate(-8deg)}
 .papelitos{position:absolute;height:15rem;width:auto;right:calc(100% + 1rem);top:1rem}.papelitos.der{right:auto;left:calc(100% + 1rem);transform:scaleX(-1)}
-.juego{display:block}.juego b{font-size:2.5rem!important;margin-bottom:.5rem;padding-top:.45rem}#mesa>h1 .logo{font-size:1.15em}
+.juego{display:block}.juego>b{display:block;font-size:2.5rem;margin-bottom:.5rem;padding-top:.45rem}#mesa>h1 .logo{font-size:1.15em}
 dialog a.boton{text-decoration:none}dialog form{margin-top:1rem;text-align:right}dialog form button{background:none;border:0;text-decoration:underline}
+
+/* Contornos y volumen de cera en todo */
+.tarjeta,.opciones div,.marcador div{border:.26rem solid var(--tinta);box-shadow:0 .5rem 0 var(--tinta)}
+.tarjeta{border-radius:1.5rem 1.8rem 1.4rem 1.9rem/1.7rem 1.4rem 1.9rem 1.5rem}
+.opciones div,.marcador div{border-radius:1.2rem 1.4rem 1.1rem 1.5rem;box-shadow:0 .34rem 0 var(--tinta)}
+.opciones{gap:1.3rem}.marcador{gap:.8rem}
+.opciones .mal{opacity:1;background:#b9b1c4;color:#5d5366;transform:scale(.96)}.opciones .mal i{background:#5d5366}
+.opciones .bien{animation:festeja .7s cubic-bezier(.3,1.9,.5,1) .25s 2 both!important}@keyframes festeja{40%{transform:scale(1.07,.95) rotate(-1deg)}70%{transform:scale(.98,1.05) rotate(1deg)}}
+.lobby .qr{transform:rotate(-2deg)}
+.persona.llega .bicho{animation:llega .8s cubic-bezier(.3,1.7,.4,1) backwards,respira 2.3s ease-in-out .8s infinite}
+@keyframes llega{0%{opacity:0;transform:translateY(-14rem) scale(.8,1.3)}15%{opacity:1}55%{transform:translateY(0) scale(1.3,.65)}}
+.persona span,.autor,.velador span{border-radius:1rem}
+.persona.listo .bicho{animation:brinca .5s cubic-bezier(.3,1.6,.5,1),respira 2.3s ease-in-out .5s infinite}
+@keyframes brinca{30%{transform:scale(1.25,.7)}60%{transform:translateY(-1.6rem) scale(.85,1.2)}}
+.votos .bicho{animation:llega .6s cubic-bezier(.3,1.7,.4,1) .7s backwards}
+.podio .bicho{animation:fiesta .75s cubic-bezier(.4,0,.4,1) infinite!important}@keyframes fiesta{0%,100%{transform:scale(1.15,.84)}50%{transform:translateY(-1.8rem) scale(.92,1.08) rotate(4deg)}}
+.gana-todo .persona::before{animation:corona .75s cubic-bezier(.4,0,.4,1) infinite}@keyframes corona{0%,100%{transform:translateY(.9rem) rotate(-8deg)}50%{transform:translateY(-1.6rem) rotate(6deg)}}
+.papelitos{animation:estalla .9s cubic-bezier(.2,1.6,.4,1) .4s backwards}@keyframes estalla{from{transform:scale(0);opacity:0}}
+.gana .tarjeta{animation:festeja .7s cubic-bezier(.3,1.9,.5,1) .6s 2}
+.media{animation:bota 1.5s infinite;transform-origin:50% 100%}
+#mesa>p{border-radius:1.4rem}
+.camino{border:.26rem solid var(--tinta)}
+dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animation:brota .35s cubic-bezier(.2,1.6,.4,1)}
+
+/* Sala: código, gente y juegos a lo ancho */
+#reloj{position:absolute;top:5rem;left:50%;margin:0 0 0 -23rem;z-index:3}
+#mesa{padding:2.6rem 2.2rem 2.4rem}
+.lobby{grid-template-columns:12.6rem minmax(0,1fr) 21.5rem;gap:1.4rem;max-width:62.3rem}
+.lobby .qr{width:12.6rem;padding:1.1rem 1.1rem .9rem}.qr b{font-size:3rem}
+.gente{gap:1.1rem .3rem;grid-template-columns:repeat(4,minmax(0,1fr))}.gente .persona{font-size:.92rem;padding:0}.gente .persona span{padding:.15rem .2rem}.gente .persona .bicho{width:min(100%,5.6rem)}.persona.vacia{min-height:7.2rem}.persona.vacia img{height:4.8rem}
+.juegos{grid-template-columns:1fr;gap:1.3rem}
+.juego{min-height:9.6rem;padding:1rem 7.6rem .9rem 1.3rem;font-size:1.1rem}.juego>b{font-size:2.1rem;margin-right:-6.4rem}.juego.b>b{font-size:2.05rem}
+.juego .mascota{height:5.6rem;top:auto;bottom:.8rem;right:.9rem}.juego .condesa{height:7.4rem;right:.5rem;bottom:-.7rem}
+.persona.vacia img{opacity:.6}
+.noche #mesa>h2,.chispa #mesa>h2{text-shadow:0 .24rem 0 var(--tinta)}
+/* Un fondo propio para la gente, para que no se pierda entre las velas de la ciudad */
+.gente{background:rgba(26,12,56,.82);border:.26rem solid var(--tinta);border-radius:1.7rem 1.4rem 1.8rem 1.5rem;padding:1.1rem .8rem;align-self:center}
+.persona span.largo{font-size:.78em;line-height:1.6;letter-spacing:-.02em;padding-inline:.1rem}.velador span.largo{font-size:.86em;letter-spacing:-.02em}
