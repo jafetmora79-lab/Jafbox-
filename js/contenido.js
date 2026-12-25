@@ -20,6 +20,20 @@ export const CONDESA = {
   empate: 'Empate entre {nombres}. Qué ternura. Solo sale una persona: gana quien acierte primero.',
   gana: 'Ganó {nombres}',
 };
+// Así se graban las frases que llevan nombres: la voz no los dice, salen en la pantalla.
+// Si cambias una frase de arriba que esté aquí, cambia también esta. Las que no están se graban tal cual.
+export const CONDESA_VOZ = {
+  espejo: 'El espejo caprichoso. Memoricen los cinco símbolos en orden. Pongan atención.',
+  polillas: 'Las polillas del armario. Cuenten cuántas salen. Vale equivocarse por una.',
+  reloj: 'El reloj descompuesto. Presionen el botón y suéltenlo cuando crean que pasaron {n} segundos. Sin contar en voz alta.',
+  puertas: 'Cuatro puertas. Detrás de una estoy yo. Y si dos eligen la misma, no caben.',
+  seSalvan: 'Miren quién se salva.',
+  pierden: 'Y miren quién pierde una vela.',
+  nuevosFantasmas: 'Bienvenidos al otro lado.',
+  unaVela: 'Queda una sola vela. Pero la puerta aún no se abre, y los fantasmas quieren tu lugar. Un paso por cada acierto. Si te equivocas, ellos dan dos.',
+  empate: 'Un empate. Qué ternura. Solo sale una persona: gana quien acierte primero.',
+  gana: 'Alguien sobrevivió. Qué raro.',
+};
 // Una al azar cada vez que alguien pierde una vela.
 export const PULLAS = `Llevo trescientos años aquí y nunca había oído algo así.
 Alguien apagó una vela. No fue el viento.
@@ -29,6 +43,24 @@ Qué respuestas. Hasta la armadura del pasillo suspiró.
 La estadía es gratis. Equivocarse, no.`.split('\n');
 
 // ---------- Pura Chispa ----------
+// Lo que dice el presentador, además de las frases y los refranes. Las respuestas no se leen: se escriben en el momento.
+export const PRESENTADOR = {
+  hola: 'Hola, familia.',
+  ronda1: 'Primera ronda. Cada quien recibe dos frases en su celular. ¡Gana la respuesta más graciosa!',
+  ronda2: 'Palabra obligada. Ahora tu respuesta tiene que incluir la palabra que te tocó. Los puntos valen doble.',
+  refran: 'El refrán roto. Todos terminan el mismo refrán, pero a su manera.',
+  repartir: 'Repartan tres chispas entre las que más les gusten.',
+  nadie: 'Nadie contestó. Qué silencio tan incómodo.',
+  chispazo: '¡Chispazo! Votación unánime.',
+  vamos: 'Así vamos.',
+  gana: '¡Se acabó! Miren quién ganó.',
+};
+// Una al azar cuando toca votar.
+export const A_VOTAR = `A votar. Sin piedad.
+¿Cuál es peor? Digo, mejor.
+Elijan con el corazón. O con lo que tengan.
+Voten. Aquí nadie se ofende.
+¿Cuál les dio más risa?`.split('\n');
 export const FRASES = `Lo peor que puede gritar tu mamá desde la cocina
 El verdadero ingrediente secreto de la receta familiar
 Una excusa creíble para no ir a una boda

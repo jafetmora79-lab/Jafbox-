@@ -1,6 +1,7 @@
 // La Última Vela: trivia en una mansión a oscuras con la condesa Penumbra.
 import { esc, apodo, mezclar, uno, azar, bicho, dibujo, condesa, titulo } from './comun.js';
 import { ponEscena } from './escenario.js';
+import { dicho } from './voces.js';
 import { TRIVIA, VERDAD, CONDESA, PULLAS } from './contenido.js';
 
 const PREGUNTAS = 8, META = 7, SIMBOLOS = ['luna', 'campana', 'sombrero', 'rosa', 'buho', 'llave'];
@@ -15,9 +16,9 @@ export default {
     const J = M.jugadores.map(j => ({ j, velas: 2, bien: 0 }));
     const vivos = () => J.filter(x => x.velas > 0), lista = a => a.map(x => esc(x.j.nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1');
     const velas = () => `<div class="velas">${J.map(x => `<div class="velador ${x.velas ? '' : 'fantasma'}"><div class="llamas">${[0, 1].map(i => dibujo(i < x.velas ? 'vela' : 'vela-off')).join('')}</div>${bicho(x.j.av, !x.velas)}${apodo(x.j.nombre)}</div>`).join('')}</div>`;
-    async function habla(t, seg = 5, extra = '', cara = 1) {
+    async function habla(t, partes, seg = 5, extra = '', cara = 1) {
       M.pinta(`<div class="escena">${condesa(cara)}<div class="tarjeta">${t}</div></div>${extra}`);
-      M.di(t, 'condesa'); await M.pausa(seg); await M.hastaCallar();
+      M.di(t, 'condesa', partes); await M.pausa(seg); await M.hastaCallar();
     }
 
     // ----- Pruebas: cada una recibe a los que fallaron y devuelve a los que se salvan -----
@@ -25,7 +26,7 @@ export default {
     const pruebas = {
       async memoria(F) {
         const s = Array.from({ length: 5 }, () => azar(SIMBOLOS.length));
-        await habla(llena(CONDESA.espejo, { nombres: lista(F) }), 6);
+        await habla(llena(CONDESA.espejo, { nombres: lista(F) }), [dicho('espejo')], 6);
         for (const i of s) { M.pinta(`<div class="simbolo">${dibujo(SIMBOLOS[i])}</div>`); M.suena('tic'); await M.pausa(1.1); M.pinta('<div class="simbolo"></div>'); await M.pausa(.25); }
         M.pinta(`<h2>¿Cuál era el orden?</h2>${velas()}`);
         const r = ultima = await M.pedir({ quienes: F.map(x => x.j), seg: 20, vista: () => ({ tipo: 'secuencia', titulo: 'Repite el orden', simbolos: SIMBOLOS, n: 5 }), robot: () => Math.random() < .5 ? s : s.map(() => azar(6)), validar: d => Array.isArray(d) ? d.join() : undefined });
@@ -34,7 +35,7 @@ export default {
       },
       async polillas(F) {
         const n = 12 + azar(12);
-        await habla(llena(CONDESA.polillas, { nombres: lista(F) }), 6);
+        await habla(llena(CONDESA.polillas, { nombres: lista(F) }), [dicho('polillas')], 6);
         M.pinta(`<div class="cielo">${Array.from({ length: n }, () => `<span class="polilla" style="left:${8 + azar(80)}%;top:${8 + azar(74)}%;--d:${1.5 + Math.random() * 2}s;--x:${azar(8) - 4}rem;--y:${azar(6) - 3}rem">${dibujo('polilla')}</span>`).join('')}</div>`);
         await M.pausa(7);
         M.pinta(`<h2>¿Cuántas eran?</h2>${velas()}`);
@@ -44,14 +45,14 @@ export default {
       },
       async aliento(F) {
         const s = 5 + azar(5);
-        await habla(llena(CONDESA.reloj, { n: s, nombres: lista(F) }), 6);
+        await habla(llena(CONDESA.reloj, { n: s, nombres: lista(F) }), [dicho('reloj', s)], 6);
         M.pinta(`<h1>${s} segundos</h1><p>Mantengan presionado el botón y suelten a tiempo.</p>${velas()}`);
         const r = ultima = await M.pedir({ quienes: F.map(x => x.j), seg: 25, vista: () => ({ tipo: 'aliento', titulo: `Aguanta ${s} segundos`, s }), validar: d => Number.isFinite(d) ? d : undefined });
         M.pinta(`<h2>La meta era ${s} segundos</h2><p>${F.map(x => `${esc(x.j.nombre)}: ${r.has(x.j.id) ? (r.get(x.j.id) / 1000).toFixed(1) + ' s' : 'nada'}`).join(' · ')}</p>`); await M.pausa(4.5);
         return F.filter(x => Math.abs(r.get(x.j.id) - s * 1000) <= 900);
       },
       async puertas(F) {
-        await habla(llena(CONDESA.puertas, { nombres: lista(F) }), 6);
+        await habla(llena(CONDESA.puertas, { nombres: lista(F) }), [dicho('puertas')], 6);
         const puertas = (ver = () => '', c = () => '') => `<div class="puertas">${[1, 2, 3, 4].map(n => `<div class="puerta ${c(n)}"><b>${n}</b>${dibujo(c(n) ? 'puerta-abierta' : 'puerta')}<div class="dentro">${ver(n)}</div></div>`).join('')}</div>`;
         M.pinta(`<h2>¿Dónde te escondes?</h2>${puertas()}`);
         const r = ultima = await M.pedir({ quienes: F.map(x => x.j), seg: 20, vista: () => ({ tipo: 'opciones', titulo: '¿Dónde te escondes?', opciones: [1, 2, 3, 4].map(v => ({ v, t: 'Puerta ' + v })) }), validar: d => [1, 2, 3, 4].includes(d) ? d : undefined });
@@ -65,11 +66,13 @@ export default {
 
     M.celulares({ tipo: 'espera', titulo: 'Pasa, pasa', texto: 'Cuidado con el tercer escalón.' });
     M.ambiente(true); M.pinta(`<h1>${titulo('vela')}</h1>`); await M.pausa(4);
-    await habla(CONDESA.bienvenida, 6, '', 0);
-    await habla(CONDESA.reglas, 9, velas());
+    M.precargaVoz([...Object.keys(CONDESA).filter(k => k !== 'reloj').map(k => dicho(k)), ...PULLAS], 'condesa');
+    await habla(CONDESA.bienvenida, [dicho('bienvenida')], 6, '', 0);
+    await habla(CONDESA.reglas, [dicho('reglas')], 9, velas());
 
     // ----- Preguntas -----
     const preguntas = M.sacar(TRIVIA, 'trivia', PREGUNTAS, M.trivia());
+    M.precargaVoz(preguntas.map(l => l.split('|')[0]), 'condesa');
     for (const [num, linea] of preguntas.entries()) {
       if (vivos().length < 2) break;
       const [p, ok, ...mal] = linea.split('|').map(s => s.trim()), ops = mezclar([ok, ...mal]), bien = ops.indexOf(ok);
@@ -90,14 +93,16 @@ export default {
       const nuevos = caen.filter(x => !x.velas);
       M.celulares(j => { const x = J.find(y => y.j.id === j.id); return !F.includes(x) ? { tipo: 'espera', titulo: 'Mira la pantalla', texto: '' } : salvos.includes(x) ? { tipo: 'espera', titulo: 'Te salvaste', texto: 'Tu vela sigue encendida.' } : { tipo: 'espera', titulo: x.velas ? 'Fffff…' : 'Ya eres un fantasma', texto: x.velas ? 'Te queda una vela.' : 'Sigue contestando: al final puedes regresar.' }; });
       M.suena(caen.length ? 'mal' : 'bien');
-      await habla(`${lento ? CONDESA.masLento + ' ' : ''}${salvos.length ? llena(CONDESA.seSalvan, { nombres: lista(salvos) }) + ' ' : ''}${caen.length ? llena(CONDESA.pierden, { nombres: lista(caen) }) + ' ' : ''}${nuevos.length ? llena(CONDESA.nuevosFantasmas, { nombres: lista(nuevos) }) + ' ' : ''}<br>${caen.length ? uno(PULLAS) : CONDESA.todosSalvos}`, 7, velas(), caen.length ? 3 : 2);
+      const cierre = caen.length ? uno(PULLAS) : CONDESA.todosSalvos;
+      const partes = [lento && dicho('masLento'), salvos.length && dicho('seSalvan'), caen.length && dicho('pierden'), nuevos.length && dicho('nuevosFantasmas'), cierre].filter(Boolean);
+      await habla(`${lento ? CONDESA.masLento + ' ' : ''}${salvos.length ? llena(CONDESA.seSalvan, { nombres: lista(salvos) }) + ' ' : ''}${caen.length ? llena(CONDESA.pierden, { nombres: lista(caen) }) + ' ' : ''}${nuevos.length ? llena(CONDESA.nuevosFantasmas, { nombres: lista(nuevos) }) + ' ' : ''}<br>${cierre}`, partes, 7, velas(), caen.length ? 3 : 2);
     }
 
     // ----- Final: la caminata hacia el amanecer -----
     // Los vivos salen dos pasos adelante: con 8 jugadores suele haber muchos fantasmas y ganaban casi siempre.
     J.forEach(x => { x.paso = x.velas && x.velas + 2; });
     const camino = () => `<div class="camino">${J.map(x => { const p = Math.min(x.paso, META) / META; return `<div class="paso"><div class="${x.velas ? '' : 'fantasma'} ${p > .6 ? 'meta' : ''}" style="${p > .6 ? `right:${(1 - p) * 90}%` : `left:${p * 90}%`}">${bicho(x.j.av, !x.velas)}${esc(x.j.nombre)}</div></div>`; }).join('')}${dibujo('sol', 'sol')}</div>`;
-    await habla(vivos().length === 1 ? llena(CONDESA.unaVela, { nombres: lista(vivos()) }) : CONDESA.amanecer, 10, camino());
+    await habla(vivos().length === 1 ? llena(CONDESA.unaVela, { nombres: lista(vivos()) }) : CONDESA.amanecer, [dicho(vivos().length === 1 ? 'unaVela' : 'amanecer')], 10, camino());
     for (const l of M.sacar(VERDAD, 'verdad', 14)) {
       const cierto = l[0] === 'V', t = l.slice(2);
       M.pinta(`<div class="tarjeta pregunta">${esc(t)}</div>${camino()}`); M.suena('pregunta'); M.di(t, 'condesa');
@@ -110,7 +115,7 @@ export default {
     const top = Math.max(...J.map(x => x.paso)); let g = J.filter(x => x.paso === top);
     // Solo sale una persona. Si hay empate, gana la primera que acierte.
     if (g.length > 1) {
-      await habla(llena(CONDESA.empate, { nombres: lista(g) }), 6, camino());
+      await habla(llena(CONDESA.empate, { nombres: lista(g) }), [dicho('empate')], 6, camino());
       for (const l of M.sacar(VERDAD, 'verdad', 6)) {
         const cierto = l[0] === 'V', t = l.slice(2);
         M.pinta(`<h2>Muerte súbita</h2><div class="tarjeta pregunta">${esc(t)}</div><div class="fila">${g.map(x => M.persona(x.j)).join('')}</div>`); M.suena('pregunta'); M.di(t, 'condesa');
@@ -123,7 +128,7 @@ export default {
     }
     M.celulares(j => ({ tipo: 'espera', titulo: g.some(x => x.j.id === j.id) ? '¡Sobreviviste!' : 'Te quedas en la mansión', texto: `Acertaste ${J.find(x => x.j.id === j.id)?.bien ?? 0} preguntas.` }));
     M.pinta(`<h1>La última vela</h1><div class="fila podio gana-todo">${g.map(x => M.persona(x.j)).join('')}</div><p>${g[0].velas ? 'Solo una persona sale viva. Los demás se quedan a hacerme compañía.' : 'Volvió de entre los fantasmas y le robó la salida a los vivos.'}</p>`);
-    M.suena('final'); M.di(llena(CONDESA.gana, { nombres: g.map(x => x.j.nombre).join(' y ') }), 'condesa');
-    await M.pausa(12);
+    M.suena('final'); M.di(llena(CONDESA.gana, { nombres: g.map(x => x.j.nombre).join(' y ') }), 'condesa', [dicho('gana')]);
+    await M.pausa(12); await M.hastaCallar();
   },
 };

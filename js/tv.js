@@ -2,7 +2,8 @@
 import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, dibujo, condesa, pantallaDespierta, apodo } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
-import { opciones, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio } from './audio.js';
+import { PRESENTADOR } from './contenido.js';
+import { opciones, precargaVoz, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio } from './audio.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
 import { montaEscenario, ponEscena } from './escenario.js';
 import chispa from './chispa.js';
@@ -160,7 +161,7 @@ function sacar(banco, clave, n, propios = []) {
 }
 const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}${apodo(j.nombre)}</div>`;
 const M = {
-  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, hastaCallar, ambiente, persona,
+  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, precargaVoz, hastaCallar, ambiente, persona,
   frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []),
   marcaListo: j => document.querySelector(`#mesa .persona[data-id="${CSS.escape(j.id)}"]`)?.classList.replace('falta', 'listo'),
 };
@@ -207,8 +208,9 @@ $('#b-saltar').onclick = () => despertar?.();
 $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la sala?')) { partida = null; despertar?.(); } };
 $('#b-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 const alterna = (b, v, t) => { b.setAttribute('aria-pressed', v); b.textContent = t; };
-$('#b-voz').onclick = e => { ponVoz(!opciones.voz); di('Hola, familia'); };
+$('#b-voz').onclick = e => { ponVoz(!opciones.voz); di(PRESENTADOR.hola, 'chispa'); };
 function ponVoz(si) { opciones.voz = si; if (!si) calla(); alterna($('#b-voz'), si, 'Voz: ' + (si ? 'sí' : 'no')); }
+ponVoz(true);
 $('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; ambiente(document.body.classList.contains('noche')); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();

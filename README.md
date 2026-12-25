@@ -17,7 +17,7 @@ Juegos de fiesta originales, en español, para jugar en familia: una pantalla gr
 
 La primera persona en entrar elige el juego desde su celular (también se puede desde la TV). En la barra de la TV:
 
-- **Voz** lee las preguntas en voz alta, si el navegador tiene una voz en español. La condesa habla más grave y despacio, con tormenta de fondo.
+- **Voz** lee todo en voz alta. La condesa y el presentador de Pura Chispa usan grabaciones (carpeta `voz/`); lo que no esté grabado usa la voz en español del navegador. Las respuestas de los jugadores no se leen.
 - **Tiempo: con calma** da 70 % más de tiempo.
 - **Nuestras preguntas** guarda frases y trivia de la familia en ese navegador; salen primero.
 - **Saltar** no espera a los que faltan.
@@ -27,6 +27,16 @@ Para sacar a alguien, haz clic en su dibujo en la sala. Si un celular se recarga
 ## Agregar contenido
 
 Todo está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por el nombre de un jugador.
+
+### Volver a grabar las voces
+
+Si cambias una frase o una pregunta, esa línea usa la voz del navegador hasta que se grabe de nuevo. Con Node, ffmpeg y una clave de Cartesia:
+
+```bash
+CARTESIA_KEY=tu-clave node herramientas/graba.mjs
+```
+
+Solo graba lo que falta y borra lo que ya no se usa. **Nunca** guardes la clave en el repositorio.
 
 ## Probar sin juntar a nadie
 
@@ -54,6 +64,7 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `js/cel.js` | Lo que ve y manda cada celular. |
 | `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
 | `js/audio.js` | Efectos, voz y tormenta. |
+| `js/voces.js`, `voz/` | Las grabaciones de la condesa y del presentador (hechas con Cartesia). |
 | `js/robots.js` | Los jugadores falsos. |
 | `js/red.js` | Conexión con Supabase. |
 

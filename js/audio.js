@@ -1,3 +1,4 @@
+import { clave, grabada } from './voces.js';
 // Todo lo que suena: efectos, la voz y la tormenta. Lo usan la TV y el laboratorio (prueba.html).
 let audio = null, tormenta = null, hablando = null;
 export const opciones = { sonido: true, voz: false };
@@ -24,10 +25,33 @@ export const ajustesVoz = () => { try { return { ...VOZ_BASE, ...JSON.parse(loca
 export const guardaVoz = a => { try { localStorage.setItem('voz', JSON.stringify(a)); } catch { /* modo privado */ } };
 export const voces = () => (window.speechSynthesis?.getVoices() ?? []).filter(v => v.lang.startsWith('es'));
 
-// quien: 'condesa' habla grave y despacio; sin nada, voz normal.
-export function di(texto, quien) {
-  if (!opciones.voz || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
+// ---------- Grabaciones ----------
+const cintas = new Map(); let turno = 0, cinta = null;
+function carga(t, quien) {
+  const k = clave(t, quien);
+  if (!cintas.has(k)) cintas.set(k, fetch(`voz/${k}.mp3`).then(r => { if (!r.ok) throw new Error('Falta la grabación ' + k); return r.arrayBuffer(); }).then(b => audio.decodeAudioData(b)).catch(e => { cintas.delete(k); throw e; }));
+  return cintas.get(k);
+}
+export const precargaVoz = (textos, quien) => { if (audio && opciones.voz) textos.filter(t => grabada(t, quien)).forEach(t => carga(t, quien).catch(() => {})); };
+async function reproduce(partes, quien, yo) {
+  for (const b of await Promise.all(partes.map(t => carga(t, quien)))) {
+    if (yo !== turno) return;
+    await new Promise(ok => { cinta = audio.createBufferSource(); cinta.buffer = b; cinta.connect(audio.destination); cinta.onended = ok; setTimeout(ok, b.duration * 1000 + 1500); cinta.start(); });
+  }
+}
+// quien: 'condesa' o 'chispa' (el presentador). Usa sus grabaciones y, si falta alguna, la voz del navegador.
+// partes: lo que se oye cuando no es igual a lo que se lee (las grabaciones no dicen nombres).
+export function di(texto, quien, partes = [texto]) {
+  if (!opciones.voz) return;
+  calla();
+  if (quien && audio && partes.every(t => grabada(t, quien))) {
+    const yo = turno;
+    hablando = reproduce(partes, quien, yo).catch(() => { if (yo === turno) { habla(texto, quien); return hablando; } });
+  } else habla(texto, quien);
+}
+export function habla(texto, quien) {
+  hablando = null;
+  if (!window.speechSynthesis) return;
   const v = voces(), a = ajustesVoz(), c = quien === 'condesa';
   const u = new SpeechSynthesisUtterance(texto.replace(/<[^>]+>|&#\d+;|[«»…]/g, ' '));
   u.lang = 'es-MX';
@@ -36,7 +60,7 @@ export function di(texto, quien) {
   hablando = new Promise(ok => { u.onend = u.onerror = ok; setTimeout(ok, 2500 + texto.length * 100 / u.rate); });
   speechSynthesis.speak(u);
 }
-export const calla = () => window.speechSynthesis?.cancel();
+export function calla() { turno++; try { cinta?.stop(); } catch { /* aún no empezaba */ } cinta = null; window.speechSynthesis?.cancel(); }
 export const finDeVoz = () => (opciones.voz && hablando) || Promise.resolve();
 
 // Tormenta de fondo para la mansión: viento, un zumbido grave y truenos.

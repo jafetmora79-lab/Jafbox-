@@ -1,8 +1,9 @@
 // Laboratorio: escuchar voces y efectos, y repasar todos los textos.
 import { $, esc, plano } from './comun.js';
-import { opciones, NOTAS, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio, voces, ajustesVoz, guardaVoz, VOZ_BASE } from './audio.js';
+import { opciones, NOTAS, suena, di, habla, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio, voces, ajustesVoz, guardaVoz, VOZ_BASE } from './audio.js';
+import { dicho, grabada, sinNombre } from './voces.js';
 import { montaEscenario } from './escenario.js';
-import { CONDESA, PULLAS, FRASES, PALABRAS, REFRANES, TRIVIA, VERDAD } from './contenido.js';
+import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, FRASES, PALABRAS, REFRANES, TRIVIA, VERDAD } from './contenido.js';
 
 opciones.voz = true;
 addEventListener('pointerdown', despiertaAudio);
@@ -10,11 +11,12 @@ const ejemplo = t => t.replaceAll('{nombres}', 'Ana y Leo').replaceAll('{n}', '7
 
 // Cada texto: [lo que se lee y se oye, nota opcional]
 const GRUPOS = {
-  'Condesa': ['condesa', Object.entries(CONDESA).map(([k, t]) => [ejemplo(t), k])],
+  'Condesa': ['condesa', Object.entries(CONDESA).map(([k, t]) => [ejemplo(t), k, dicho(k, 7)])],
   'Burlas': ['condesa', PULLAS.map(t => [t])],
-  'Frases': ['', FRASES.map(t => [ejemplo(t), t.includes('{jugador}') ? 'usa el nombre de un jugador' : ''])],
+  'Presentador': ['chispa', [...Object.values(PRESENTADOR), ...A_VOTAR].map(t => [t])],
+  'Frases': ['chispa', FRASES.map(t => [ejemplo(t), t.includes('{jugador}') ? 'usa el nombre de un jugador' : '', sinNombre(t)])],
   'Palabras': ['', PALABRAS.map(t => [t])],
-  'Refranes': ['', REFRANES.map(t => [t])],
+  'Refranes': ['chispa', REFRANES.map(t => [t])],
   'Trivia': ['condesa', TRIVIA.map(l => { const [p, ok, ...mal] = l.split('|'); return [p, `${ok} (correcta) · ${mal.join(' · ')}`]; })],
   'Verdadero o falso': ['condesa', VERDAD.map(l => [l.slice(2), l[0] === 'V' ? 'Verdadero' : 'Falso'])],
 };
@@ -34,7 +36,7 @@ const cambia = (k, v) => { guardaVoz({ ...ajustesVoz(), [k]: v }); pintaVoz(); }
 $('#voz').onchange = e => cambia('nombre', e.target.value);
 for (const k of RANGOS) document.getElementById(k).oninput = e => cambia(k, Number(e.target.value));
 $('#base').onclick = () => { guardaVoz(VOZ_BASE); pintaVoz(); };
-document.querySelectorAll('[data-prueba]').forEach(b => { b.onclick = () => { corrida++; b.dataset.prueba ? di(CONDESA.bienvenida, 'condesa') : di(FRASES[0]); }; });
+document.querySelectorAll('[data-prueba]').forEach(b => { b.onclick = () => { corrida++; calla(); b.dataset.prueba ? habla(CONDESA.bienvenida, 'condesa') : habla(FRASES[0]); }; });
 
 // ---------- Sonidos ----------
 const NOMBRES = { entra: 'Entra un jugador', listo: 'Respuesta lista', pregunta: 'Pregunta nueva', bien: 'Acierto', mal: 'Fallo', tic: 'Símbolo', final: 'Ganador' };
@@ -48,16 +50,16 @@ $('#sonidos').onclick = e => {
 
 // ---------- Textos ----------
 function pintaLista() {
-  const [, textos] = GRUPOS[grupo], q = plano($('#busca').value);
+  const [quien, textos] = GRUPOS[grupo], q = plano($('#busca').value);
   const ver = textos.map((t, i) => [t, i]).filter(([t]) => !q || plano(t.join(' ')).includes(q));
   $('#grupos').innerHTML = Object.entries(GRUPOS).map(([k, g]) => `<button data-g="${k}" aria-pressed="${k === grupo}">${k} (${g[1].length})</button>`).join('');
   $('#cuenta').textContent = ver.length ? '' : 'Nada coincide con la búsqueda.';
-  $('#lista').innerHTML = ver.map(([[t, nota], i]) => `<li value="${i + 1}" data-i="${i}"><button aria-label="Escuchar: ${esc(t)}">Oír</button><div>${esc(t)}${nota ? `<small>${esc(nota)}</small>` : ''}</div></li>`).join('');
+  $('#lista').innerHTML = ver.map(([[t, nota, oye = t], i]) => `<li value="${i + 1}" data-i="${i}"><button aria-label="Escuchar: ${esc(t)}">Oír</button><div>${esc(t)}${nota ? `<small>${esc(nota)}</small>` : ''}${quien && !grabada(oye, quien) ? '<small class="falta">Sin grabar: usa la voz del navegador</small>' : ''}</div></li>`).join('');
 }
 $('#grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { corrida++; calla(); grupo = b.dataset.g; pintaLista(); } };
 $('#busca').oninput = () => { corrida++; pintaLista(); };
 const marca = li => { document.querySelectorAll('#lista .suena').forEach(x => x.classList.remove('suena')); li?.classList.add('suena'); };
-async function lee(li) { const [quien, textos] = GRUPOS[grupo]; marca(li); di(textos[li.dataset.i][0], quien); await finDeVoz(); }
+async function lee(li) { const [quien, textos] = GRUPOS[grupo]; marca(li); const [t, , oye = t] = textos[li.dataset.i]; di(t, quien, [oye]); await finDeVoz(); }
 $('#lista').onclick = async e => { const li = e.target.closest('button')?.closest('li'); if (li) { const c = ++corrida; await lee(li); if (c === corrida) marca(); } };
 $('#todo').onclick = async () => {
   const c = ++corrida;
