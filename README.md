@@ -18,6 +18,7 @@ Juegos de fiesta originales, en español, para jugar en familia: una pantalla gr
 La primera persona en entrar elige el juego desde su celular (también se puede desde la TV). En la barra de la TV:
 
 - **Voz** lee todo en voz alta. La condesa y el presentador de Pura Chispa usan grabaciones (carpeta `voz/`); lo que no esté grabado usa la voz en español del navegador. Las respuestas de los jugadores no se leen.
+- **Música** pone una canción de fondo a cada juego. Se elige en la TV, se guarda solo en ese navegador y baja sola cuando alguien habla o mientras contestan.
 - **Tiempo: con calma** da 70 % más de tiempo.
 - **Nuestras preguntas** guarda frases y trivia de la familia en ese navegador; salen primero.
 - **Saltar** no espera a los que faltan.
@@ -72,6 +73,7 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `js/cel.js` | Lo que ve y manda cada celular. |
 | `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
 | `js/audio.js` | Efectos, voz y tormenta. |
+| `js/musica.js` | Guarda en el navegador la música que eligen. |
 | `js/voces.js`, `voz/` | Las grabaciones de la condesa y del presentador (hechas con Cartesia). |
 | `js/robots.js` | Los jugadores falsos. |
 | `js/red.js` | Conexión con Supabase. |

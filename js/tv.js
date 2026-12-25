@@ -3,7 +3,8 @@ import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibu
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import { PRESENTADOR } from './contenido.js';
-import { opciones, precargaVoz, suena, di, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio } from './audio.js';
+import { opciones, precargaVoz, suena, di, calla, finDeVoz, fondo, tictac, volumen, ponVolumen, despiertaAudio } from './audio.js';
+import { pista, guardaPista, quitaPista } from './musica.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
 import { montaEscenario, ponEscena } from './escenario.js';
 import chispa from './chispa.js';
@@ -129,13 +130,13 @@ function celulares(v) {
 }
 const MIRA = { tipo: 'espera', titulo: 'Mira la pantalla', texto: '' };
 // Pide algo a varios jugadores y espera a todos o a que acabe el tiempo. Devuelve Map id → dato.
-async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, gracias = 'Esperando a los demás…', cadaUno = () => {}, robot }) {
+async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, gracias = 'Esperando a los demás…', cadaUno = () => {}, robot, callado = false }) {
   const p = partida; vivo(p);
   const r = new Map();
   if (!quienes.length) return r;
   const ms = seg * 1000 * (lento ? 1.7 : 1);
   celulares(j => quienes.includes(j) ? vista(j) : resto);
-  finFase = Date.now() + ms; reloj(ms);
+  finFase = Date.now() + ms; reloj(ms); if (!callado) tictac(ms);
   const turno = fase;
   for (const j of quienes.filter(esRobot)) {
     const v = vista(j);
@@ -147,7 +148,7 @@ async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, grac
     const cerrar = () => { clearTimeout(t); ok(); };
     esperando = { r, quienes, validar, gracias, cadaUno, cerrar }; despertar = cerrar;
   });
-  esperando = null; despertar = null; finFase = 0; reloj(0); vivo(p);
+  esperando = null; despertar = null; finFase = 0; reloj(0); tictac(); vivo(p);
   celulares(MIRA);
   return r;
 }
@@ -162,7 +163,7 @@ function sacar(banco, clave, n, propios = []) {
 }
 const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}${apodo(j.nombre)}</div>`;
 const M = {
-  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, precargaVoz, hastaCallar, ambiente, persona,
+  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, precargaVoz, hastaCallar, persona,
   frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []),
   marcaListo: j => document.querySelector(`#mesa .persona[data-id="${CSS.escape(j.id)}"]`)?.classList.replace('falta', 'listo'),
 };
@@ -170,7 +171,7 @@ const M = {
 // ---------- Sala de espera ----------
 function lobby() {
   if (partida) return;
-  ponEscena(''); if (hayTormenta()) ambiente(false);
+  ponEscena(''); fondo(null); tictac();
   reloj(0);
   const url = new URL('./', location.href); url.search = '?sala=' + codigo;
   const q = qrcode(0, 'M'); q.addData(url.href); q.make();
@@ -185,9 +186,10 @@ function lobby() {
     ? { tipo: 'opciones', titulo: '¿Qué jugamos?', nota: n < 2 ? 'Faltan más jugadores.' : 'Cuando estén todos, elige.', opciones: Object.entries(JUEGOS).filter(([, g]) => n >= g.min).map(([v, g]) => ({ v, t: g.nombre })) }
     : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jefe()?.nombre} elige el juego.` });
 }
+let enJuego = null;
 async function jugar(k) {
   if (partida || jugadores.length < JUEGOS[k].min) return;
-  const p = partida = {};
+  const p = partida = {}; enJuego = k; fondo(k);
   $('#b-saltar').hidden = $('#b-fin').hidden = false; $('#b-frases').hidden = $('#b-prueba').hidden = true;
   try { await JUEGOS[k].jugar(M); }
   catch (e) { if (!(e instanceof Abortado)) console.error(e); }
@@ -203,7 +205,7 @@ $('#mesa').addEventListener('click', e => {
 // ---------- Botones ----------
 const abreMenu = si => { $('#menu').hidden = !si; $('#b-menu').setAttribute('aria-expanded', si); };
 $('#b-menu').onclick = () => abreMenu($('#menu').hidden);
-addEventListener('click', e => { if (!e.target.closest('#menu,#b-menu') || e.target.closest('#b-frases,#b-prueba,#b-fin')) abreMenu(false); });
+addEventListener('click', e => { if (!e.target.closest('#menu,#b-menu') || e.target.closest('#b-frases,#b-musica,#b-prueba,#b-fin')) abreMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') abreMenu(false); });
 $('#b-saltar').onclick = () => despertar?.();
 $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la sala?')) { partida = null; despertar?.(); } };
@@ -212,13 +214,25 @@ const alterna = (b, v, t) => { b.setAttribute('aria-pressed', v); b.textContent 
 $('#b-voz').onclick = e => { ponVoz(!opciones.voz); di(PRESENTADOR.hola, 'chispa'); };
 function ponVoz(si) { opciones.voz = si; if (!si) calla(); alterna($('#b-voz'), si, 'Voz: ' + (si ? 'sí' : 'no')); }
 ponVoz(true);
-$('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; ambiente(document.body.classList.contains('noche')); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
+$('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; if (partida) fondo(enJuego); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();
 $('#b-frases').onclick = () => {
   $('#t-frases').value = guardado('mis-frases', []).join('\n'); $('#t-trivia').value = guardado('mi-trivia', []).join('\n');
   $('#e-frases').textContent = ''; $('#d-frases').showModal();
 };
+// ---------- Música ----------
+const hayPista = async () => { for (const li of document.querySelectorAll('#d-musica [data-pista]')) { const p = await pista(li.dataset.pista); li.querySelector('span').textContent = p ? p.nombre : 'Sin música'; li.querySelector('button').hidden = !p; } };
+$('#b-musica').onclick = () => { $('#volumen').value = volumen(); $('#e-musica').textContent = ''; hayPista(); $('#d-musica').showModal(); };
+$('#d-musica').addEventListener('change', async e => {
+  const k = e.target.closest('[data-pista]')?.dataset.pista, f = e.target.files?.[0]; if (!k || !f) return;
+  $('#e-musica').textContent = 'Guardando…';
+  try { await guardaPista(k, f); $('#e-musica').textContent = 'Lista. Va a sonar cuando empiece el juego.'; }
+  catch { $('#e-musica').textContent = 'No se pudo guardar. Revisa que haya espacio en la computadora y que la ventana no sea privada.'; }
+  e.target.value = ''; hayPista(); if (partida) fondo(enJuego);
+});
+$('#d-musica').addEventListener('click', async e => { const k = e.target.closest('[data-quita]') && e.target.closest('[data-pista]').dataset.pista; if (k) { await quitaPista(k); hayPista(); if (partida) fondo(enJuego); } });
+$('#volumen').oninput = e => ponVolumen(Number(e.target.value));
 // ---------- Pruebas ----------
 const hayRobots = () => jugadores.some(esRobot);
 $('#b-prueba').onclick = () => { $('#r-robots').textContent = hayRobots() ? 'Quitar jugadores falsos' : 'Agregar jugadores falsos'; $('#d-prueba').showModal(); };

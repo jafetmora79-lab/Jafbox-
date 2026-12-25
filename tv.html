@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Todos a Jugar · Pantalla</title><link rel="icon" href="img/chispa.webp"><script type="importmap">{"imports":{"./js/audio.js":"./js/audio.js?v=cdde5d2f","./js/cel.js":"./js/cel.js?v=cdde5d2f","./js/chispa.js":"./js/chispa.js?v=cdde5d2f","./js/comun.js":"./js/comun.js?v=cdde5d2f","./js/contenido.js":"./js/contenido.js?v=cdde5d2f","./js/escenario.js":"./js/escenario.js?v=cdde5d2f","./js/prueba.js":"./js/prueba.js?v=cdde5d2f","./js/red.js":"./js/red.js?v=cdde5d2f","./js/robots.js":"./js/robots.js?v=cdde5d2f","./js/tv.js":"./js/tv.js?v=cdde5d2f","./js/vela.js":"./js/vela.js?v=cdde5d2f","./js/voces.js":"./js/voces.js?v=cdde5d2f","./voz/lista.js":"./voz/lista.js?v=cdde5d2f","./config.js":"./config.js?v=cdde5d2f"}}</script>
-<link rel="stylesheet" href="css/base.css?v=cdde5d2f"><link rel="stylesheet" href="css/escenario.css?v=cdde5d2f"><link rel="stylesheet" href="css/tv.css?v=cdde5d2f"></head>
+<title>Todos a Jugar · Pantalla</title><link rel="icon" href="img/chispa.webp"><script type="importmap">{"imports":{"./js/audio.js":"./js/audio.js?v=f9bcc5ee","./js/cel.js":"./js/cel.js?v=f9bcc5ee","./js/chispa.js":"./js/chispa.js?v=f9bcc5ee","./js/comun.js":"./js/comun.js?v=f9bcc5ee","./js/contenido.js":"./js/contenido.js?v=f9bcc5ee","./js/escenario.js":"./js/escenario.js?v=f9bcc5ee","./js/musica.js":"./js/musica.js?v=f9bcc5ee","./js/prueba.js":"./js/prueba.js?v=f9bcc5ee","./js/red.js":"./js/red.js?v=f9bcc5ee","./js/robots.js":"./js/robots.js?v=f9bcc5ee","./js/tv.js":"./js/tv.js?v=f9bcc5ee","./js/vela.js":"./js/vela.js?v=f9bcc5ee","./js/voces.js":"./js/voces.js?v=f9bcc5ee","./voz/lista.js":"./voz/lista.js?v=f9bcc5ee","./config.js":"./config.js?v=f9bcc5ee"}}</script>
+<link rel="stylesheet" href="css/base.css?v=f9bcc5ee"><link rel="stylesheet" href="css/escenario.css?v=f9bcc5ee"><link rel="stylesheet" href="css/tv.css?v=f9bcc5ee"></head>
 <body>
 <header id="barra"><span class="sala" id="sala"></span>
 <button id="b-saltar" class="cerita" hidden>Saltar</button><button id="b-menu" class="cerita" aria-expanded="false" aria-controls="menu">Opciones</button><button id="b-full" class="cerita">Pantalla completa</button>
-<div id="menu" hidden><button id="b-voz" aria-pressed="false">Voz: no</button><button id="b-son" aria-pressed="true">Sonido: sí</button><button id="b-lento" aria-pressed="false">Tiempo: normal</button><button id="b-frases">Nuestras preguntas</button><button id="b-prueba">Probar</button><button id="b-fin" hidden>Terminar juego</button></div></header>
+<div id="menu" hidden><button id="b-voz" aria-pressed="false">Voz: no</button><button id="b-son" aria-pressed="true">Sonido: sí</button><button id="b-lento" aria-pressed="false">Tiempo: normal</button><button id="b-frases">Nuestras preguntas</button><button id="b-musica">Música</button><button id="b-prueba">Probar</button><button id="b-fin" hidden>Terminar juego</button></div></header>
 <div id="reloj"></div><main id="mesa"></main>
 <dialog id="d-frases"><h2>Nuestras preguntas</h2><p>Se guardan en este navegador y salen primero en la partida.</p>
 <label for="t-frases">Frases para Pura Chispa (una por línea; usa {jugador} para meter un nombre al azar)</label>
@@ -14,7 +14,12 @@
 <textarea id="t-trivia" placeholder="¿En qué año se casaron los abuelos? | 1968 | 1970 | 1965 | 1972"></textarea>
 <p id="e-frases" role="alert"></p>
 <div class="fila"><button class="boton" id="g-frases">Guardar</button></div></dialog>
+<dialog id="d-musica"><h2>Música</h2><p>Elige una canción para cada juego. Se guarda solo en este navegador y no se sube a internet.</p>
+<div class="pista" data-pista="chispa"><b>Pura Chispa</b><span></span><label class="boton">Elegir<input type="file" accept="audio/*"></label><button data-quita>Quitar</button></div>
+<div class="pista" data-pista="vela"><b>La Última Vela</b><span></span><label class="boton">Elegir<input type="file" accept="audio/*"></label><button data-quita>Quitar</button></div>
+<label for="volumen">Volumen de la música</label><input type="range" id="volumen" min="0" max="2.5" step="0.05"><p id="e-musica" role="status"></p>
+<form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="d-prueba"><h2>Probar los juegos</h2><p>Los jugadores falsos contestan, votan y se equivocan solos. Sirven para ver una partida completa sin juntar a nadie.</p>
 <div class="fila"><a class="boton" href="prueba.html" target="_blank">Escuchar voces y ver textos</a><button class="boton" id="r-robots">Agregar jugadores falsos</button></div>
 <form method="dialog"><button>Cerrar</button></form></dialog>
-<script src="vendor/supabase.js"></script><script type="module" src="js/tv.js?v=cdde5d2f"></script></body></html>
+<script src="vendor/supabase.js"></script><script type="module" src="js/tv.js?v=f9bcc5ee"></script></body></html>

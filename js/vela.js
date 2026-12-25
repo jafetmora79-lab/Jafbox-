@@ -47,7 +47,8 @@ export default {
         const s = 5 + azar(5);
         await habla(llena(CONDESA.reloj, { n: s, nombres: lista(F) }), [dicho('reloj', s)], 6);
         M.pinta(`<h1>${s} segundos</h1><p>Mantengan presionado el botón y suelten a tiempo.</p>${velas()}`);
-        const r = ultima = await M.pedir({ quienes: F.map(x => x.j), seg: 25, vista: () => ({ tipo: 'aliento', titulo: `Aguanta ${s} segundos`, s }), validar: d => Number.isFinite(d) ? d : undefined });
+        const r = ultima = await M.pedir({ quienes: F.map(x => x.j), seg: 25, vista: () => ({ tipo: 'aliento', titulo: `Aguanta ${s} segundos`, s }), callado: true, // sin tictac: serviría para contar
+          validar: d => Number.isFinite(d) ? d : undefined });
         M.pinta(`<h2>La meta era ${s} segundos</h2><p>${F.map(x => `${esc(x.j.nombre)}: ${r.has(x.j.id) ? (r.get(x.j.id) / 1000).toFixed(1) + ' s' : 'nada'}`).join(' · ')}</p>`); await M.pausa(4.5);
         return F.filter(x => Math.abs(r.get(x.j.id) - s * 1000) <= 900);
       },
@@ -65,7 +66,7 @@ export default {
     let mazo = [];
 
     M.celulares({ tipo: 'espera', titulo: 'Pasa, pasa', texto: 'Cuidado con el tercer escalón.' });
-    M.ambiente(true); M.pinta(`<h1>${titulo('vela')}</h1>`); await M.pausa(4);
+    M.pinta(`<h1>${titulo('vela')}</h1>`); await M.pausa(4);
     M.precargaVoz([...Object.keys(CONDESA).filter(k => k !== 'reloj').map(k => dicho(k)), ...PULLAS], 'condesa');
     await habla(CONDESA.bienvenida, [dicho('bienvenida')], 6, '', 0);
     await habla(CONDESA.reglas, [dicho('reglas')], 9, velas());

@@ -15,7 +15,7 @@ const GRUPOS = {
   'Burlas': ['condesa', PULLAS.map(t => [t])],
   'Presentador': ['chispa', [...Object.values(PRESENTADOR), ...A_VOTAR].map(t => [t])],
   'Frases': ['chispa', FRASES.map(t => [ejemplo(t), t.includes('{jugador}') ? 'usa el nombre de un jugador' : '', sinNombre(t)])],
-  'Palabras': ['', PALABRAS.map(t => [t])],
+  'Palabras': ['chispa', PALABRAS.map(t => [t])],
   'Refranes': ['chispa', REFRANES.map(t => [t])],
   'Trivia': ['condesa', TRIVIA.map(l => { const [p, ok, ...mal] = l.split('|'); return [p, `${ok} (correcta) · ${mal.join(' · ')}`]; })],
   'Verdadero o falso': ['condesa', VERDAD.map(l => [l.slice(2), l[0] === 'V' ? 'Verdadero' : 'Falso'])],

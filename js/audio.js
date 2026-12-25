@@ -1,4 +1,5 @@
 import { clave, grabada } from './voces.js';
+import { pista } from './musica.js';
 // Todo lo que suena: efectos, la voz y la tormenta. Lo usan la TV y el laboratorio (prueba.html).
 let audio = null, tormenta = null, hablando = null;
 export const opciones = { sonido: true, voz: false };
@@ -20,6 +21,8 @@ export function suena(n) {
 export function despiertaAudio() {
   if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: suena aunque esté en silencio
   audio ??= new AudioContext(); audio.resume(); pidePermiso();
+  // Si el juego empezó antes del primer toque, la música o la tormenta arrancan ahora.
+  if (juego && (banda.src ? !salida || banda.paused : juego === 'vela' && !tormenta)) fondo(juego);
 }
 
 // Ajustes de voz, compartidos entre el laboratorio y el juego por medio del navegador.
@@ -57,11 +60,13 @@ async function reproduce(partes, quien, yo) {
 // partes: lo que se oye cuando no es igual a lo que se lee (las grabaciones no dicen nombres).
 export function di(texto, quien, partes = [texto]) {
   if (!opciones.voz) return;
-  calla();
+  calla(); const este = turno;
   if (quien && partes.every(t => grabada(t, quien))) {
     const yo = turno;
     hablando = reproduce(partes, quien, yo).catch(() => { if (yo === turno) { habla(texto, quien); return hablando; } });
   } else habla(texto, quien);
+  // La música baja mientras alguien habla.
+  if (hablando) { conVoz = true; mezcla(); hablando.finally(() => { if (este === turno) { conVoz = false; mezcla(); } }); }
 }
 export function habla(texto, quien) {
   hablando = null;
@@ -74,7 +79,7 @@ export function habla(texto, quien) {
   hablando = new Promise(ok => { u.onend = u.onerror = ok; setTimeout(ok, 2500 + texto.length * 100 / u.rate); });
   speechSynthesis.speak(u);
 }
-export function calla() { turno++; boca.pause(); window.speechSynthesis?.cancel(); }
+export function calla() { turno++; boca.pause(); window.speechSynthesis?.cancel(); if (conVoz) { conVoz = false; mezcla(); } }
 export const finDeVoz = () => (opciones.voz && hablando) || Promise.resolve();
 
 // Tormenta de fondo para la mansión: viento, un zumbido grave y truenos.
@@ -96,3 +101,42 @@ export function ambiente(si) {
   trueno(); tormenta = { sal, fuentes, reloj: setInterval(trueno, 38000) };
 }
 export const hayTormenta = () => !!tormenta;
+
+// ---------- Música y tictac ----------
+// Volúmenes: siempre por debajo de la voz. El control de la TV los sube o los baja juntos.
+const NIVEL = { normal: .22, pensando: .12, hablando: .06 };
+const banda = new Audio(); banda.loop = true;
+let salida = null, juego = null, conVoz = false, pensando = false, marcapasos = null;
+export const volumen = () => { try { return Number(localStorage.getItem('musica-volumen') ?? 1); } catch { return 1; } };
+export function ponVolumen(v) { try { localStorage.setItem('musica-volumen', v); } catch { /* modo privado */ } mezcla(); }
+export const nivelMusica = () => !juego || !opciones.sonido ? 0 : NIVEL[conVoz ? 'hablando' : pensando ? 'pensando' : 'normal'] * volumen();
+function mezcla() { if (salida) salida.gain.setTargetAtTime(nivelMusica(), audio.currentTime, conVoz ? .12 : .5); }
+// La música del juego k, o nada. Si la mansión no tiene música, suena la tormenta.
+export async function fondo(k) {
+  juego = k; ambiente(false); mezcla();
+  const p = k && await pista(k); if (juego !== k) return;
+  if (!p) { banda.pause(); banda.removeAttribute('src'); if (k === 'vela') ambiente(true); return; }
+  if (audio && !salida) { salida = audio.createGain(); salida.gain.value = 0; banda.volume = 1; audio.createMediaElementSource(banda).connect(salida).connect(audio.destination); }
+  if (!salida) banda.volume = .1; // todavía nadie toca la pantalla
+  if (banda.src !== p.url) {
+    banda.src = p.url;
+    // En pistas largas empieza en otro lugar cada vez, para no oír siempre lo mismo.
+    banda.onloadedmetadata = () => { if (banda.duration > 600) banda.currentTime = Math.random() * (banda.duration - 600); };
+  }
+  mezcla(); banda.play().catch(() => { /* empieza con el primer toque */ });
+}
+// Tictac mientras contestan; en los últimos cinco segundos va al doble. Sin argumento, se calla.
+export function tictac(ms) {
+  clearInterval(marcapasos); marcapasos = null; pensando = !!ms; mezcla();
+  if (!ms) return;
+  const fin = Date.now() + ms; let n = 0;
+  marcapasos = setInterval(() => {
+    n++; const prisa = fin - Date.now() < 5500;
+    if (Date.now() > fin) return clearInterval(marcapasos);
+    if ((!prisa && n % 2) || !opciones.sonido || !audio) return;
+    const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime, tic = prisa ? n % 2 : n % 4 === 0;
+    o.type = 'square'; o.frequency.setValueAtTime(tic ? 1500 : 1050, a); o.frequency.exponentialRampToValueAtTime(tic ? 700 : 480, a + .03);
+    g.gain.setValueAtTime((prisa ? .09 : .05) * (conVoz ? .4 : 1), a); g.gain.exponentialRampToValueAtTime(.0005, a + .045);
+    o.connect(g).connect(audio.destination); o.start(a); o.stop(a + .05);
+  }, 500);
+}

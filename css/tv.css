@@ -148,3 +148,8 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 /* Un fondo propio para la gente, para que no se pierda entre las velas de la ciudad */
 .gente{background:rgba(26,12,56,.82);border:.26rem solid var(--tinta);border-radius:1.7rem 1.4rem 1.8rem 1.5rem;padding:1.1rem .8rem;align-self:center}
 .persona span.largo{font-size:.78em;line-height:1.6;letter-spacing:-.02em;padding-inline:.1rem}.velador span.largo{font-size:.86em;letter-spacing:-.02em}
+/* Música */
+.pista{display:grid;grid-template-columns:11rem minmax(0,1fr) auto auto;align-items:center;gap:1rem;padding:.8rem 0;border-top:.15rem solid rgba(34,23,43,.15)}
+.pista span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pista label.boton{display:inline-block;margin:0;padding:.4rem 1.2rem;cursor:pointer}.pista input{position:absolute;opacity:0;width:1px;height:1px}
+.pista label.boton:focus-within{outline:.2rem solid var(--tinta);outline-offset:.2rem}.pista button[data-quita]{background:none;border:0;text-decoration:underline}.pista button[hidden]{display:none}#volumen{width:100%}
+#d-musica>p{margin-bottom:.9rem}#volumen{accent-color:var(--tomate)}
