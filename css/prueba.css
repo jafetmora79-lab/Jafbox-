@@ -8,3 +8,5 @@ button{background:var(--tinta);color:#fff;border:0;border-radius:8px;padding:10p
 .botones{display:flex;flex-wrap:wrap;gap:8px}.barra{display:flex;gap:8px;flex-wrap:wrap}.barra input{flex:1 1 180px;width:auto}
 #base{align-self:flex-start;background:none;color:inherit;text-decoration:underline;padding:0}#sin-voz{color:#a1261c;font-weight:700}
 ol{padding:0;list-style-position:inside}li{display:flex;gap:14px;align-items:center;padding:8px;border-top:1px solid #e6dcc0;overflow-wrap:anywhere}li small{display:block;color:#5d5366}li.suena{background:#ffe9a8;border-radius:8px}
+
+details{margin-top:1rem}summary{cursor:pointer;font-weight:700;padding:.4rem 0}

@@ -80,6 +80,7 @@ function aceptar(j, bruto) {
 // ---------- Sonido ----------
 let lento = guardado('lento', false);
 addEventListener('pointerdown', () => { despiertaAudio(); pantallaDespierta(); });
+addEventListener('click', despiertaAudio); // en pantallas táctiles el permiso llega hasta aquí
 
 // ---------- Herramientas que usan los juegos ----------
 let despertar = null;

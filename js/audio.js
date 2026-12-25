@@ -44,6 +44,7 @@ async function reproduce(partes, quien, yo) {
 export function di(texto, quien, partes = [texto]) {
   if (!opciones.voz) return;
   calla();
+  if (quien && !audio) despiertaAudio();
   if (quien && audio && partes.every(t => grabada(t, quien))) {
     const yo = turno;
     hablando = reproduce(partes, quien, yo).catch(() => { if (yo === turno) { habla(texto, quien); return hablando; } });
