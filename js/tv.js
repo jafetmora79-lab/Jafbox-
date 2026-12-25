@@ -3,7 +3,7 @@ import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibu
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import { PRESENTADOR } from './contenido.js';
-import { opciones, precargaVoz, suena, di, calla, finDeVoz, fondo, tictac, volumen, ponVolumen, despiertaAudio } from './audio.js';
+import { opciones, precargaVoz, suena, di, calla, finDeVoz, fondo, tictac, volumen, ponVolumen, oyePista, oyendo, fallaMusica, despiertaAudio } from './audio.js';
 import { pista, guardaPista, quitaPista } from './musica.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
 import { montaEscenario, ponEscena } from './escenario.js';
@@ -222,16 +222,24 @@ $('#b-frases').onclick = () => {
   $('#e-frases').textContent = ''; $('#d-frases').showModal();
 };
 // ---------- Música ----------
-const hayPista = async () => { for (const li of document.querySelectorAll('#d-musica [data-pista]')) { const p = await pista(li.dataset.pista); li.querySelector('span').textContent = p ? p.nombre : 'Sin música'; li.querySelector('button').hidden = !p; } };
-$('#b-musica').onclick = () => { $('#volumen').value = volumen(); $('#e-musica').textContent = ''; hayPista(); $('#d-musica').showModal(); };
+const hayPista = async () => { for (const li of document.querySelectorAll('#d-musica [data-pista]')) { const p = await pista(li.dataset.pista); li.querySelector('span').textContent = p ? p.nombre : 'Sin música'; li.querySelectorAll('button').forEach(b => { b.hidden = !p; }); } };
+const callaMuestra = () => { oyePista(); document.querySelectorAll('[data-oye]').forEach(b => { b.textContent = 'Escuchar'; }); };
+$('#d-musica').addEventListener('close', callaMuestra);
+$('#b-musica').onclick = () => { $('#volumen').value = volumen(); $('#e-musica').textContent = fallaMusica ? 'La última vez el navegador no pudo tocar la canción. Prueba con un archivo MP3.' : ''; hayPista(); $('#d-musica').showModal(); };
 $('#d-musica').addEventListener('change', async e => {
   const k = e.target.closest('[data-pista]')?.dataset.pista, f = e.target.files?.[0]; if (!k || !f) return;
-  $('#e-musica').textContent = 'Guardando…';
+  callaMuestra(); $('#e-musica').textContent = 'Guardando…';
   try { await guardaPista(k, f); $('#e-musica').textContent = 'Lista. Va a sonar cuando empiece el juego.'; }
   catch { $('#e-musica').textContent = 'No se pudo guardar. Revisa que haya espacio en la computadora y que la ventana no sea privada.'; }
   e.target.value = ''; hayPista(); if (partida) fondo(enJuego);
 });
-$('#d-musica').addEventListener('click', async e => { const k = e.target.closest('[data-quita]') && e.target.closest('[data-pista]').dataset.pista; if (k) { await quitaPista(k); hayPista(); if (partida) fondo(enJuego); } });
+$('#d-musica').addEventListener('click', async e => { const k = e.target.closest('[data-quita]') && e.target.closest('[data-pista]').dataset.pista; if (k) { callaMuestra(); await quitaPista(k); hayPista(); if (partida) fondo(enJuego); } });
+$('#d-musica').addEventListener('click', async e => {
+  const b = e.target.closest('[data-oye]'); if (!b) return;
+  const sonaba = b.textContent === 'Parar' && oyendo(); callaMuestra(); if (sonaba) return;
+  try { await oyePista(b.closest('[data-pista]').dataset.pista); b.textContent = 'Parar'; $('#e-musica').textContent = ''; }
+  catch { $('#e-musica').textContent = 'El navegador no puede tocar este archivo. Prueba con un MP3.'; }
+});
 $('#volumen').oninput = e => ponVolumen(Number(e.target.value));
 // ---------- Pruebas ----------
 const hayRobots = () => jugadores.some(esRobot);

@@ -104,8 +104,12 @@ export const hayTormenta = () => !!tormenta;
 
 // ---------- Música y tictac ----------
 // Volúmenes: siempre por debajo de la voz. El control de la TV los sube o los baja juntos.
-const NIVEL = { normal: .22, pensando: .12, hablando: .06 };
+const NIVEL = { normal: .3, pensando: .17, hablando: .1 };
 const banda = new Audio(); banda.loop = true;
+// Una canción dañada o en un formato que el navegador no entiende: vuelve la tormenta y se avisa en Música.
+export let fallaMusica = '';
+banda.onerror = () => { if (!banda.getAttribute('src')) return; fallaMusica = juego; if (juego === 'vela') ambiente(true); };
+banda.onplaying = () => { fallaMusica = ''; };
 let salida = null, juego = null, conVoz = false, pensando = false, marcapasos = null;
 export const volumen = () => { try { return Number(localStorage.getItem('musica-volumen') ?? 1); } catch { return 1; } };
 export function ponVolumen(v) { try { localStorage.setItem('musica-volumen', v); } catch { /* modo privado */ } mezcla(); }
@@ -113,16 +117,13 @@ export const nivelMusica = () => !juego || !opciones.sonido ? 0 : NIVEL[conVoz ?
 function mezcla() { if (salida) salida.gain.setTargetAtTime(nivelMusica(), audio.currentTime, conVoz ? .12 : .5); }
 // La música del juego k, o nada. Si la mansión no tiene música, suena la tormenta.
 export async function fondo(k) {
-  juego = k; ambiente(false); mezcla();
+  const nueva = juego !== k; juego = k; ambiente(false); mezcla();
   const p = k && await pista(k); if (juego !== k) return;
   if (!p) { banda.pause(); banda.removeAttribute('src'); if (k === 'vela') ambiente(true); return; }
   if (audio && !salida) { salida = audio.createGain(); salida.gain.value = 0; banda.volume = 1; audio.createMediaElementSource(banda).connect(salida).connect(audio.destination); }
   if (!salida) banda.volume = .1; // todavía nadie toca la pantalla
-  if (banda.src !== p.url) {
-    banda.src = p.url;
-    // En pistas largas empieza en otro lugar cada vez, para no oír siempre lo mismo.
-    banda.onloadedmetadata = () => { if (banda.duration > 600) banda.currentTime = Math.random() * (banda.duration - 600); };
-  }
+  if (banda.src !== p.url) banda.src = p.url;
+  if (nueva) banda.currentTime = 0; // cada partida empieza desde el principio de la canción
   mezcla(); banda.play().catch(() => { /* empieza con el primer toque */ });
 }
 // Tictac mientras contestan; en los últimos cinco segundos va al doble. Sin argumento, se calla.
@@ -140,3 +141,10 @@ export function tictac(ms) {
     o.connect(g).connect(audio.destination); o.start(a); o.stop(a + .05);
   }, 500);
 }
+// Para comprobar una canción guardada desde la pantalla de Música. Sin argumento, se calla.
+const muestra = new Audio();
+export async function oyePista(k) {
+  muestra.pause(); const p = k && await pista(k); if (!p) return;
+  muestra.src = p.url; muestra.volume = Math.min(1, .35 * volumen()); await muestra.play();
+}
+export const oyendo = () => !muestra.paused;
