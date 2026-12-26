@@ -59,6 +59,8 @@ export const PRESENTADOR = {
   chispazo: '¡Chispazo! Votación unánime.',
   vamos: 'Así vamos.',
   gana: '¡Se acabó! Miren quién ganó.',
+  desempate: '¡Tenemos un empate! Una frase más, y solo una persona se lleva la corona.',
+  rapido: '¡Otro empate! Entonces gana quien escribió más rápido.',
 };
 // Cómo empieza Pura Chispa: saludo|reglas. Igual que arriba, sale una distinta cada vez.
 export const INTROS_CHISPA = `Hola, familia. Esto es Pura Chispa, el único juego donde pensar demasiado es un problema.|Les llega una frase al celular. Contesten algo gracioso, y los demás votan por la mejor respuesta. Así de fácil. Así de cruel.

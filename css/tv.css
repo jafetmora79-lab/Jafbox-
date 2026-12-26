@@ -183,7 +183,7 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 #mesa .duelo .resp.empuja{z-index:2;animation:empuja 1.15s both}
 @keyframes empuja{0%{transform:none;animation-timing-function:ease-out}30%{transform:translateX(calc(var(--d)*-3.5rem)) rotate(calc(var(--d)*-4deg));animation-timing-function:cubic-bezier(.6,0,1,.6)}46%{transform:translateX(calc(var(--d)*70%)) rotate(calc(var(--d)*5deg));animation-timing-function:ease-out}66%{transform:translateX(calc(var(--d)*42%)) scale(1.06)}100%{transform:translate(calc(var(--d)*(50% + 1.5rem)),1.6rem) scale(1.08)}}
 #mesa .duelo .resp.vuela{animation:vuelaFuera 1.15s both}@keyframes vuelaFuera{0%,42%{transform:none}48%{transform:translateX(calc(var(--d)*-4rem)) scale(.86,1.1)}100%{transform:translate(calc(var(--d)*-85rem),-14rem) rotate(calc(var(--d)*-130deg))}}
-.duelo .ida{visibility:hidden}.duelo .ida *{visibility:hidden!important}
+.resp.ida,.resp.ida *{visibility:hidden!important}#mesa .rejilla .resp.vuela{z-index:2;animation:vuelaFuera 1.15s both}
 .corona{position:absolute;top:-2.2rem;right:-3.4rem;width:6.4rem;height:auto;z-index:3;rotate:16deg;animation:cae-corona .6s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes cae-corona{from{opacity:0;transform:translateY(-9rem) rotate(-50deg)}}
 .perdio{position:absolute;left:0;bottom:.4rem;max-width:14rem;animation:entra .5s backwards}.perdio.der{left:auto;right:0}.perdio .autor{font-size:1.15rem}.perdio .bicho{width:2.4rem}
 #mesa .duelo .resp.topa{animation:topa .8s both}@keyframes topa{20%{transform:translateX(calc(var(--d)*-2rem))}45%{transform:translateX(calc(var(--d)*2.6rem)) rotate(calc(var(--d)*3deg))}65%{transform:translateX(calc(var(--d)*-1rem))}}
