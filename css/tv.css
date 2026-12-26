@@ -224,7 +224,6 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 .falsa .marco{transform:rotate(7deg)}.falsa:nth-child(even) .marco{transform:rotate(-7deg)}.falsa .trazos{filter:grayscale(.75) brightness(.86)}.obra.apagada{opacity:.6}
 .verdadera{z-index:2}.verdadera .marco{box-shadow:inset 0 0 0 .24rem var(--tinta),0 0 0 .5rem #ffcb3d,0 0 4rem 1rem rgba(255,203,61,.6);animation:festeja .7s cubic-bezier(.3,1.9,.5,1) 2}
 .marco .corona{top:-3.6rem;right:-3rem;width:5.6rem}.chica .corona{width:4.2rem;top:-2.8rem;right:-2.2rem}
-.acerto{position:relative;display:flex;flex-direction:column;align-items:center}.acerto em{font:400 1.05rem Brico;color:var(--maiz);text-shadow:0 .12rem 0 var(--tinta);margin-top:-.2rem;animation:pum .4s backwards}.acerto .bicho{animation:none!important}
 .critica{display:flex;align-items:center;gap:3rem}.obra.grande{width:25rem}.opinion{display:flex;flex-direction:column;align-items:center;width:23rem}.opinion .tarjeta{font-size:1.75rem;line-height:1.25;width:100%}.opinion .critico{height:13rem;margin-bottom:-.3rem}
 .sigue .opinion{animation:entra .5s cubic-bezier(.2,1.7,.35,1) backwards}
 .ojos{display:flex;gap:2rem;font-size:9rem}.conteo{animation:pum .4s cubic-bezier(.2,2,.4,1)!important;font-size:9rem!important}
@@ -238,3 +237,4 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 #d-gente .boton{padding:.6rem 1.4rem}
 /* Mientras el título está solo al centro, los cuadros esperan; entran cuando ya subió. */
 .placa~.galeria{transition:opacity .3s .5s}.placa.sola~.galeria{opacity:0;transition:none}
+.verdadera .sello:not(.bueno){top:auto;bottom:.8rem;translate:-50% 0;rotate:-6deg;font-size:2.1rem}

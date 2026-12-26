@@ -4,7 +4,7 @@ Juegos de fiesta originales, en español, para jugar en familia: una pantalla gr
 
 - **Pura Chispa** (3 a 8): escribe la respuesta más graciosa y gana los votos. Dos rondas de duelos, la segunda con palabra obligada, y un final donde todos rompen el mismo refrán.
 - **La Última Vela** (2 a 8): trivia en una mansión a oscuras con la condesa Penumbra. Todos contra todos: solo una persona sale viva. Si fallas vas a una prueba, y ahí siempre pierde alguien. Quien se queda sin velas sigue como fantasma y puede robarse la salida al final.
-- **Obra Maestra** (3 a 8): cada quien dibuja un título secreto en su celular, otros ven el dibujo unos segundos y lo falsifican de memoria, y el resto busca el original. Al final todos pintan el mismo título. Lo presenta Baltasar Barniz, crítico de arte.
+- **Obra Maestra** (3 a 8): cada quien dibuja un título secreto en su celular, otros ven el dibujo unos segundos y lo falsifican de memoria, y el resto vota por la mejor versión: 500 puntos por voto, y 500 extra si la original resulta la favorita. Al final todos pintan el mismo título. Lo presenta Baltasar Barniz, crítico de arte.
 
 ## Ponerlo en marcha
 

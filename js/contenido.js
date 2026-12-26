@@ -363,8 +363,10 @@ export const CRITICO = {
   otra: 'Una falsificación más. Miren con atención.',
   copiar: 'Se acabó. Cópienla de memoria.',
   exposicion: 'La exposición está abierta. Pasen a ver los daños.',
-  todos: 'Nadie cayó. Qué falsificaciones tan honestas.',
-  nadie: 'Engañaron a todos. Estoy horrorizado. Y un poco orgulloso.',
+  todos: 'La original, por unanimidad. Por una vez, estoy de acuerdo.',
+  nadie: 'Nadie eligió la original. Estoy horrorizado. Y un poco orgulloso.',
+  copia: 'La copia salió mejor que la original. Mis condolencias.',
+  justa: 'Ganó la original. A veces hay justicia.',
   mia: 'Una de esas falsificaciones era mía. De nada.',
   sinVotos: 'Nadie votó. El silencio también es una crítica.',
   vamos: 'Así va la subasta.',
@@ -376,16 +378,16 @@ export const CRITICO = {
   gana: 'Tenemos obra maestra. Apaguen las luces al salir.',
 };
 // Cómo empieza: saludo|reglas.
-export const INTROS_OBRA = `Bienvenidos a mi museo. Soy Baltasar Barniz, crítico de arte. Vine a buscar una obra maestra. Ya los vi, y me voy a sentar.|Cada quien dibuja su título secreto. Después, otros lo copian de memoria. Voten por el cuadro original, y desconfíen de todos.
-Pasen. No toquen nada. Aunque tampoco hay nada que valga la pena tocar.|Dibujen lo que diga su celular. Luego van a falsificar la obra de alguien más, sin saber cómo se llama. Gana puntos quien engaña, y quien no se deja engañar.
-Baltasar Barniz, a sus órdenes. He visto obras que cambiaron el mundo. Hoy vengo a descansar de eso.|Unos dibujan, otros copian de memoria, y el resto busca el original. Dibujar mal está permitido. Se nota que lo van a aprovechar.
-Silencio, por favor. Esto es un museo. O lo era, hasta que llegaron ustedes.|Van a dibujar un título secreto y a falsificar el de alguien más. En la pared, solo un cuadro es verdadero. Encuéntrenlo.
-Pedí artistas. Me mandaron a ustedes. Hagamos lo posible.|Dibujen su título. Memoricen el dibujo de otra persona y cópienlo. Si alguien cree que su copia es la original, los puntos son suyos.`.split('\n');
-export const VOTA_OBRA = `¿Cuál es la original? Fíjense bien en el título.
-Una es auténtica. Las demás deberían sentir vergüenza.
-Busquen la mano del artista. O del responsable.
-Voten por la original. Sin llorar.
-¿Cuál es la verdadera? Yo ya lo sé, y me reservo el disgusto.`.split('\n');
+export const INTROS_OBRA = `Bienvenidos a mi museo. Soy Baltasar Barniz, crítico de arte. Vine a buscar una obra maestra. Ya los vi, y me voy a sentar.|Cada quien dibuja su título secreto. Después, otros lo copian de memoria. Voten por la mejor versión. Si gana la original, vale más.
+Pasen. No toquen nada. Aunque tampoco hay nada que valga la pena tocar.|Dibujen lo que diga su celular. Luego van a falsificar la obra de alguien más, sin saber cómo se llama. Cada voto da puntos, y la original gana más si resulta ser la mejor.
+Baltasar Barniz, a sus órdenes. He visto obras que cambiaron el mundo. Hoy vengo a descansar de eso.|Unos dibujan, otros copian de memoria, y el resto elige la mejor versión. Dibujar mal está permitido. Se nota que lo van a aprovechar.
+Silencio, por favor. Esto es un museo. O lo era, hasta que llegaron ustedes.|Van a dibujar un título secreto y a falsificar el de alguien más. En la pared van a estar todas las versiones. Voten por la que más les guste.
+Pedí artistas. Me mandaron a ustedes. Hagamos lo posible.|Dibujen su título. Memoricen el dibujo de otra persona y cópienlo. Si su copia gusta más que la original, los puntos son suyos.`.split('\n');
+export const VOTA_OBRA = `¿Cuál merece quedarse en el museo? Fíjense bien en el título.
+Una se queda en la pared. Las demás se van a la bodega.
+Voten sin miedo. El título ayuda, la compasión no.
+Voten por la mejor. O por la menos peor.
+¿Con cuál se quedan? Yo ya elegí, y me reservo el disgusto.`.split('\n');
 // Sirven para cualquier dibujo.
 export const OPINA = `Interesante. Preocupante, pero interesante.
 Se nota el esfuerzo. Se nota demasiado.

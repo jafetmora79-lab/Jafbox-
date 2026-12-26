@@ -1,4 +1,4 @@
-// Obra Maestra: cada quien dibuja un título secreto, otros lo copian de memoria y el resto busca el original.
+// Obra Maestra: cada quien dibuja un título secreto, otros lo copian de memoria y el resto vota por la mejor versión.
 import { $, esc, mezclar, uno, bicho, dibujo, titulo, critico } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { sinNombre } from './voces.js';
@@ -10,7 +10,7 @@ import { CRITICO, INTROS_OBRA, VOTA_OBRA, OPINA } from './contenido.js';
 const LETRAS = 'ABCDEFGH';
 export default {
   nombre: 'Obra Maestra', min: 3,
-  lema: 'Dibuja, falsifica de memoria y descubre cuál es la original.',
+  lema: 'Dibuja, falsifica de memoria y vota por la mejor versión.',
   async jugar(M) {
     ponEscena('museo');
     const J = [...M.jugadores], N = J.length, puntos = new Map(J.map(j => [j.id, 0]));
@@ -71,7 +71,7 @@ export default {
 
     async function exhibe(o, num) {
       const V = [{ j: o.j, d: o.d, real: true }, ...o.falsas.filter(f => f.d)];
-      while (V.length < 3) V.push({ j: null, d: falsifica(o.d, 1.1) }); // si faltan falsificaciones, el crítico pone las suyas
+      if (V.length < 2) V.push({ j: null, d: falsifica(o.d, 1.1) }); // si nadie entregó su copia, el crítico pone una suya
       const W = mezclar(V), real = W.findIndex(v => v.real);
       M.pinta(`${placa(o.titulo, num)}<div class="galeria" style="--n:${W.length}">${W.map((v, i) => marco(v.d, i, 'cubre')).join('')}</div><p class="dicho espera">&nbsp;</p>`);
       $('.placa').classList.add('sola'); M.suena('pregunta'); M.di(o.titulo, 'critico', [o.oye]);
@@ -79,22 +79,25 @@ export default {
       await M.funcion(async t => { $('.sola')?.classList.remove('sola'); await t(.8); await destapa(t, 1.7); });
       dice(uno(VOTA_OBRA));
       const saben = [o.j, ...o.falsas.map(f => f.j)], votan = J.filter(j => !saben.includes(j));
-      const r = await pideVoto(votan, '¿Cuál es la original?', o.titulo, W.length, []);
+      const r = await pideVoto(votan, '¿Cuál es la mejor?', o.titulo, W.length, []);
       const votos = W.map((_, i) => votan.filter(j => r.get(j.id) === i)), total = r.size;
-      W.forEach((v, i) => { v.n = votos[i].length; v.gana = v.real ? (o.vacia ? 0 : v.n * 250) : v.n * 500; if (v.j) suma(v.j, v.gana); });
-      votos[real].forEach(j => suma(j, 500));
+      // Cada voto vale 500 para quien pintó ese cuadro. Si la original gana sola, 500 más.
+      const mas = Math.max(...votos.map(v => v.length)), arriba = total ? W.map((_, i) => i).filter(i => votos[i].length === mas) : [], sola = arriba.length === 1, ganaReal = sola && arriba[0] === real;
+      W.forEach((v, i) => { v.n = votos[i].length; v.gana = v.real && o.vacia ? 0 : v.n * 500 + (ganaReal && v.real ? 500 : 0); if (v.j) suma(v.j, v.gana); });
       await M.hastaCallar();
-      const casa = W.some(v => !v.j && v.n), comenta = !total ? CRITICO.sinVotos : casa ? CRITICO.mia : votos[real].length === total ? CRITICO.todos : votos[real].length ? opina() : CRITICO.nadie;
+      const comenta = !total ? CRITICO.sinVotos : sola && !W[arriba[0]].j ? CRITICO.mia : votos[real].length === total && total > 1 ? CRITICO.todos : ganaReal ? CRITICO.justa : !votos[real].length && total > 1 ? CRITICO.nadie : arriba.includes(real) ? opina() : CRITICO.copia;
       await M.funcion(async t => {
         const O = [...document.querySelectorAll('.obra')], para = M.redoble('redoble');
+        const firmado = i => { O[i].querySelector('.pie').innerHTML = W[i].real && o.vacia ? '<div class="autor">El museo</div>' : firma(W[i].j, W[i].gana); };
+        const sella = i => { O[i].querySelector('.marco').insertAdjacentHTML('beforeend', W[i].real ? '<b class="sello bueno">Original</b>' : '<b class="sello">Copia</b>'); M.efecto('sello'); };
         await caenVotos(t, votos, O); await t(total ? 1 : 1.6);
-        // Primero caen las falsas, de la menos votada a la más votada. La original queda al final.
-        for (const i of W.map((_, i) => i).filter(i => i !== real).sort((a, b) => W[a].n - W[b].n)) {
-          O[i].querySelector('.marco').insertAdjacentHTML('beforeend', '<b class="sello">Falsa</b>'); O[i].classList.add('falsa'); O[i].querySelector('.pie').innerHTML = firma(W[i].j, W[i].gana); M.efecto('sello'); await t(1.2);
-        }
-        para(); const x = O[real]; x.classList.add('verdadera'); x.querySelector('.marco').insertAdjacentHTML('beforeend', '<b class="sello bueno">Original</b>' + dibujo('corona', 'corona')); x.querySelector('.pie').innerHTML = o.vacia ? '<div class="autor">El museo</div>' : firma(o.j, W[real].gana);
-        M.efecto('golpe'); if (votos[real].length) M.efecto('aplauso', .5);
-        x.querySelectorAll('.votos .bicho').forEach(b => { b.outerHTML = `<span class="acerto">${b.outerHTML}<em>+500</em></span>`; }); await t(.9);
+        // Se descuelgan de la menos votada a la más votada, y cada una dice si era copia u original.
+        for (const i of W.map((_, i) => i).filter(i => !arriba.includes(i)).sort((a, b) => W[a].n - W[b].n)) { sella(i); if (total) O[i].classList.add('falsa'); firmado(i); await t(1.2); }
+        // La ganadora: primero la corona, después el sello.
+        for (const i of arriba) { O[i].classList.add('verdadera'); O[i].querySelector('.marco').insertAdjacentHTML('beforeend', dibujo('corona', 'corona')); }
+        para(); if (!total) return; M.efecto('golpe'); await t(1.4);
+        for (const i of arriba) { sella(i); firmado(i); await t(.6); }
+        $('.placa').dataset.num = ganaReal ? (o.vacia ? 'Ganó la original' : '¡Ganó la original! +500 extra') : sola ? '¡La copia superó a la original!' : 'Empate en la pared'; M.efecto('aplauso', .5); await t(.6);
       });
       const d = $('.dicho'); d.textContent = comenta; d.classList.replace('espera', 'sale'); dice(comenta);
       await M.pausa(4.5); await M.hastaCallar();
