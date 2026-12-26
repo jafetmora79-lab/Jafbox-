@@ -1,17 +1,18 @@
 // La TV manda: guarda el estado de la partida y le dice a cada celular qué mostrar.
-import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, dibujo, condesa, pantallaDespierta, apodo } from './comun.js';
+import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, dibujo, condesa, critico, pantallaDespierta, apodo } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import { PRESENTADOR } from './contenido.js';
 import { opciones, precargaVoz, suena, efecto, redoble, pop, di, calla, finDeVoz, fondo, tictac, volumen, ponVolumen, oyePista, oyendo, fallaMusica, despiertaAudio } from './audio.js';
 import { pista, guardaPista, quitaPista } from './musica.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
-import { montaEscenario, ponEscena } from './escenario.js';
+import { montaEscenario, ponEscena, escena } from './escenario.js';
 import { TEMAS, activo, prende } from './temas.js';
 import chispa from './chispa.js';
 import vela from './vela.js';
+import obra from './obra.js';
 
-const MAX = 8, JUEGOS = { chispa, vela };
+const MAX = 8, JUEGOS = { chispa, vela, obra };
 const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
 
@@ -36,7 +37,7 @@ function difundir() {
   clearTimeout(enviarT);
   enviarT = setTimeout(() => red.enviar({
     t: 'estado', fase, resta: finFase ? Math.max(0, finFase - Date.now()) : 0,
-    jugando: !!partida, escena: document.body.classList.contains('noche') ? 'noche' : document.body.classList.contains('chispa') ? 'chispa' : '', lleno: llena(),
+    jugando: !!partida, escena: escena(), lleno: llena(),
     gente: Object.fromEntries(jugadores.map(j => [j.id, { nombre: j.nombre, av: j.av }])), vistas,
   }), 60);
 }
@@ -175,7 +176,7 @@ function sacar(banco, clave, n, propios = []) {
 const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}${apodo(j.nombre)}</div>`;
 const M = {
   get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, precargaVoz, hastaCallar, persona, funcion, efecto, redoble, pop,
-  frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []),
+  frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []), titulos: () => guardado('mis-titulos', []),
   marcaListo: j => document.querySelector(`#mesa .persona[data-id="${CSS.escape(j.id)}"]`)?.classList.replace('falta', 'listo'),
 };
 
@@ -192,7 +193,7 @@ function lobby() {
   <div class="gente">${Array.from({ length: MAX }, (_, i) => jugadores[i]
     ? `<button class="persona ${nuevo && nuevo !== jugadores[i].id ? 'quieta' : 'llega'}" style="--i:${i}" data-fuera="${esc(jugadores[i].id)}" title="Sacar a ${esc(jugadores[i].nombre)}">${bicho(jugadores[i].av)}${apodo(jugadores[i].nombre)}</button>`
     : `<div class="persona vacia">${dibujo('vela-off')}</div>`).join('')}</div>
-  <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'ab'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${titulo(k)}</b><span>${g.lema}</span><em>${n < g.min ? `Falta${g.min - n > 1 ? 'n' : ''} ${g.min - n}` : '¡A jugar!'}</em>${k === 'vela' ? condesa(n < g.min ? 0 : 1) : dibujo('chispa', 'mascota')}</button>`).join('')}</div></div>`);
+  <div class="juegos">${Object.entries(JUEGOS).map(([k, g], i) => `<button class="juego ${'abc'[i]}" data-juego="${k}" ${n < g.min ? 'disabled' : ''}><b>${titulo(k)}</b><span>${g.lema}</span><em>${n < g.min ? `Falta${g.min - n > 1 ? 'n' : ''} ${g.min - n}` : '¡A jugar!'}</em>${k === 'vela' ? condesa(n < g.min ? 0 : 1) : k === 'obra' ? critico(n < g.min ? 0 : 1) : dibujo('chispa', 'mascota')}</button>`).join('')}</div></div>`);
   celulares(j => j === jefe()
     ? { tipo: 'opciones', titulo: '¿Qué jugamos?', nota: n < 2 ? 'Faltan más jugadores.' : 'Cuando estén todos, elige.', opciones: Object.entries(JUEGOS).filter(([, g]) => n >= g.min).map(([v, g]) => ({ v, t: g.nombre })) }
     : { tipo: 'espera', titulo: '¡Ya estás dentro!', texto: `${jefe()?.nombre} elige el juego.` });
@@ -229,12 +230,12 @@ $('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; fondo(partida ?
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();
 $('#b-frases').onclick = () => {
-  $('#t-frases').value = guardado('mis-frases', []).join('\n'); $('#t-trivia').value = guardado('mi-trivia', []).join('\n');
+  $('#t-frases').value = guardado('mis-frases', []).join('\n'); $('#t-trivia').value = guardado('mi-trivia', []).join('\n'); $('#t-titulos').value = guardado('mis-titulos', []).join('\n');
   $('#e-frases').textContent = ''; $('#d-frases').showModal();
 };
 // ---------- Paquetes ----------
 $('#b-temas').onclick = () => {
-  $('#l-temas').innerHTML = Object.entries(TEMAS).map(([j, g]) => `<fieldset><legend>${JUEGOS[j].nombre}</legend>${Object.entries(g).map(([k, x]) => `<label><input type="checkbox" data-tema="${j}.${k}" ${activo(j, k) ? 'checked' : ''}><span>${x.nombre}</span><small>${x.trivia ? `${x.trivia.length} preguntas` : `${x.frases?.length ?? 0} frases`}</small></label>`).join('')}</fieldset>`).join('');
+  $('#l-temas').innerHTML = Object.entries(TEMAS).map(([j, g]) => `<fieldset><legend>${JUEGOS[j].nombre}</legend>${Object.entries(g).map(([k, x]) => `<label><input type="checkbox" data-tema="${j}.${k}" ${activo(j, k) ? 'checked' : ''}><span>${x.nombre}</span><small>${x.trivia ? `${x.trivia.length} preguntas` : x.titulos ? `${x.titulos.length} títulos` : `${x.frases?.length ?? 0} frases`}</small></label>`).join('')}</fieldset>`).join('');
   $('#e-temas').textContent = ''; $('#d-temas').showModal();
 };
 $('#l-temas').addEventListener('change', e => {
@@ -275,7 +276,7 @@ $('#g-frases').onclick = () => {
   const t = lineas('#t-trivia').map(l => l.split('|').map(x => x.trim()));
   const malo = t.findIndex(p => p.length !== 5 || p.some(x => !x) || new Set(p.slice(1)).size !== 4);
   if (malo >= 0) { $('#e-frases').textContent = `Revisa la trivia número ${malo + 1}: necesita la pregunta, la respuesta correcta y tres incorrectas distintas, separadas con |.`; return; }
-  guardar('mis-frases', lineas('#t-frases')); guardar('mi-trivia', t.map(p => p.join('|')));
+  guardar('mis-frases', lineas('#t-frases')); guardar('mis-titulos', lineas('#t-titulos')); guardar('mi-trivia', t.map(p => p.join('|')));
   $('#d-frases').close();
 };
 addEventListener('beforeunload', e => { if (partida) e.preventDefault(); });

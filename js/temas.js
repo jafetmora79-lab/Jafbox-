@@ -3,7 +3,7 @@
 //   Trivia: pregunta|correcta|incorrecta|incorrecta|incorrecta, una por línea.
 //   Pura Chispa: frases ({jugador} mete un nombre), palabras (separadas con coma) y refranes sin terminar.
 //   Si a un paquete le falta alguna de esas listas, se usan las de los demás.
-import { TRIVIA, FRASES, PALABRAS, REFRANES } from './contenido.js';
+import { TRIVIA, FRASES, PALABRAS, REFRANES, TITULOS_OBRA, FINALES_OBRA } from './contenido.js';
 
 const lineas = t => t.split('\n').map(x => x.trim()).filter(Boolean), comas = t => t.split(',').map(x => x.trim()).filter(Boolean);
 export const TEMAS = {
@@ -139,6 +139,54 @@ A buen entendedor…
   },
 };
 
+TEMAS.obra = {
+    general: { nombre: 'Colección permanente', titulos: TITULOS_OBRA, finales: FINALES_OBRA },
+    casa: { nombre: 'La familia', titulos: lineas(`
+Retrato de {jugador} a las seis de la mañana
+Retrato de {jugador} a los noventa años
+La pelea de {jugador} con una paloma
+El peor peinado de {jugador}
+La época de estrella de rock de {jugador}
+La cara de {jugador} cuando se acaba el café
+La estatua de {jugador} en el parque
+La batalla de {jugador} contra una cucaracha voladora
+Así baila {jugador}
+El superpoder inútil de {jugador}
+La foto familiar donde nadie salió bien
+El perro esperando que caiga comida
+La maleta de alguien que no sabe empacar
+El tío que se durmió en la fiesta
+La fila del baño en una reunión familiar
+Una siesta de domingo
+El cajón donde hay de todo
+La guerra por el control remoto
+El primer día de dieta
+La planta que alguien olvidó regar
+`) },
+    arte: { nombre: 'Clásicos mal recordados', titulos: lineas(`
+La Mona Lisa un lunes
+El grito de quien vio la cuenta de la luz
+La última cena, pero llegó el doble de gente
+El pensador tratando de recordar una contraseña
+La noche estrellada, vista sin lentes
+La joven de la perla, sin la perla
+El David de Miguel Ángel con frío
+Un reloj derretido en la playa
+La esfinge con nariz nueva
+La torre de Pisa tratando de enderezarse
+Napoleón en un caballo muy pequeño
+Cleopatra en su día libre
+La Estatua de la Libertad cansada del brazo
+El caballo de Troya, con alguien estornudando adentro
+Frankenstein en su foto escolar
+Drácula en el dentista
+Caperucita y un lobo vegetariano
+Medusa en la peluquería
+El Quijote contra un ventilador
+Un faraón armando su pirámide sin instrucciones
+`) },
+};
+
 // ---------- Cuáles están activos (se guarda en el navegador de la TV) ----------
 const apagados = () => { try { return JSON.parse(localStorage.getItem('temas-apagados')) ?? []; } catch { return []; } };
 export const activo = (juego, k) => !apagados().includes(`${juego}.${k}`);
@@ -146,7 +194,7 @@ export function prende(juego, k, si) {
   const id = `${juego}.${k}`, a = apagados().filter(x => x !== id);
   try { localStorage.setItem('temas-apagados', JSON.stringify(si ? a : [...a, id])); } catch { /* modo privado */ }
 }
-// Todas las líneas de un tipo (trivia, frases, palabras, refranes), sin repetidas. Si no queda nada prendido, salen todas.
+// Todas las líneas de un tipo (trivia, frases, palabras, refranes, titulos, finales), sin repetidas. Si no queda nada prendido, salen todas.
 export function banco(juego, tipo, todo = false) {
   const t = Object.entries(TEMAS[juego]), junta = f => [...new Set(t.filter(f).flatMap(([, x]) => x[tipo] ?? []))];
   const a = todo ? [] : junta(([k]) => activo(juego, k));

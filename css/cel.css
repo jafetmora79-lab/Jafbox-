@@ -36,3 +36,15 @@ main>*{animation:brota .45s cubic-bezier(.2,1.7,.4,1) backwards}main>:nth-child(
 .teclas button{transition:transform .3s cubic-bezier(.3,2.4,.5,1)}.teclas button:active,.reparto button:active{transform:scale(1.08,.85)}
 #yo{position:relative;z-index:2}#yo:not([hidden])~main{padding-top:80px}
 .cera{height:7rem}
+
+/* Lienzo de Obra Maestra: todo cabe en la pantalla, sin deslizar */
+body.pinta{overscroll-behavior:none;height:100dvh;min-height:0;overflow:hidden}body.pinta main{padding:14px 10px max(10px,env(safe-area-inset-bottom));gap:8px;min-height:0}#yo:not([hidden])~main:has(.lienzo){padding-top:56px}
+.pinta .cera{height:4.4rem}
+.rotulo{background:var(--papel);border:3px solid var(--tinta);border-radius:14px;padding:6px 12px;text-align:center;line-height:1.15}.rotulo small{display:block;font-weight:700;opacity:.75}.rotulo b{font:400 1.2rem/1.15 Brico}
+.lienzo{width:min(100%,calc(100dvh - 286px));min-width:210px;align-self:center;border:4px solid var(--tinta);border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 5px 0 var(--tinta);cursor:crosshair}
+.pinturas{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.pinturas button{height:42px;border:3px solid var(--tinta);border-radius:10px;background:var(--k);padding:0}.pinturas [aria-pressed=true]{outline:4px solid #fff;transform:translateY(-4px)}.pinturas svg{width:100%;max-height:24px;display:block}
+.pinceles{display:grid;grid-template-columns:repeat(4,46px) 1fr;gap:6px}.pinceles button{height:50px;border:3px solid var(--tinta);border-radius:12px;background:var(--papel);display:grid;place-items:center;font-weight:700;padding:0}.pinceles .boton{background:var(--tomate);font-size:1.1rem;min-height:0}.pinceles [aria-pressed=true]{background:var(--maiz)}.pinceles i{border-radius:50%;background:var(--tinta)}
+.pinta .aviso-obra{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;pointer-events:none;animation:none}
+.memoria{display:flex;flex-direction:column;gap:10px}.memoria .lienzo{width:min(100%,calc(100dvh - 190px))}.memoria .barra{height:12px;border:2px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}.memoria .barra i{display:block;height:100%;background:var(--tomate);transform-origin:left;animation:baja linear forwards}
+.letras{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}.letras .opc{text-align:center;font:400 2.4rem Brico;min-height:88px}
+@media (max-height:480px) and (orientation:landscape){.lienzo{width:calc(100dvh - 150px)}}

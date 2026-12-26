@@ -4,6 +4,7 @@ Juegos de fiesta originales, en español, para jugar en familia: una pantalla gr
 
 - **Pura Chispa** (3 a 8): escribe la respuesta más graciosa y gana los votos. Dos rondas de duelos, la segunda con palabra obligada, y un final donde todos rompen el mismo refrán.
 - **La Última Vela** (2 a 8): trivia en una mansión a oscuras con la condesa Penumbra. Todos contra todos: solo una persona sale viva. Si fallas vas a una prueba, y ahí siempre pierde alguien. Quien se queda sin velas sigue como fantasma y puede robarse la salida al final.
+- **Obra Maestra** (3 a 8): cada quien dibuja un título secreto en su celular, otros ven el dibujo unos segundos y lo falsifican de memoria, y el resto busca el original. Al final todos pintan el mismo título. Lo presenta Baltasar Barniz, crítico de arte.
 
 ## Ponerlo en marcha
 
@@ -35,7 +36,7 @@ Los paquetes (Videojuegos, Anime, Absurdos y familia…) están en `js/temas.js`
 
 ### Inicios
 
-Cada juego tiene cinco inicios en `js/contenido.js` (`INTROS_VELA` e `INTROS_CHISPA`), uno por línea: `saludo|reglas`. No se repiten hasta que salgan todos.
+Cada juego tiene cinco inicios en `js/contenido.js` (`INTROS_VELA`, `INTROS_CHISPA` e `INTROS_OBRA`), uno por línea: `saludo|reglas`. No se repiten hasta que salgan todos.
 
 ### Volver a grabar las voces
 
@@ -77,14 +78,15 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | Archivo | Qué hace |
 | --- | --- |
 | `js/tv.js` | Sala, turnos, relojes, sonido. La TV decide todo. |
-| `js/chispa.js`, `js/vela.js` | Las reglas de cada juego. |
+| `js/trazos.js` | Cómo se guardan y se pintan los dibujos de Obra Maestra, y las falsificaciones automáticas. |
+| `js/chispa.js`, `js/vela.js`, `js/obra.js` | Las reglas de cada juego. |
 | `js/cel.js` | Lo que ve y manda cada celular. |
 | `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
 | `js/audio.js` | Efectos, voz y tormenta. |
 | `musica/`, `sonidos/` | Canciones y efectos (redobles, golpes, aplausos), hechos con ElevenLabs. |
 | `js/musica.js` | Guarda en el navegador la música que eligen. |
-| `js/voces.js`, `voz/` | Las grabaciones de la condesa y del presentador (hechas con [ElevenLabs](https://elevenlabs.io)). |
+| `js/voces.js`, `voz/` | Las grabaciones de la condesa, del presentador y del crítico (hechas con [ElevenLabs](https://elevenlabs.io)). |
 | `js/robots.js` | Los jugadores falsos. |
 | `js/red.js` | Conexión con Supabase. |
 
-Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Climate Crisis, Dela Gothic One, Abril Fatface, Bricolage Grotesque, Asap y Patrick Hand (SIL OFL).
+Librerías incluidas: `supabase-js` y `qrcode-generator` (MIT). Tipografías: Climate Crisis, Dela Gothic One, Abril Fatface, Limelight, Bricolage Grotesque, Asap y Patrick Hand (SIL OFL).

@@ -3,7 +3,7 @@ import { $, esc, plano } from './comun.js';
 import { opciones, NOTAS, suena, di, habla, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio, voces, ajustesVoz, guardaVoz, VOZ_BASE } from './audio.js';
 import { dicho, grabada, sinNombre } from './voces.js';
 import { montaEscenario } from './escenario.js';
-import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, INTROS_VELA, INTROS_CHISPA, FRASES, VERDAD } from './contenido.js';
+import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, INTROS_VELA, INTROS_CHISPA, FRASES, VERDAD, CRITICO, INTROS_OBRA, VOTA_OBRA, OPINA } from './contenido.js';
 import { TEMAS } from './temas.js';
 import { PAQUETES } from './paquetes.js';
 
@@ -25,6 +25,10 @@ const GRUPOS = {
     ['Palabras: ' + x.nombre, ['chispa', (x.palabras ?? []).map(t => [t])]],
     ['Refranes: ' + x.nombre, ['chispa', (x.refranes ?? []).map(t => [t])]]])),
   ...Object.fromEntries(Object.values(TEMAS.vela).map(x => ['Trivia: ' + x.nombre, ['condesa', x.trivia.map(l => { const [p, ok, ...mal] = l.split('|'); return [p, `${ok} (correcta) · ${mal.join(' · ')}`]; })]])),
+  'Inicios crítico': ['critico', partes(INTROS_OBRA)],
+  'Crítico': ['critico', [...Object.values(CRITICO), ...VOTA_OBRA].map(t => [t])],
+  'Críticas': ['critico', OPINA.map(t => [t])],
+  ...Object.fromEntries(Object.values(TEMAS.obra).flatMap(x => [['Títulos: ' + x.nombre, ['critico', (x.titulos ?? []).map(t => [ejemplo(t), t.includes('{jugador}') ? 'usa el nombre de un jugador' : '', sinNombre(t)])]], ['Gran sala: ' + x.nombre, ['critico', (x.finales ?? []).map(t => [t])]]])),
   'Verdadero o falso': ['condesa', VERDAD.map(l => [l.slice(2), l[0] === 'V' ? 'Verdadero' : 'Falso'])],
 };
 for (const k in GRUPOS) if (!GRUPOS[k][1].length) delete GRUPOS[k];
@@ -45,7 +49,7 @@ $('#voz').onchange = e => cambia('nombre', e.target.value);
 for (const k of RANGOS) document.getElementById(k).oninput = e => cambia(k, Number(e.target.value));
 $('#base').onclick = () => { guardaVoz(VOZ_BASE); pintaVoz(); };
 // Cada toque dice una frase grabada distinta.
-const MUESTRAS = { condesa: [INTROS_VELA[0].split('|')[0], ...PULLAS], chispa: [INTROS_CHISPA[0].split('|')[0], ...A_VOTAR, PRESENTADOR.chispazo] }, vuelta = { condesa: 0, chispa: 0 };
+const MUESTRAS = { condesa: [INTROS_VELA[0].split('|')[0], ...PULLAS], chispa: [INTROS_CHISPA[0].split('|')[0], ...A_VOTAR, PRESENTADOR.chispazo], critico: [INTROS_OBRA[0].split('|')[0], ...OPINA] }, vuelta = { condesa: 0, chispa: 0, critico: 0 };
 document.querySelectorAll('[data-graba]').forEach(b => { b.onclick = () => { corrida++; const q = b.dataset.graba, m = MUESTRAS[q]; di(m[vuelta[q]++ % m.length], q); }; });
 document.querySelectorAll('[data-prueba]').forEach(b => { b.onclick = () => { corrida++; calla(); b.dataset.prueba ? habla(INTROS_VELA[0].split('|')[0], 'condesa') : habla(FRASES[0]); }; });
 

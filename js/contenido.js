@@ -354,3 +354,134 @@ F|El diamante está hecho de vidrio.
 V|El vidrio se fabrica principalmente con arena.
 F|Marte tiene anillos como los de Saturno.
 V|Las huellas de los koalas se parecen a las humanas.`.split('\n');
+
+// ---------- Obra Maestra: Baltasar Barniz, crítico de arte ----------
+export const CRITICO = {
+  dibujar: 'Cada quien tiene un título en su celular. Dibújenlo, y no le digan a nadie cuál es.',
+  prisa: 'Segunda sala. Ahora tendrán la mitad del tiempo para mirar. El arte exige. Yo también.',
+  mirar: 'Ahora van a falsificar una obra ajena. La verán solo unos segundos. No parpadeen.',
+  otra: 'Una falsificación más. Miren con atención.',
+  copiar: 'Se acabó. Cópienla de memoria.',
+  exposicion: 'La exposición está abierta. Pasen a ver los daños.',
+  todos: 'Nadie cayó. Qué falsificaciones tan honestas.',
+  nadie: 'Engañaron a todos. Estoy horrorizado. Y un poco orgulloso.',
+  mia: 'Una de esas falsificaciones era mía. De nada.',
+  sinVotos: 'Nadie votó. El silencio también es una crítica.',
+  vamos: 'Así va la subasta.',
+  final: 'Última sala. Todos pintan el mismo título, y el público elige la obra maestra.',
+  votaFinal: 'Elijan la obra maestra. O la menos dolorosa.',
+  desempate: 'Tenemos un empate. Un último dibujo, y solo una firma se queda en la pared.',
+  rapido: 'Otro empate. Gana quien terminó primero. La prisa también es un estilo.',
+  vacio: 'Nadie dibujó nada. Arte conceptual, supongo.',
+  gana: 'Tenemos obra maestra. Apaguen las luces al salir.',
+};
+// Cómo empieza: saludo|reglas.
+export const INTROS_OBRA = `Bienvenidos a mi museo. Soy Baltasar Barniz, crítico de arte. Vine a buscar una obra maestra. Ya los vi, y me voy a sentar.|Cada quien dibuja su título secreto. Después, otros lo copian de memoria. Voten por el cuadro original, y desconfíen de todos.
+Pasen. No toquen nada. Aunque tampoco hay nada que valga la pena tocar.|Dibujen lo que diga su celular. Luego van a falsificar la obra de alguien más, sin saber cómo se llama. Gana puntos quien engaña, y quien no se deja engañar.
+Baltasar Barniz, a sus órdenes. He visto obras que cambiaron el mundo. Hoy vengo a descansar de eso.|Unos dibujan, otros copian de memoria, y el resto busca el original. Dibujar mal está permitido. Se nota que lo van a aprovechar.
+Silencio, por favor. Esto es un museo. O lo era, hasta que llegaron ustedes.|Van a dibujar un título secreto y a falsificar el de alguien más. En la pared, solo un cuadro es verdadero. Encuéntrenlo.
+Pedí artistas. Me mandaron a ustedes. Hagamos lo posible.|Dibujen su título. Memoricen el dibujo de otra persona y cópienlo. Si alguien cree que su copia es la original, los puntos son suyos.`.split('\n');
+export const VOTA_OBRA = `¿Cuál es la original? Fíjense bien en el título.
+Una es auténtica. Las demás deberían sentir vergüenza.
+Busquen la mano del artista. O del responsable.
+Voten por la original. Sin llorar.
+¿Cuál es la verdadera? Yo ya lo sé, y me reservo el disgusto.`.split('\n');
+// Sirven para cualquier dibujo.
+export const OPINA = `Interesante. Preocupante, pero interesante.
+Se nota el esfuerzo. Se nota demasiado.
+Valiente. No dije bueno. Dije valiente.
+Aquí hay dolor. Sobre todo el mío.
+Los colores me están pidiendo ayuda.
+Una obra que hace preguntas. La primera es por qué.
+Técnicamente, es un dibujo.
+Lo colgaría en mi casa. En el sótano.
+Me recuerda a Picasso, si Picasso hubiera tenido prisa.
+Hay líneas. Hay formas. Tenemos que hablar.
+Esto lo hizo alguien con demasiada seguridad.
+No lo entiendo. Eso suele salir carísimo.
+Qué atrevimiento. Lo digo como advertencia.
+Mi abuelo pintaba igual. Dormido.
+Necesito sentarme un momento.
+Pura emoción. Nada de anatomía.
+En París, esto costaría una fortuna. En multas.
+He visto cosas peores. No recuerdo cuándo.
+Tiene algo. Ojalá supiera qué.
+Un estilo muy personal. Tal vez demasiado.`.split('\n');
+export const TITULOS_OBRA = `Un caballo con remordimientos
+Un pez que le teme al agua
+Una silla harta de todos
+Un elefante muy mal escondido
+Un fantasma en su primer día de trabajo
+Un pulpo que perdió las llaves
+Un cactus que quiere un abrazo
+Una pizza con demasiada confianza
+Un robot que acaba de descubrir el café
+Un vampiro en la playa
+Una nube con mal carácter
+Un dinosaurio en bicicleta
+Un gato que sabe lo que hiciste
+Un pingüino perdido en el desierto
+Un semáforo enamorado
+El monstruo de debajo de la cama, durmiendo
+Una sirena atrapada en el tráfico
+Un huevo frito con ambición
+Un extraterrestre pidiendo indicaciones
+Una jirafa en un ascensor
+Un dragón que solo echa humo
+Un zapato buscando a su pareja
+La luna cuando nadie la mira
+Un pirata que se marea en el barco
+Un refrigerador vacío y triste
+Un caracol con prisa
+Una vaca en el espacio
+El último pedazo de pastel
+Un perro manejando de noche
+Un muñeco de nieve preocupado por el clima
+Un león recién salido de la peluquería
+Una tortuga en una carrera ilegal
+Un aguacate que llegó tarde
+Una abuela levantando un auto
+Un mago al que le salió mal el truco
+Un tiburón en una piscina inflable
+Una lámpara que vio demasiado
+Un oso en una reunión importante
+Una momia que se quedó sin vendas
+Un ratón negociando con un gato
+Un paraguas que odia mojarse
+Un astronauta que olvidó el casco
+Un volcán tratando de calmarse
+Un cangrejo que no puede aplaudir
+Una paloma con un secreto
+Un árbol que se quiere ir
+Un unicornio que perdió el cuerno
+Un esqueleto haciendo ejercicio
+Una piñata que sospecha algo
+Un reloj que va a llegar tarde
+Un plátano huyendo de casa
+El sapo que no quiso ser príncipe
+Una araña tejiendo un suéter
+Un pulpo tocando la batería
+Dos hormigas cargando un sofá
+Una vela que le teme al fuego
+Un toro en una tienda de platos
+Un pollo que cruzó la calle y se arrepintió
+Un cocodrilo lavándose los dientes
+Una bruja con la escoba descompuesta`.split('\n');
+export const FINALES_OBRA = `Autorretrato a las seis de la mañana
+Lo que de verdad hay dentro de mi cabeza
+El animal que deberían inventar
+El monstruo que vive en el refrigerador
+Mi alma un lunes
+Un monumento a la pereza
+El billete con mi cara
+Un invento que nadie pidió
+La mascota que no me dejan tener
+Mi plan para conquistar el mundo
+El escudo de esta familia
+Así me veo cuando bailo
+La portada de mi autobiografía
+Lo que hacen los muebles cuando no hay nadie
+El postre más peligroso del mundo
+Un superhéroe completamente inútil
+Mi cara cuando me toman fotos sin avisar
+El peor lugar para pasar las vacaciones`.split('\n');

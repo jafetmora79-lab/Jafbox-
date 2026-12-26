@@ -1,6 +1,6 @@
 // Graba las voces de los juegos con ElevenLabs. Uso: ELEVENLABS_API_KEY=... node herramientas/graba.mjs [carpeta]
 // Solo graba lo que falta. Con una carpeta, graba ahí todo de nuevo sin tocar voz/ (para cambiar de voz).
-// SOLO=condesa o SOLO=chispa graba a uno nada más. Necesita Node 18 o más nuevo y ffmpeg.
+// SOLO=condesa, chispa o critico graba a uno nada más. Necesita Node 18 o más nuevo y ffmpeg.
 import { readdirSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,8 @@ const VOCES = {
   condesa: { voz: 'T2hVhY4eduzTokIkSWvV', efecto: 'asetrate=44100*0.891,aresample=44100,atempo=1.03,bass=g=3:f=140,apad=pad_dur=0.8,aecho=0.9:0.45:43|97|171:0.2|0.13|0.08,loudnorm=I=-16:TP=-1.5' },
   // Octavio.
   chispa: { voz: 'EPhJll7J81Wbv4SfWgUi', efecto: 'loudnorm=I=-16:TP=-1.5' },
+  // Teodoro.
+  critico: { voz: 'qiGfuDGw5IfZ7sLZHB6k', efecto: 'loudnorm=I=-16:TP=-1.5' },
 };
 const llave = process.env.ELEVENLABS_API_KEY;
 const textos = guion(), claves = new Map(textos.map(([q, t]) => [clave(t, q), [q, t]]));

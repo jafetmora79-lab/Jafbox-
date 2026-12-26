@@ -1,4 +1,4 @@
-// Fondos animados. Hay tres escenas y se cambia con ponEscena(''), ponEscena('chispa') o ponEscena('noche').
+// Fondos animados. Hay cuatro escenas y se cambia con ponEscena(''), ponEscena('chispa'), ponEscena('noche') o ponEscena('museo').
 // Solo se animan transform y opacity para que corra bien en teles modestas.
 // Azar fijo: el dibujo sale igual siempre.
 const serie = n => () => (n = (n * 16807) % 2147483647) / 2147483647;
@@ -91,14 +91,29 @@ const mansion = `<div class="mansion"><svg viewBox="0 0 1600 900" preserveAspect
 <g class="izq candelabro">${candelabro(395)}</g><g class="der candelabro">${candelabro(1205)}</g>
 <g transform="translate(-480 0) scale(1.6 1)"><g class="niebla"><path d="M-300 900v-50q120-44 240-10t240-16 240 14 260-16 240 18 260-18 240 16 260-14 240 10v66z" fill="#9b8ad6" opacity=".2"/></g><g class="niebla b"><path d="M-300 900v-28q140-40 260-8t260-14 240 12 240-14 260 16 240-16 260 14 220-10 260 14v34z" fill="#c4b6f2" opacity=".18"/></g></g></svg><i class="luz"></i></div>`;
 
-const ESCENAS = ['', 'chispa', 'noche'];
+// ---------- Obra Maestra: el museo ----------
+const columna = x => `<g transform="translate(${x} 0)"><path d="M-44 96h88v640h-88z" fill="#e4d3b0"/><path d="M-44 96h22v640h-22zM8 96h12v640H8z" fill="#c9b48b"/><path d="M-62 60h124v26l-14 20h-96l-14-20zM-60 716h120v26l12 26H-72l12-26z" fill="#f0e2c3" stroke="#22172b" stroke-width="6" stroke-linejoin="round"/><path d="M-44 106v610M44 106v610" stroke="#22172b" stroke-width="6"/></g>`;
+// Un busto de cera que ya se empezó a derretir.
+const busto = (x, r) => `<g transform="translate(${x} 0)"><path d="M-66 896V664h132v232z" fill="#c9b48b" stroke="#22172b" stroke-width="6"/><path d="M-80 640H80v28H-80z" fill="#f0e2c3" stroke="#22172b" stroke-width="6" stroke-linejoin="round"/><path d="M-34 708h68v26h-68z" fill="#ffcb3d" stroke="#22172b" stroke-width="5"/>
+<path d="M-62 640Q-66 592-22 578L-24 552Q-52 540-48 500-50 452 0 450 50 452 48 500 52 540 24 552L22 578Q66 592 62 640 50 652 46 638 34 660 22 640 2 656-8 640-26 662-36 640-52 654-62 640z" fill="#fff3dc" stroke="#22172b" stroke-width="6" stroke-linejoin="round"/><path d="M34 500q2 34-22 48l2 34q34 8 40 48" fill="none" stroke="#dcc29a" stroke-width="10" stroke-linecap="round"/>
+<path d="M-28 500q9-9 20 0M8 500q9-9 20 0" fill="none" stroke="#22172b" stroke-width="6" stroke-linecap="round"/><path d="M0 502l-6 20h10M-12 536q12-6 24 0" fill="none" stroke="#22172b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 450v-12" stroke="#22172b" stroke-width="6"/>${flama(0, 440, .8, r)}</g>`;
+const poste = x => `<g transform="translate(${x} 900)"><path d="M-7 0v-118H7V0z" fill="#ffcb3d" stroke="#22172b" stroke-width="5"/><circle cy="-126" r="14" fill="#ffcb3d" stroke="#22172b" stroke-width="5"/></g>`;
+const museo = `<div class="pinacoteca"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"><defs><pattern id="muro" patternTransform="scale(.7)" width="120" height="160" patternUnits="userSpaceOnUse"><rect width="120" height="160" fill="#1c4a4c"/><path d="M60 14q24 30 0 62-24-32 0-62zM0 94q24 30 0 62-24-32 0-62zM120 94q24 30 0 62-24-32 0-62z" fill="#215457"/></pattern><linearGradient id="lampara" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient></defs>
+<rect x="-700" width="3000" height="900" fill="url(#muro)"/><path class="foco" d="M620 0h360l330 740H290z" fill="url(#lampara)"/>
+<path d="M-700 640h3000v110H-700z" fill="#16393c"/><path d="M-700 632h3000v14H-700zM-700 738h3000v18H-700z" fill="#d29a4c"/><path d="${Array.from({ length: 16 }, (_, i) => `M${i * 188 - 700} 664h150v56H${i * 188 - 700}z`).join('')}" fill="none" stroke="#24595b" stroke-width="7"/>
+<path d="M-700 756h3000v144H-700z" fill="#6f4128"/><path d="${Array.from({ length: 32 }, (_, i) => `M${i * 100 - 700} 756l${(i * 100 - 1500) * .32} 144`).join('')}M-700 800h3000M-700 850h3000" stroke="#58311d" stroke-width="5"/><ellipse cx="800" cy="826" rx="560" ry="44" fill="#ffe0a0" opacity=".16"/>
+<g class="izq">${columna(70)}${busto(208, 0)}</g><g class="der">${columna(1530)}${busto(1392, 1.4)}</g>
+<path d="M-660 786${Array.from({ length: 13 }, () => 'q110 84 220 0').join('')}" fill="none" stroke="#22172b" stroke-width="22"/><path d="M-660 786${Array.from({ length: 13 }, () => 'q110 84 220 0').join('')}" fill="none" stroke="#b5313d" stroke-width="13"/>${Array.from({ length: 13 }, (_, i) => poste(i * 220 - 660)).join('')}</svg></div>`;
+
+const ESCENAS = ['', 'chispa', 'noche', 'museo'];
+export const escena = () => ESCENAS.find(e => e && document.body.classList.contains(e)) ?? '';
 export function ponEscena(e) {
   ESCENAS.slice(1).forEach(x => document.body.classList.toggle(x, x === e));
 }
 export function montaEscenario() {
   const d = document.createElement('div');
   d.id = 'escenario'; d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = ciudad + club + mansion + '<i class="velo"></i>' + cera;
+  d.innerHTML = ciudad + club + mansion + museo + '<i class="velo"></i>' + cera;
   document.body.prepend(d);
   // En ventanas muy anchas el cuarto se hace más ancho, en vez de acercarse y cortarse por arriba.
   const encuadra = () => {

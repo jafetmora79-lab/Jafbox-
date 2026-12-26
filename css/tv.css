@@ -93,7 +93,7 @@ mark{background:var(--maiz);color:inherit;padding:0 .15em;border-radius:.15em}
 dialog{margin:auto;border:0;border-radius:.8rem;padding:2rem;width:min(56rem,92vw);background:var(--papel);color:var(--tinta);font-size:1.15rem}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{font-size:2.2rem;margin-bottom:.8rem}dialog label{display:block;margin:1rem 0 .4rem;font-weight:700}
-dialog textarea{width:100%;height:9rem;font:1.15rem Asap;padding:.7rem;border:.15rem solid var(--tinta);border-radius:.4rem}
+dialog textarea{width:100%;height:5.6rem;font:1.15rem Asap;padding:.7rem;border:.15rem solid var(--tinta);border-radius:.4rem}
 dialog .fila{margin-top:1rem;justify-content:flex-end}
 
 .simbolo.todos{height:8.5rem}
@@ -203,3 +203,32 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 .salida.abre::before{content:'';position:absolute;inset:-7rem -14rem;background:radial-gradient(closest-side,rgba(255,196,92,.75),rgba(255,170,60,0));animation:entra .6s backwards}.salida.abre>*{position:relative}.salida.abre .quien{position:absolute}
 .paso div{transition:left 1s cubic-bezier(.4,0,.3,1),transform 1s cubic-bezier(.4,0,.3,1)}.camina .bicho{animation:brinca .5s 2}
 #mesa>.chispazo{margin-top:1.8rem}
+
+/* ---------- Obra Maestra ---------- */
+.juego.c{background:#1f7a70}.juego .critico{height:7rem;right:.5rem;bottom:-1rem}
+.juegos:has(.c){gap:1.1rem}.juegos:has(.c) .juego{min-height:8.3rem;padding-top:.6rem;padding-bottom:.7rem;font-size:1.02rem}.juegos:has(.c) .juego em{margin-top:.4rem}.juego.c>b{font-size:2.05rem}
+#mesa>.critico{height:17rem}
+.placa{background:linear-gradient(#ffe08a,#e9b03e);box-shadow:0 .5rem 0 var(--tinta),inset 0 .2rem 0 #fff3c4}
+.galeria{display:grid;grid-template-columns:repeat(var(--n),17.5rem);gap:2.6rem;justify-content:center}.galeria.chica{grid-template-columns:repeat(var(--n),12rem);gap:1rem 2.4rem}
+.obra{display:flex;flex-direction:column;align-items:center;position:relative;transition:opacity .4s,transform .5s}
+.marco{position:relative;width:100%;border:1.1rem solid #d99a32;border-radius:.5rem;outline:.24rem solid var(--tinta);box-shadow:inset 0 0 0 .24rem var(--tinta),0 .8rem 0 .1rem rgba(10,20,25,.45);background:linear-gradient(135deg,#f6cc66,#b87420) border-box;transform-origin:15% 0;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.marco .trazos{outline:.24rem solid var(--tinta)}.chica .marco{border-width:.7rem}
+.sabana{position:absolute;inset:-1.5rem -1.4rem -1.8rem;z-index:2;background:repeating-linear-gradient(94deg,#8f2531 0 1.3rem,#b5313d 1.3rem 2.7rem,#a12a36 2.7rem 3.5rem);border:.24rem solid var(--tinta);border-radius:.8rem 1rem 1.8rem 1.4rem/.8rem .8rem 2.4rem 1.6rem}
+.sabana.espera{display:none}.cae-tela{animation:tela .75s cubic-bezier(.5,-.3,.8,.6) both}@keyframes tela{25%{transform:translateY(-.8rem) scale(1.04,1.02)}100%{transform:translateY(26rem) scale(.7,.5) rotate(9deg);opacity:0;visibility:hidden}}
+.letra{font:400 1.8rem/1.25 Brico;background:var(--papel);border:.22rem solid var(--tinta);border-radius:.8rem;padding:0 1rem;margin-top:-.7rem;z-index:1}.chica .letra{font-size:1.4rem;margin-top:-.6rem}
+.galeria .votos{min-height:4rem;margin-top:.4rem;flex-wrap:nowrap}.galeria .votos .bicho{width:3.6rem;animation:none}.galeria .votos .bicho:last-child{animation:llega .5s cubic-bezier(.3,1.7,.4,1) backwards}.galeria .votos:has(>:nth-child(5)){gap:0}.galeria .votos:has(>:nth-child(5)) .bicho{width:2.5rem}
+.chica .votos{min-height:2.6rem;margin-top:.1rem}.chica .votos .bicho{width:2.4rem}.chica .votos:has(>:nth-child(5)) .bicho{width:1.6rem}
+.pie{min-height:3rem;display:flex;justify-content:center;font-size:1.35rem}.pie .autor{font-size:1.35rem;white-space:nowrap;animation:pum .4s cubic-bezier(.2,2,.4,1)}.pie .bicho{width:2.4rem}.pie .critico{height:2.6rem;margin-top:.3rem;animation:none}.chica .pie{min-height:2.4rem}.chica .pie .autor{font-size:1.05rem;gap:.4rem;padding:.15rem .7rem}.chica .pie .bicho{width:1.8rem}
+.sello{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;font:400 2.7rem/1.1 Brico;text-transform:uppercase;color:#d8382b;background:rgba(255,250,240,.92);border:.4rem solid #d8382b;border-radius:.7rem;padding:.2rem 1rem;rotate:-14deg;animation:sella .28s cubic-bezier(.6,0,1,.6) backwards}@keyframes sella{from{transform:scale(3);opacity:0}}
+.sello.bueno{color:#1f7a70;border-color:#1f7a70;rotate:0deg;top:auto;bottom:.8rem;translate:-50% 0;font-size:2.1rem}
+.falsa .marco{transform:rotate(7deg)}.falsa:nth-child(even) .marco{transform:rotate(-7deg)}.falsa .trazos{filter:grayscale(.75) brightness(.86)}.obra.apagada{opacity:.6}
+.verdadera{z-index:2}.verdadera .marco{box-shadow:inset 0 0 0 .24rem var(--tinta),0 0 0 .5rem #ffcb3d,0 0 4rem 1rem rgba(255,203,61,.6);animation:festeja .7s cubic-bezier(.3,1.9,.5,1) 2}
+.marco .corona{top:-3.6rem;right:-3rem;width:5.6rem}.chica .corona{width:4.2rem;top:-2.8rem;right:-2.2rem}
+.acerto{position:relative;display:flex;flex-direction:column;align-items:center}.acerto em{font:400 1.05rem Brico;color:var(--maiz);text-shadow:0 .12rem 0 var(--tinta);margin-top:-.2rem;animation:pum .4s backwards}.acerto .bicho{animation:none!important}
+.critica{display:flex;align-items:center;gap:3rem}.obra.grande{width:25rem}.opinion{display:flex;flex-direction:column;align-items:center;width:23rem}.opinion .tarjeta{font-size:1.75rem;line-height:1.25;width:100%}.opinion .critico{height:13rem;margin-bottom:-.3rem}
+.sigue .opinion{animation:entra .5s cubic-bezier(.2,1.7,.35,1) backwards}
+.ojos{display:flex;gap:2rem;font-size:9rem}.conteo{animation:pum .4s cubic-bezier(.2,2,.4,1)!important;font-size:9rem!important}
+#mesa:has(.chica){gap:1.2rem}#mesa:has(.chica) .placa{font-size:1.9rem;padding:.7rem 2rem}
+.galeria.chica{grid-template-columns:repeat(var(--n),13rem);gap:.3rem 3.4rem}.chica .votos{min-height:2.2rem}.chica .votos .bicho{width:2.1rem}.chica .pie{min-height:2.2rem}
+.obra.apagada{opacity:1}.apagada .marco{opacity:.55}.chica .falsa .marco{transform:rotate(4deg)}.chica .falsa:nth-child(even) .marco{transform:rotate(-4deg)}
+.pie{position:relative;z-index:3}.chica .corona{top:-1.7rem;right:-2.4rem}

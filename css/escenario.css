@@ -2,11 +2,12 @@
 body{--fondo:#4a2580;--cera:#ff6f4e;--cera-luz:#ffb199;background:var(--fondo);transition:background-color .8s}
 body.chispa{--fondo:#451634;--cera:#ffcb3d;--cera-luz:#fff0b8}
 body.noche{--fondo:#33245f;--cera:#7b5bc7;--cera-luz:#c5aef5}
+body.museo{--fondo:#1c4a4c;--cera:#3fae9d;--cera-luz:#b6efe2}
 #escenario{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #escenario>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
-body:not(.chispa):not(.noche) #escenario .ciudad,body.chispa #escenario .club,body.noche #escenario .mansion{opacity:1;visibility:visible}
+body:not(.chispa,.noche,.museo) #escenario .ciudad,body.chispa #escenario .club,body.noche #escenario .mansion,body.museo #escenario .pinacoteca{opacity:1;visibility:visible}
 #escenario>div *{animation-play-state:paused}
-body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion *{animation-play-state:running!important}
+body:not(.chispa,.noche,.museo) .ciudad *,body.chispa .club *,body.noche .mansion *,body.museo #escenario .pinacoteca *{animation-play-state:running!important}
 .cera{position:absolute;top:0;left:0;width:100%;height:10rem;overflow:visible}
 .cera .borde{fill:var(--tinta);stroke:var(--tinta);stroke-width:15;stroke-linejoin:round}.cera .masa,.cera .cae{fill:var(--cera)}.cera path{transition:fill .8s}
 .cera .cae{stroke:var(--tinta);stroke-width:6;opacity:0;animation:cae var(--d) ease-in var(--r) infinite}
@@ -14,7 +15,7 @@ body:not(.chispa):not(.noche) .ciudad *,body.chispa .club *,body.noche .mansion 
 .gota{transform-origin:0 -8px;animation:estira var(--d) ease-in-out var(--r) infinite alternate}
 @keyframes estira{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
 @keyframes cae{0%,72%{transform:none;opacity:0}74%{opacity:1}96%{opacity:1}100%{transform:translateY(1100px);opacity:1}}
-.ciudad svg,.club svg,.mansion svg{position:absolute;inset:0;width:100%;height:100%}
+.ciudad svg,.club svg,.mansion svg,.pinacoteca svg{position:absolute;inset:0;width:100%;height:100%}
 .llama{animation:flamea .9s ease-in-out var(--r) infinite alternate}@keyframes flamea{0%{transform:scale(1,.94) skewX(-3deg)}50%{transform:scale(.94,1.08) skewX(3deg)}100%{transform:scale(1.05,.98) skewX(-1deg)}}
 .halo{animation:halo 1.7s ease-in-out var(--r) infinite alternate}@keyframes halo{from{opacity:.55}to{opacity:1}}
 .guino{animation:guino 9s var(--r) infinite}@keyframes guino{0%,70%,100%{opacity:1}78%,88%{opacity:.25}}
@@ -60,3 +61,4 @@ body.tranquilo .cae{visibility:hidden}
 .izq{transform:translateX(calc(var(--dx,0px)*-1))}.der{transform:translateX(var(--dx,0px))}
 .angosto .candelabro{display:none}
 .cuadro{transition:opacity .6s}.tapado .cuadro{opacity:.14}
+.foco{animation:halo 5s ease-in-out infinite alternate}

@@ -57,7 +57,7 @@ async function reproduce(partes, quien, yo) {
     await fin;
   }
 }
-// quien: 'condesa' o 'chispa' (el presentador). Usa sus grabaciones y, si falta alguna, la voz del navegador.
+// quien: 'condesa', 'chispa' (el presentador) o 'critico'. Usa sus grabaciones y, si falta alguna, la voz del navegador.
 // partes: lo que se oye cuando no es igual a lo que se lee (las grabaciones no dicen nombres).
 export function di(texto, quien, partes = [texto]) {
   if (!opciones.voz) return;
@@ -107,7 +107,7 @@ export const hayTormenta = () => !!tormenta;
 // Cada juego tiene dos canciones en musica/: su tema y otra para cuando contestan. La sala tiene una («menu»). Las de un juego dan vueltas sin parar
 // y solo se oye una a la vez. Si la familia elige su propia canción en la TV, reemplaza al tema.
 // Segundos que dura cada vuelta. El archivo trae medio segundo más, para que la unión no se note.
-const VUELTA = { menu: 55.3897, vela: 47.9876, chispa: 45.0103, 'vela-responde': 48.0034, 'chispa-responde': 51.433 };
+const VUELTA = { menu: 55.3897, vela: 47.9876, chispa: 45.0103, 'vela-responde': 48.0034, 'chispa-responde': 51.433, obra: 42.8516, 'obra-responde': 47.9936 };
 // Volúmenes: siempre por debajo de la voz. El control de la TV los sube o los baja juntos.
 const NIVEL = { menu: .22, normal: .3, pensando: .26, hablando: .1, tension: .06 };
 const banda = new Audio(); banda.loop = true;
@@ -167,7 +167,7 @@ export async function fondo(k) {
   mezcla(); banda.play().catch(() => { /* empieza con el primer toque */ });
 }
 // ---------- Efectos grabados (carpeta sonidos/) ----------
-const EFECTOS = ['redoble', 'tambores', 'golpe', 'empujon', 'aplauso', 'organo', 'soplo', 'puerta', 'caida'], bucles = new Set();
+const EFECTOS = ['redoble', 'tambores', 'golpe', 'empujon', 'aplauso', 'organo', 'soplo', 'puerta', 'caida', 'sello', 'sabana', 'martillo'], bucles = new Set();
 export function efecto(n, vol = .8) {
   if (!opciones.sonido || !audio) return;
   rollo('sonidos/' + n).then(b => { const f = audio.createBufferSource(), g = audio.createGain(); f.buffer = b; g.gain.value = vol; f.connect(g).connect(audio.destination); f.start(); }).catch(() => {});

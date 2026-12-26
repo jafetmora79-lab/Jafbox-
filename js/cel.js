@@ -2,6 +2,7 @@
 import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, dibujo, titulo, pantallaDespierta } from './comun.js';
 import { montaEscenario, ponEscena } from './escenario.js';
 import { conectar } from './red.js';
+import { COLORES, GROSORES, TOPE, PAPEL, linea, curva, cuadro, escribe, lee, revisa, aligera } from './trazos.js';
 
 const q = new URLSearchParams(location.search);
 const LL = 'todosajugar' + (q.get('j') ?? ''); // ?j=2 permite probar varios jugadores en un navegador
@@ -58,6 +59,7 @@ function recibir(m) {
   const pide = v.tipo !== 'espera';
   tFin = pide && m.resta ? Date.now() + m.resta : 0;
   $('#reloj').hidden = !tFin; $('#reloj').innerHTML = tFin ? `<i style="animation-duration:${m.resta}ms"></i>` : '';
+  document.body.classList.toggle('pinta', v.tipo === 'dibujar' || v.tipo === 'memoria');
   VISTAS[v.tipo]?.(v); scrollTo(0, 0);
   if (pide && tFin) navigator.vibrate?.(80);
 }
@@ -79,7 +81,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { pi
 const VISTAS = {
   espera: v => { app.innerHTML = `<div class="hoja grande">${bicho(miBicho)}<h2>${esc(v.titulo)}</h2>${v.texto ? `<p>${esc(v.texto)}</p>` : ''}</div>`; },
   opciones: v => {
-    app.innerHTML = `<div class="hoja"><h2>${esc(v.titulo)}</h2>${v.nota ? `<p>${esc(v.nota)}</p>` : ''}</div>${v.opciones.map((o, i) => `<button class="opc ${v.mano ? 'mano' : ''}" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
+    app.innerHTML = `<div class="hoja"><h2>${esc(v.titulo)}</h2>${v.nota ? `<p>${esc(v.nota)}</p>` : ''}</div>${v.letras ? '<div class="letras">' : ''}${v.opciones.map((o, i) => `<button class="opc ${v.mano ? 'mano' : ''}" data-i="${i}">${esc(o.t)}</button>`).join('')}${v.letras ? '</div>' : ''}`;
     app.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { b.classList.add('si'); manda(v.opciones[b.dataset.i].v); }; });
   },
   textos: v => {
@@ -125,6 +127,46 @@ const VISTAS = {
       if (d < 700) { b.textContent = 'Presiona'; return; } // toque accidental
       b.textContent = 'Listo'; manda(d);
     };
+  },
+  // Se ve unos segundos y se quita solo, aunque la TV tarde en avisar.
+  memoria: v => {
+    app.innerHTML = `<div class="memoria"><div class="rotulo"><b>Memorízalo</b></div><div class="lienzo">${cuadro(v.d)}</div><div class="barra"><i style="animation-duration:${v.seg}s"></i></div></div>`;
+    const yo = firma; setTimeout(() => { if (firma === yo) app.querySelector('.lienzo').innerHTML = cuadro(''); }, v.seg * 1000);
+  },
+  dibujar: v => {
+    // Lo dibujado se guarda en el celular por si la página se recarga a medias.
+    const llave = LL + '-dibujo', id = sala + fase + v.titulo;
+    let trazos = (() => { try { const g = JSON.parse(sessionStorage.getItem(llave)); return g?.id === id && revisa(g.d) ? lee(g.d) : []; } catch { return []; } })(), color = 0, grosor = 0, ahora = null, dedo = null;
+    const dato = () => escribe(trazos), guardaObra = () => { try { sessionStorage.setItem(llave, JSON.stringify({ id, d: dato() })); } catch { /* modo privado */ } };
+    app.innerHTML = `<div class="rotulo"><small>${esc(v.nota)}</small><b>${esc(v.titulo)}</b></div><div class="lienzo">${cuadro('', 'Tu lienzo')}</div>
+      <div class="pinturas" role="group" aria-label="Color">${COLORES.map(([k, n], i) => `<button data-c="${i}" style="--k:${k}" aria-label="${n}" aria-pressed="${!i}">${k === PAPEL ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20 3 15 14 4l7 7-9 9zM9 9l7 7M6 20h14" fill="none" stroke="#22172b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>' : ''}</button>`).join('')}</div>
+      <div class="pinceles">${['fino', 'mediano', 'grueso'].map((n, i) => `<button data-g="${i}" aria-label="Pincel ${n}" aria-pressed="${!i}"><i style="width:${[7, 15, 27][i]}px;height:${[7, 15, 27][i]}px"></i></button>`).join('')}<button id="deshacer" aria-label="Deshacer"><svg viewBox="0 0 24 24" width="28" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12H8" fill="none" stroke="#22172b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="boton" id="ok">Listo</button></div>`;
+    const s = app.querySelector('.trazos'), pintaTodo = () => { s.innerHTML = trazos.map(linea).join(''); }, marca = (a, i) => app.querySelectorAll(`[data-${a}]`).forEach(b => b.setAttribute('aria-pressed', +b.dataset[a] === i));
+    const avisa = t => { app.querySelector('.aviso-obra')?.remove(); app.insertAdjacentHTML('beforeend', `<div class="aviso-obra" role="alert">${t}</div>`); setTimeout(() => app.querySelector('.aviso-obra')?.remove(), 1600); };
+    pintaTodo(); borrador = () => { termina(); return dato(); };
+    const donde = e => { const r = s.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 512, (e.clientY - r.top) / r.height * 512].map(n => Math.max(0, Math.min(511, Math.round(n)))); };
+    s.onpointerdown = e => {
+      if (dedo !== null || pendiente) return; e.preventDefault();
+      if (dato().length > TOPE - 600) return avisa('Se acabó la pintura. Puedes deshacer.');
+      dedo = e.pointerId; try { s.setPointerCapture(dedo); } catch { /* el dedo ya se levantó */ }
+      ahora = { c: color, g: grosor, p: [donde(e)] }; s.insertAdjacentHTML('beforeend', linea(ahora));
+    };
+    s.onpointermove = e => {
+      if (e.pointerId !== dedo || !ahora) return;
+      for (const x of e.getCoalescedEvents?.() ?? [e]) { const q = donde(x), u = ahora.p.at(-1); if (Math.hypot(q[0] - u[0], q[1] - u[1]) >= 4) ahora.p.push(q); }
+      s.lastChild.setAttribute('d', curva(ahora.p)); if (ahora.p.length > 900) termina();
+    };
+    function termina() {
+      if (!ahora) return; ahora.p = aligera(ahora.p); trazos.push(ahora); ahora = null; dedo = null;
+      if (dato().length > TOPE) { trazos.pop(); avisa('Se acabó la pintura. Puedes deshacer.'); }
+      pintaTodo(); guardaObra();
+    }
+    s.onpointerup = s.onpointercancel = e => { if (e.pointerId === dedo) { termina(); dedo = null; } };
+    s.oncontextmenu = e => e.preventDefault();
+    app.querySelector('.pinturas').onclick = e => { const b = e.target.closest('[data-c]'); if (b) marca('c', color = +b.dataset.c); };
+    app.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => marca('g', grosor = +b.dataset.g); });
+    $('#deshacer').onclick = () => { termina(); trazos.pop(); pintaTodo(); guardaObra(); };
+    $('#ok').onclick = () => { termina(); if (!trazos.length) return avisa('Dibuja algo primero.'); manda(dato()); };
   },
   repartir: v => {
     const n = v.opciones.map(() => 0), dato = () => n.flatMap((k, i) => Array(k).fill(v.opciones[i].v));
