@@ -3,7 +3,7 @@ import { $, esc, plano } from './comun.js';
 import { opciones, NOTAS, suena, di, habla, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio, voces, ajustesVoz, guardaVoz, VOZ_BASE } from './audio.js';
 import { dicho, grabada, sinNombre } from './voces.js';
 import { montaEscenario } from './escenario.js';
-import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, FRASES, VERDAD } from './contenido.js';
+import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, INTROS_VELA, INTROS_CHISPA, FRASES, VERDAD } from './contenido.js';
 import { TEMAS } from './temas.js';
 import { PAQUETES } from './paquetes.js';
 
@@ -12,7 +12,10 @@ addEventListener('pointerdown', despiertaAudio); addEventListener('click', despi
 const ejemplo = t => t.replaceAll('{nombres}', 'Ana y Leo').replaceAll('{n}', '7').replaceAll('{jugador}', 'Ana').replace(/<[^>]+>/g, '');
 
 // Cada texto: [lo que se lee y se oye, nota opcional]
+const partes = a => a.flatMap(l => l.split('|')).map((t, i) => [t, (i % 2 ? 'reglas ' : 'saludo ') + (1 + (i >> 1))]);
 const GRUPOS = {
+  'Inicios condesa': ['condesa', partes(INTROS_VELA)],
+  'Inicios presentador': ['chispa', partes(INTROS_CHISPA)],
   'Condesa': ['condesa', Object.entries(CONDESA).map(([k, t]) => [ejemplo(t), k, dicho(k, 7)])],
   'Burlas': ['condesa', PULLAS.map(t => [t])],
   ...Object.fromEntries(Object.entries(PAQUETES).map(([k, g]) => ['Comentarios ' + k, ['condesa', Object.entries(g).flatMap(([m, a]) => a.map(t => [ejemplo(t), m, sinNombre(t)]))]])),
@@ -42,9 +45,9 @@ $('#voz').onchange = e => cambia('nombre', e.target.value);
 for (const k of RANGOS) document.getElementById(k).oninput = e => cambia(k, Number(e.target.value));
 $('#base').onclick = () => { guardaVoz(VOZ_BASE); pintaVoz(); };
 // Cada toque dice una frase grabada distinta.
-const MUESTRAS = { condesa: [dicho('bienvenida'), ...PULLAS], chispa: [PRESENTADOR.ronda1, ...A_VOTAR, PRESENTADOR.chispazo] }, vuelta = { condesa: 0, chispa: 0 };
+const MUESTRAS = { condesa: [INTROS_VELA[0].split('|')[0], ...PULLAS], chispa: [INTROS_CHISPA[0].split('|')[0], ...A_VOTAR, PRESENTADOR.chispazo] }, vuelta = { condesa: 0, chispa: 0 };
 document.querySelectorAll('[data-graba]').forEach(b => { b.onclick = () => { corrida++; const q = b.dataset.graba, m = MUESTRAS[q]; di(m[vuelta[q]++ % m.length], q); }; });
-document.querySelectorAll('[data-prueba]').forEach(b => { b.onclick = () => { corrida++; calla(); b.dataset.prueba ? habla(CONDESA.bienvenida, 'condesa') : habla(FRASES[0]); }; });
+document.querySelectorAll('[data-prueba]').forEach(b => { b.onclick = () => { corrida++; calla(); b.dataset.prueba ? habla(INTROS_VELA[0].split('|')[0], 'condesa') : habla(FRASES[0]); }; });
 
 // ---------- Sonidos ----------
 const NOMBRES = { entra: 'Entra un jugador', listo: 'Respuesta lista', pregunta: 'Pregunta nueva', bien: 'Acierto', mal: 'Fallo', tic: 'Símbolo', final: 'Ganador' };

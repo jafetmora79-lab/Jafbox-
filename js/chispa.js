@@ -3,7 +3,7 @@ import { esc, mezclar, uno, bicho, plano, dibujo, titulo } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { sinNombre } from './voces.js';
 import { banco } from './temas.js';
-import { PRESENTADOR, A_VOTAR } from './contenido.js';
+import { PRESENTADOR, A_VOTAR, INTROS_CHISPA } from './contenido.js';
 
 const LARGO = 60;
 export const resalta = (texto, palabra) => {
@@ -112,7 +112,10 @@ export default {
       pinta(true); M.suena('bien'); await M.pausa(11);
     }
 
-    M.pinta(`<h1>${titulo('chispa')}</h1>${dibujo('risa', 'media')}`); M.celulares({ tipo: 'espera', titulo: 'Prepárate', texto: 'Ve pensando en algo gracioso.' }); M.suena('final'); await M.pausa(3.5);
+    M.pinta(`<h1>${titulo('chispa')}</h1>${dibujo('risa', 'media')}`); M.celulares({ tipo: 'espera', titulo: 'Prepárate', texto: 'Ve pensando en algo gracioso.' }); M.suena('final');
+    const intro = M.sacar(INTROS_CHISPA, 'intros-chispa', 1)[0].split('|');
+    M.precargaVoz(intro, 'chispa'); await M.pausa(3);
+    for (const t of intro) { M.pinta(`<div class="tarjeta pregunta">${t}</div>${dibujo('risa', 'media')}`); dice(t); await M.pausa(5); await M.hastaCallar(); }
     await ronda(1); dice(PRESENTADOR.vamos); await marcador('Así vamos');
     await ronda(2); dice(PRESENTADOR.vamos); await marcador('Así vamos');
     await refran();

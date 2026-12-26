@@ -157,10 +157,10 @@ async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, grac
 }
 // Saca n textos sin repetir los de partidas anteriores. Los de la familia van primero.
 function sacar(banco, clave, n, propios = []) {
-  let usados = new Set(guardado('usados-' + clave, []));
+  let usados = new Set(guardado('usados-' + clave, [])); const ultimo = [...usados].at(-1); // para no empezar otra vuelta con el que acaba de salir
   const libres = a => mezclar(a.filter(x => !usados.has(x)));
   let s = [...libres(propios), ...libres(banco)].slice(0, n);
-  if (s.length < n) { [...propios, ...banco].forEach(x => usados.delete(x)); s = [...s, ...mezclar(banco.filter(x => !s.includes(x)))].slice(0, n); }
+  if (s.length < n) { [...propios, ...banco].forEach(x => usados.delete(x)); s = [...s, ...mezclar(banco.filter(x => !s.includes(x))).sort((a, b) => (a === ultimo) - (b === ultimo))].slice(0, n); }
   s.forEach(x => usados.add(x)); guardar('usados-' + clave, [...usados]);
   return mezclar(s);
 }

@@ -2,7 +2,7 @@
 import { esc, apodo, mezclar, uno, azar, bicho, encendido, dibujo, condesa, titulo } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { dicho, grabada, sinNombre } from './voces.js';
-import { VERDAD, CONDESA, PULLAS } from './contenido.js';
+import { VERDAD, CONDESA, PULLAS, INTROS_VELA } from './contenido.js';
 import { banco, temaDe } from './temas.js';
 import { PAQUETES } from './paquetes.js';
 
@@ -86,10 +86,12 @@ export default {
     let mazo = [];
 
     M.celulares({ tipo: 'espera', titulo: 'Pasa, pasa', texto: 'Cuidado con el tercer escalón.' });
+    const intro = M.sacar(INTROS_VELA, 'intros-vela', 1)[0].split('|');
+    M.precargaVoz(intro, 'condesa');
     M.pinta(`<h1>${titulo('vela')}</h1>`); await M.pausa(4);
     M.precargaVoz([...Object.keys(CONDESA).filter(k => k !== 'reloj').map(k => dicho(k)), ...PULLAS, ...Object.values(PAQUETES).flatMap(g => Object.values(g).flat()).map(sinNombre).filter(t => grabada(t, 'condesa'))], 'condesa');
-    await habla(CONDESA.bienvenida, [dicho('bienvenida')], 6, '', 0);
-    await habla(CONDESA.reglas, [dicho('reglas')], 9, velas());
+    await habla(intro[0], [intro[0]], 6, '', 0);
+    await habla(intro[1], [intro[1]], 9, velas());
 
     // ----- Preguntas -----
     const preguntas = M.sacar(banco('vela', 'trivia'), 'trivia', PREGUNTAS, M.trivia());

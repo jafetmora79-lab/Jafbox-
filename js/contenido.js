@@ -4,8 +4,6 @@
 // ---------- Lo que dice la condesa Penumbra ----------
 // {nombres} son los jugadores a los que les habla y {n} es un número. <b> pone negritas.
 export const CONDESA = {
-  bienvenida: 'Bienvenidos a mi mansión. Soy la condesa Penumbra. La tormenta cortó la luz, y yo llevo siglos sin visitas.',
-  reglas: 'Solo una persona saldrá viva de aquí. Quien falle una pregunta va a una prueba, y ahí siempre pierde alguien. La primera vez, su llama se achica. La segunda, se apaga. Sin llama son fantasmas, pero un fantasma todavía puede robarse la salida.',
   espejo: '<b>El espejo caprichoso.</b> Memoricen los cinco símbolos en orden. {nombres}, pongan atención.',
   polillas: '<b>Las polillas del armario.</b> Cuenten cuántas salen. Vale equivocarse por una. Van {nombres}.',
   reloj: '<b>El reloj descompuesto.</b> Presionen el botón y suéltenlo cuando crean que pasaron <b>{n} segundos</b>. Sin contar en voz alta. Van {nombres}.',
@@ -20,6 +18,13 @@ export const CONDESA = {
   empate: 'Empate entre {nombres}. Qué ternura. Solo sale una persona: gana quien acierte primero.',
   gana: 'Ganó {nombres}',
 };
+// Cómo empieza La Última Vela: bienvenida|reglas. Sale una distinta cada vez, y no se repiten hasta que pasen todas.
+// Todas las reglas dicen lo mismo, en pocas palabras: solo sale una persona, fallar lleva a una prueba y hay dos vidas.
+export const INTROS_VELA = `Bienvenidos a mi mansión. Soy la condesa Penumbra. La tormenta cortó la luz, y yo llevo siglos sin visitas.|Solo una persona saldrá viva. Si fallan una pregunta, hay prueba, y ahí siempre pierde alguien. Tienen dos vidas. Después, son fantasmas.
+Pasen, pasen. Soy la condesa Penumbra. No miren la mancha de la alfombra. Es la visita anterior.|Contesten bien y no pasa nada. Contesten mal y habrá una prueba. Con dos derrotas ya son fantasmas. Al final, solo sale una persona.
+Ah, llegó la cena. Perdón. Las visitas. Soy la condesa Penumbra, y esta noche invito yo.|Miren su vela. Esa llama es su vida. Si fallan, los pongo a prueba. Primero se achica. Luego se apaga. Solo una persona se va.
+¿Se les descompuso el auto justo frente a mi mansión? Qué casualidad. Siempre se descomponen ahí. Soy la condesa Penumbra.|Yo pregunto y ustedes contestan. Quien se equivoque va a una prueba. Tienen dos vidas, y yo tengo una sola salida.
+Qué puntuales. La gente suele tardar más en venir a morir aquí. Digo, a cenar. Soy la condesa Penumbra.|Tengo muchas preguntas y poca paciencia. Si fallan, hay prueba. Con dos derrotas serán fantasmas con esperanza, que son los peores. Solo sale una persona.`.split('\n');
 // Así se graban las frases que llevan nombres: la voz no los dice, salen en la pantalla.
 // Si cambias una frase de arriba que esté aquí, cambia también esta. Las que no están se graban tal cual.
 export const CONDESA_VOZ = {
@@ -46,7 +51,7 @@ La estadía es gratis. Equivocarse, no.`.split('\n');
 // Lo que dice el presentador, además de las frases y los refranes. Las respuestas no se leen: se escriben en el momento.
 export const PRESENTADOR = {
   hola: 'Hola, familia.',
-  ronda1: 'Primera ronda. Cada quien recibe dos frases en su celular. ¡Gana la respuesta más graciosa!',
+  ronda1: 'Primera ronda. Dos frases por persona. ¡A escribir!',
   ronda2: 'Palabra obligada. Ahora tu respuesta tiene que incluir la palabra que te tocó. Los puntos valen doble.',
   refran: 'El refrán roto. Todos terminan el mismo refrán, pero a su manera.',
   repartir: 'Repartan tres chispas entre las que más les gusten.',
@@ -55,6 +60,12 @@ export const PRESENTADOR = {
   vamos: 'Así vamos.',
   gana: '¡Se acabó! Miren quién ganó.',
 };
+// Cómo empieza Pura Chispa: saludo|reglas. Igual que arriba, sale una distinta cada vez.
+export const INTROS_CHISPA = `Hola, familia. Esto es Pura Chispa, el único juego donde pensar demasiado es un problema.|Les llega una frase al celular. Contesten algo gracioso, y los demás votan por la mejor respuesta. Así de fácil. Así de cruel.
+Bienvenidos a Pura Chispa. Revisen quién está sentado a su lado. En unos minutos se van a dejar de hablar.|Dos personas contestan la misma frase. El resto decide quién dio más risa. Quien pierda, que culpe a la frase.
+Se prendió esto. Soy su presentador, y me pagan lo mismo si se ríen o no.|Contesten desde el celular lo primero que se les ocurra. Los votos dan puntos. Y si todos votan por la misma respuesta, hay chispazo.
+Buenas noches. O buenos días. Aquí no juzgamos. Bueno, sí, de eso se trata el juego.|Ustedes escriben tonterías y los demás las califican. Gana quien tenga más puntos, no quien tenga la razón.
+Atención, familia. Dejen los chismes un momento. Después van a tener mejores.|Van a recibir frases a medias y preguntas raras. Contesten con gracia, voten sin compasión y no expliquen los chistes. Eso nunca ayuda.`.split('\n');
 // Una al azar cuando toca votar.
 export const A_VOTAR = `A votar. Sin piedad.
 ¿Cuál es peor? Digo, mejor.

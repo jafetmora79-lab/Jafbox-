@@ -33,15 +33,19 @@ Los paquetes (Videojuegos, Anime, Absurdos y familia…) están en `js/temas.js`
 
 `js/paquetes.js` tiene los comentarios de la condesa en La Última Vela, separados por momento: la trivia, cada prueba (espejo, polillas, reloj, puertas) y la ronda final. Pega una línea por comentario entre las comillas invertidas. Una lista vacía no afecta el juego. Mientras una línea no esté grabada, sale escrita en la pantalla sin voz.
 
+### Inicios
+
+Cada juego tiene cinco inicios en `js/contenido.js` (`INTROS_VELA` e `INTROS_CHISPA`), uno por línea: `saludo|reglas`. No se repiten hasta que salgan todos.
+
 ### Volver a grabar las voces
 
-Si cambias una frase o una pregunta, esa línea usa la voz del navegador hasta que se grabe de nuevo. Con Node, ffmpeg y una clave de Cartesia:
+Si cambias una frase o una pregunta, esa línea usa la voz del navegador hasta que se grabe de nuevo. Con Node, ffmpeg y una clave de ElevenLabs:
 
 ```bash
-CARTESIA_KEY=tu-clave node herramientas/graba.mjs
+ELEVENLABS_API_KEY=tu-clave node herramientas/graba.mjs
 ```
 
-Solo graba lo que falta y borra lo que ya no se usa. **Nunca** guardes la clave en el repositorio.
+Solo graba lo que falta y borra lo que ya no se usa. La actuación (susurros, risas, sarcasmo) está en `herramientas/tono.mjs`. **Nunca** guardes la clave en el repositorio.
 
 ### Publicar cambios
 
@@ -78,7 +82,7 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
 | `js/audio.js` | Efectos, voz y tormenta. |
 | `js/musica.js` | Guarda en el navegador la música que eligen. |
-| `js/voces.js`, `voz/` | Las grabaciones de la condesa y del presentador (hechas con Cartesia). |
+| `js/voces.js`, `voz/` | Las grabaciones de la condesa y del presentador (hechas con [ElevenLabs](https://elevenlabs.io)). |
 | `js/robots.js` | Los jugadores falsos. |
 | `js/red.js` | Conexión con Supabase. |
 
