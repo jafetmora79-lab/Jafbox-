@@ -2,7 +2,7 @@
 import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, dibujo, titulo, pantallaDespierta } from './comun.js';
 import { montaEscenario, ponEscena } from './escenario.js';
 import { conectar } from './red.js';
-import { esCera } from './cerita.js';
+import { esCera, pasa } from './cerita.js';
 import { abreTaller } from './taller.js';
 import { COLORES, GROSORES, TOPE, PAPEL, linea, curva, cuadro, escribe, lee, revisa, aligera } from './trazos.js';
 
@@ -11,6 +11,7 @@ const LL = 'todosajugar' + (q.get('j') ?? ''); // ?j=2 permite probar varios jug
 const mem = (() => { try { return JSON.parse(localStorage.getItem(LL)) ?? {}; } catch { return {}; } })();
 const guarda = () => { try { localStorage.setItem(LL, JSON.stringify(mem)); } catch { /* modo privado */ } };
 mem.id ??= Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36)).join('');
+if (mem.mia && !pasa(mem.mia)) { if (mem.av === mem.mia) mem.av = null; delete mem.mia; } // el filtro pudo cambiar
 mem.av ??= Math.floor(Math.random() * NUM_BICHOS); guarda();
 
 let miBicho = 0, red = null, sala = '', firma = '', fase = -1, pendiente = null, borrador = null, tFin = 0, ultimo = 0, quiereEntrar = false, dentro = false;

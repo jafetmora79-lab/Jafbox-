@@ -57,3 +57,4 @@ body.pinta{overscroll-behavior:none;height:100dvh;min-height:0;overflow:hidden}b
 .taller-pie{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.taller-pie .opc{min-height:52px;padding:8px;text-align:center}.taller-pie .boton:disabled{opacity:.45}
 .ojeras{display:grid;grid-template-columns:repeat(5,1fr) 6px repeat(3,1fr);gap:4px}.ojeras button{border:3px solid var(--tinta);border-radius:10px;background:#fff3d6;padding:0;height:46px;display:grid;place-items:center}.ojeras svg{width:100%;max-width:40px;display:block}.ojeras [aria-pressed=true]{background:var(--maiz);transform:translateY(-3px)}
 @keyframes posa{50%{transform:scale(1.025,.965)}}
+.taller-pie:not(.dos){grid-auto-columns:auto;grid-template-columns:1fr 52px 52px 1.35fr;gap:8px}.taller-pie .opc{display:grid;place-items:center}.taller-pie svg{width:26px}.taller-pie .opc:disabled{opacity:.45}.taller-pie .boton{padding-inline:6px}

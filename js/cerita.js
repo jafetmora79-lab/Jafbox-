@@ -62,6 +62,9 @@ export function vulgar(p) {
     if (fin < 13 || w * 2 > H || fin / N * H < w) continue;
     const bulto = Math.max(...ancho.slice(fin)), donde = ancho.lastIndexOf(bulto); if (!(bulto > w * 1.45) || donde > 37) continue;
     if (filas.slice(fin).filter(f => f.length > 1).length > (N - fin) * .36) continue; // brazos o patas, no bultos
+    // Sin muesca también cuenta: se ensancha de golpe, hacia los dos lados y en redondo. De cabeza no, porque eso es un hongo.
+    const borde = k => [filas[k][0][0], filas[k].at(-1)[1]], [ai, ad] = borde(Math.max(4, fin - 3)), k2 = Math.min(N - 1, fin + 2), [bi, bd] = filas[k2].length ? borde(k2) : [ai, ad];
+    if ((g <= 105 || g >= 255) && fin / N * H > w * 1.35 && Math.min(ai - bi, bd - ad) > w * .2 && ancho[Math.min(N - 1, fin + 1)] - ancho[fin - 1] > (bulto - w) * .38 && Math.min(...ancho.slice(fin - 4, fin)) > Math.max(...ancho.slice(4, fin)) * .86 && ancho[N - 1] < bulto * .9) return true;
     // La muesca entre los dos bultos, vista desde abajo.
     const [ia, , ib] = caja(q.filter(r => r[1] > y0 + H * (fin + 1) / N)), fondo = f => { const x = ia + (ib - ia) * f; let m = -1e9; q.forEach(([a, b], i) => { const [c, d] = q[(i + 1) % q.length]; if ((a > x) !== (c > x)) m = Math.max(m, b + (d - b) * (x - a) / (c - a)); }); return m; };
     const lados = Math.min(Math.max(fondo(.2), fondo(.28), fondo(.34)), Math.max(fondo(.8), fondo(.72), fondo(.66))), medio = Math.min(...[.4, .45, .5, .55, .6].map(fondo));
