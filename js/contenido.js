@@ -5,17 +5,17 @@
 // {nombres} son los jugadores a los que les habla y {n} es un número. <b> pone negritas.
 export const CONDESA = {
   bienvenida: 'Bienvenidos a mi mansión. Soy la condesa Penumbra. La tormenta cortó la luz, y yo llevo siglos sin visitas.',
-  reglas: 'Solo una persona saldrá viva de aquí. Cada quien tiene dos velas. Quien falle una pregunta va a una prueba, y ahí siempre pierde alguien. Sin velas son fantasmas, pero un fantasma todavía puede robarse la salida.',
+  reglas: 'Solo una persona saldrá viva de aquí. Quien falle una pregunta va a una prueba, y ahí siempre pierde alguien. La primera vez, su llama se achica. La segunda, se apaga. Sin llama son fantasmas, pero un fantasma todavía puede robarse la salida.',
   espejo: '<b>El espejo caprichoso.</b> Memoricen los cinco símbolos en orden. {nombres}, pongan atención.',
   polillas: '<b>Las polillas del armario.</b> Cuenten cuántas salen. Vale equivocarse por una. Van {nombres}.',
   reloj: '<b>El reloj descompuesto.</b> Presionen el botón y suéltenlo cuando crean que pasaron <b>{n} segundos</b>. Sin contar en voz alta. Van {nombres}.',
   puertas: '<b>Cuatro puertas.</b> Detrás de una estoy yo. Y si dos eligen la misma, no caben. Van {nombres}.',
   seSalvan: 'Se salvan: {nombres}.',
-  pierden: 'Pierden una vela: {nombres}.',
+  pierden: 'Pierden una vida: {nombres}.',
   nuevosFantasmas: 'Bienvenidos al otro lado: {nombres}.',
   masLento: 'Todos pasaron, así que castigo a quien tardó más.',
   todosSalvos: 'Qué lástima. Digo, qué alegría.',
-  amanecer: 'Ya casi amanece y la puerta se abre para una sola persona. Un paso por cada acierto. Las velas que conservan les dan ventaja. Y los fantasmas dan dos pasos si algún vivo se equivoca.',
+  amanecer: 'Ya casi amanece y la puerta se abre para una sola persona. Un paso por cada acierto. Las vidas que conservan les dan ventaja. Y los fantasmas dan dos pasos si algún vivo se equivoca.',
   unaVela: 'Queda una sola vela: {nombres}. Pero la puerta aún no se abre, y los fantasmas quieren tu lugar. Un paso por cada acierto. Si te equivocas, ellos dan dos.',
   empate: 'Empate entre {nombres}. Qué ternura. Solo sale una persona: gana quien acierte primero.',
   gana: 'Ganó {nombres}',
@@ -28,13 +28,13 @@ export const CONDESA_VOZ = {
   reloj: 'El reloj descompuesto. Presionen el botón y suéltenlo cuando crean que pasaron {n} segundos. Sin contar en voz alta.',
   puertas: 'Cuatro puertas. Detrás de una estoy yo. Y si dos eligen la misma, no caben.',
   seSalvan: 'Miren quién se salva.',
-  pierden: 'Y miren quién pierde una vela.',
+  pierden: 'Y miren quién pierde una vida.',
   nuevosFantasmas: 'Bienvenidos al otro lado.',
   unaVela: 'Queda una sola vela. Pero la puerta aún no se abre, y los fantasmas quieren tu lugar. Un paso por cada acierto. Si te equivocas, ellos dan dos.',
   empate: 'Un empate. Qué ternura. Solo sale una persona: gana quien acierte primero.',
   gana: 'Alguien sobrevivió. Qué raro.',
 };
-// Una al azar cada vez que alguien pierde una vela.
+// Una al azar cada vez que alguien pierde una vida.
 export const PULLAS = `Llevo trescientos años aquí y nunca había oído algo así.
 Alguien apagó una vela. No fue el viento.
 Así contestaba mi mayordomo. Ahora es ese retrato de la pared.

@@ -59,3 +59,4 @@ body.tranquilo .cae{visibility:hidden}
 .velo{position:absolute;inset:0;background:radial-gradient(ellipse 75% 80% at 50% 55%,rgba(18,9,38,.42),rgba(18,9,38,.16))}
 .izq{transform:translateX(calc(var(--dx,0px)*-1))}.der{transform:translateX(var(--dx,0px))}
 .angosto .candelabro{display:none}
+.cuadro{transition:opacity .6s}.tapado .cuadro{opacity:.14}

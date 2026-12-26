@@ -71,12 +71,9 @@ mark{background:var(--maiz);color:inherit;padding:0 .15em;border-radius:.15em}
 .opciones .mal{opacity:.3}.opciones .bien{background:var(--maiz)}
 .velas{display:flex;gap:1.3rem;justify-content:center;align-items:flex-end}
 .velador{width:7rem;color:#fff;font-weight:700;font-size:1.1rem;text-align:center}
-.velador .bicho{width:5rem;margin:auto}.velador.fantasma .bicho{animation:flota 3s ease-in-out infinite}
+.velador .cuerpo{position:relative;width:6.4rem;height:6.4rem;margin:1.9rem auto 0;transform-origin:50% 100%;animation:respira 2.4s ease-in-out var(--r) infinite}.velador.fantasma .cuerpo{animation:flota 3s ease-in-out var(--r) infinite}.cuerpo .bicho{position:absolute;inset:0;animation:none}
 @keyframes flota{50%{transform:translateY(-.8rem)}}
 .velador span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.llamas{display:flex;justify-content:center;gap:.2rem;height:4.4rem;align-items:flex-end}
-.llamas img{width:auto;height:4.2rem}.llamas img[src*="vela.webp"]{filter:drop-shadow(0 0 .7rem rgba(255,170,60,.75));animation:tiembla 1.1s infinite alternate}.llamas img[src*=off]{height:3.4rem;opacity:.65}
-@keyframes tiembla{to{filter:drop-shadow(0 0 1.1rem rgba(255,170,60,.95))}}
 .condesa{height:19rem;width:auto;animation:asoma 4s ease-in-out infinite}@keyframes asoma{50%{transform:translateY(.5rem) rotate(-1.5deg)}}
 .escena{display:flex;align-items:center;gap:2.5rem;max-width:64rem}.escena .tarjeta{font-size:2rem;text-align:left;line-height:1.3;flex:1;padding:2.2rem 2.6rem}
 .simbolo{height:14rem;animation:pum .3s;display:flex;gap:1.4rem;justify-content:center}.simbolo img{height:100%;width:auto}
@@ -153,6 +150,18 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 .pista span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pista label.boton{display:inline-block;margin:0;padding:.4rem 1.2rem;cursor:pointer}.pista input{position:absolute;opacity:0;width:1px;height:1px}
 .pista label.boton:focus-within{outline:.2rem solid var(--tinta);outline-offset:.2rem}.pista button{color:inherit;background:none;border:0;text-decoration:underline}.pista button[hidden]{display:none}#volumen{width:100%}
 #d-musica>p{margin-bottom:.9rem}#volumen{accent-color:var(--tomate)}
-.comentario{font-size:1.35rem;font-style:italic;max-width:46rem;padding:.6rem 1.4rem;border-radius:1.2rem;background:#4b2f86;color:#fff}
 #l-temas{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1rem}#l-temas fieldset{border:0;padding:0;min-width:0}#l-temas legend{font-weight:800;font-size:1.3rem;margin-bottom:.3rem}
 #l-temas label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8rem;margin:0;padding:.75rem 0;border-top:.15rem solid rgba(34,23,43,.15);cursor:pointer}#l-temas input{width:1.6rem;height:1.6rem;accent-color:var(--tomate)}#l-temas small{font-weight:400}#e-temas:empty{display:none}#e-temas{margin-top:.8rem}
+/* La condesa se asoma desde el borde de abajo (su dibujo termina en el pecho); lo demás va arriba */
+#mesa.con-condesa{padding-bottom:0}.con-condesa>:first-child,.con-condesa>.escena{margin-top:auto}
+.con-condesa>.escena{align-items:flex-end;gap:2rem;width:100%;max-width:66rem}.escena .condesa{height:21rem;margin-bottom:-1.3rem;flex:none;transform-origin:50% 100%}.escena .tarjeta{margin-bottom:2.6rem}
+.escena.chica{max-width:50rem}.escena.chica .condesa{height:12.5rem;margin-bottom:-.8rem}.escena.chica .tarjeta{font-size:1.55rem;padding:1.1rem 1.6rem;margin-bottom:2rem}
+#mesa.entra>.escena{animation:surge .55s cubic-bezier(.2,1.3,.4,1) backwards}@keyframes surge{from{transform:translateY(70%);opacity:0}}
+/* La llama de cada jugador es su vida */
+.fuego{position:absolute;left:var(--x);bottom:calc(var(--y) - 1.5%);width:29%;margin-left:-14.5%;overflow:visible;transform-origin:50% 96%;--t:1;animation:arde .9s ease-in-out var(--r) infinite}.fuego .borde{fill:#ff8a1f;stroke:#1a1026;stroke-width:9;stroke-linejoin:round}
+.v1 .fuego{--t:.47;animation-duration:.42s}.v1 .fuego .borde{fill:#f0701a;stroke-width:20}.v0 .fuego{--t:0}
+@keyframes arde{0%,100%{transform:scale(var(--t))}25%{transform:scale(calc(var(--t)*.93),calc(var(--t)*1.09)) rotate(-2.5deg)}50%{transform:scale(calc(var(--t)*1.04),calc(var(--t)*.94))}75%{transform:scale(calc(var(--t)*.95),calc(var(--t)*1.05)) rotate(2.5deg)}}
+.cuerpo:is(.v1,.v2)::before{content:'';position:absolute;left:var(--x);bottom:var(--y);width:150%;aspect-ratio:1;transform:translate(-50%,38%);background:radial-gradient(closest-side,rgba(255,176,64,.5),rgba(255,150,50,0));pointer-events:none}.cuerpo.v1::before{width:60%;opacity:.7}
+.v1.baja .fuego{animation:achica 1.8s ease-in .7s backwards,arde .42s ease-in-out 2.5s infinite}@keyframes achica{0%{transform:scale(1)}20%{transform:scale(1.12,1.2)}45%{transform:scale(.6,.5)}65%{transform:scale(.72,.8)}100%{transform:scale(.47)}}
+.v0.baja .fuego{animation:apaga 1.6s ease-in .7s both}@keyframes apaga{0%{transform:scale(.47)}30%{transform:scale(.5)}55%{transform:scale(.16)}70%{transform:scale(.28)}100%{transform:scale(0)}}
+.v0.baja .vivo{animation:sevafuera .6s 2.2s both}.v0.baja .muerto{animation:sevafuera .6s 2.2s reverse both}@keyframes sevafuera{to{opacity:0}}

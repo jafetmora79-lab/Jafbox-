@@ -93,6 +93,8 @@ function reloj(ms) {
 }
 function pinta(html) {
   const m = $('#mesa'); m.innerHTML = html; medidor.disconnect();
+  const hay = !!m.querySelector('.escena'); m.classList.toggle('con-condesa', hay);
+  document.body.classList.toggle('tapado', hay && m.children.length > 1); // los retratos se apagan si algo les queda encima
   m.classList.remove('entra'); ajusta(); for (const h of m.children) medidor.observe(h);
   if (!nuevo) m.classList.add('entra'); // si solo entró alguien, no se vuelve a animar todo
 }

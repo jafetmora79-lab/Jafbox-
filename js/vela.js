@@ -1,5 +1,5 @@
 // La Última Vela: trivia en una mansión a oscuras con la condesa Penumbra.
-import { esc, apodo, mezclar, uno, azar, bicho, dibujo, condesa, titulo } from './comun.js';
+import { esc, apodo, mezclar, uno, azar, bicho, encendido, dibujo, condesa, titulo } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { dicho, grabada, sinNombre } from './voces.js';
 import { VERDAD, CONDESA, PULLAS } from './contenido.js';
@@ -17,9 +17,10 @@ export default {
     ponEscena('noche');
     const J = M.jugadores.map(j => ({ j, velas: 2, bien: 0 }));
     const vivos = () => J.filter(x => x.velas > 0), lista = a => a.map(x => esc(x.j.nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1');
-    const velas = () => `<div class="velas">${J.map(x => `<div class="velador ${x.velas ? '' : 'fantasma'}"><div class="llamas">${[0, 1].map(i => dibujo(i < x.velas ? 'vela' : 'vela-off')).join('')}</div>${bicho(x.j.av, !x.velas)}${apodo(x.j.nombre)}</div>`).join('')}</div>`;
+    // Cada jugador es una vela: su llama es su vida. «caen» son quienes acaban de perder una.
+    const velas = (caen = []) => `<div class="velas">${J.map(x => `<div class="velador ${x.velas ? '' : 'fantasma'}">${encendido(x.j.av, x.velas, x.velas + (caen.includes(x) ? 1 : 0))}${apodo(x.j.nombre)}</div>`).join('')}</div>`;
     async function habla(t, partes, seg = 5, extra = '', cara = 1) {
-      M.pinta(`<div class="escena">${condesa(cara)}<div class="tarjeta">${t}</div></div>${extra}`);
+      M.pinta(`${extra}<div class="escena">${condesa(cara)}<div class="tarjeta">${t}</div></div>`);
       M.di(t, 'condesa', partes); await M.pausa(seg); await M.hastaCallar();
     }
 
@@ -31,7 +32,7 @@ export default {
       const voz = sinNombre(c);
       return { t: llena(c, { nombres: lista(quienes), jugador: quienes.length ? esc(uno(quienes).j.nombre) : 'alguien' }), oye: grabada(voz, 'condesa') ? [voz] : [] };
     };
-    const globo = c => c.t && `<p class="comentario">${c.t}</p>`;
+    const globo = (c, cara = 1) => c.t && `<div class="escena chica">${condesa(cara)}<div class="tarjeta">${c.t}</div></div>`;
     const dice = async c => { if (!c.t) return; if (c.oye.length) M.di(c.t, 'condesa', c.oye); await M.pausa(2); await M.hastaCallar(); };
     const presenta = (k, F, datos = {}, ...n) => {
       const c = comenta(PAQUETES[k].antes, F);
@@ -104,7 +105,7 @@ export default {
       const F = vivos().filter(x => !aciertan.includes(x));
       const fallan = J.filter(x => !aciertan.includes(x));
       const T = PAQUETES.trivia, com = comenta(!fallan.length ? T.todosAciertan : !aciertan.length ? T.nadieAcierta : fallan.length === 1 && F.length ? T.unoFalla : [], fallan.length ? fallan : aciertan);
-      M.pinta(cuerpo(true) + `<p>${aciertan.length ? 'Acertaron: ' + lista(aciertan) : 'Nadie acertó'}</p>${globo(com)}`); M.suena(F.length ? 'mal' : 'bien'); await M.pausa(com.t ? 2.5 : 5); await dice(com); if (com.t) await M.pausa(1);
+      M.pinta(cuerpo(true) + `<p>${aciertan.length ? 'Acertaron: ' + lista(aciertan) : 'Nadie acertó'}</p>${globo(com, fallan.length ? 3 : 2)}`); M.suena(F.length ? 'mal' : 'bien'); await M.pausa(com.t ? 2.5 : 5); await dice(com); if (com.t) await M.pausa(1);
       if (!F.length) continue;
       if (!mazo.length) mazo = mezclar(Object.keys(pruebas));
       const prueba = mazo.pop(); let salvos = await pruebas[prueba](F), lento = null;
@@ -113,7 +114,7 @@ export default {
       const caen = F.filter(x => !salvos.includes(x));
       caen.forEach(x => x.velas--);
       const nuevos = caen.filter(x => !x.velas);
-      M.celulares(j => { const x = J.find(y => y.j.id === j.id); return !F.includes(x) ? { tipo: 'espera', titulo: 'Mira la pantalla', texto: '' } : salvos.includes(x) ? { tipo: 'espera', titulo: 'Te salvaste', texto: 'Tu vela sigue encendida.' } : { tipo: 'espera', titulo: x.velas ? 'Fffff…' : 'Ya eres un fantasma', texto: x.velas ? 'Te queda una vela.' : 'Sigue contestando: al final puedes regresar.' }; });
+      M.celulares(j => { const x = J.find(y => y.j.id === j.id); return !F.includes(x) ? { tipo: 'espera', titulo: 'Mira la pantalla', texto: '' } : salvos.includes(x) ? { tipo: 'espera', titulo: 'Te salvaste', texto: 'Tu llama sigue igual.' } : { tipo: 'espera', titulo: x.velas ? 'Fffff…' : 'Ya eres un fantasma', texto: x.velas ? 'Tu llama se achicó. Te queda una vida.' : 'Sigue contestando: al final puedes regresar.' }; });
       M.suena(caen.length ? 'mal' : 'bien');
       // Los comentarios de fantasma y de vela le hablan a una sola persona.
       const P = PAQUETES[prueba], una = caen.length === 1;
@@ -122,7 +123,7 @@ export default {
         : una && (lento || !propias.length || Math.random() < .4) ? comenta(T.pierdeVela, caen) : comenta(propias, caen);
       if (!fin.t) { const t = caen.length ? uno(PULLAS) : CONDESA.todosSalvos; fin = { t, oye: [t] }; }
       const partes = [lento && dicho('masLento'), salvos.length && dicho('seSalvan'), caen.length && dicho('pierden'), nuevos.length && dicho('nuevosFantasmas'), ...fin.oye].filter(Boolean);
-      await habla(`${lento ? CONDESA.masLento + ' ' : ''}${salvos.length ? llena(CONDESA.seSalvan, { nombres: lista(salvos) }) + ' ' : ''}${caen.length ? llena(CONDESA.pierden, { nombres: lista(caen) }) + ' ' : ''}${nuevos.length ? llena(CONDESA.nuevosFantasmas, { nombres: lista(nuevos) }) + ' ' : ''}<br>${fin.t}`, partes, 7, velas(), caen.length ? 3 : 2);
+      await habla(`${lento ? CONDESA.masLento + ' ' : ''}${salvos.length ? llena(CONDESA.seSalvan, { nombres: lista(salvos) }) + ' ' : ''}${caen.length ? llena(CONDESA.pierden, { nombres: lista(caen) }) + ' ' : ''}${nuevos.length ? llena(CONDESA.nuevosFantasmas, { nombres: lista(nuevos) }) + ' ' : ''}<br>${fin.t}`, partes, 7, velas(caen), caen.length ? 3 : 2);
     }
 
     // ----- Final: la caminata hacia el amanecer -----
@@ -138,7 +139,7 @@ export default {
       const antes = new Map(J.map(x => [x, x.paso])), miedo = vivos().some(x => r.get(x.j.id) !== cierto);
       for (const x of J) if (r.get(x.j.id) === cierto) { x.bien++; x.paso += !x.velas && miedo ? 2 : 1; }
       const rebasados = vivos().filter(v => J.some(f => !f.velas && antes.get(f) <= antes.get(v) && f.paso > v.paso)), com = comenta(rebasados.length ? A.fantasmaAdelanta : [], rebasados);
-      M.pinta(`<h2>${cierto ? 'Verdadero' : 'Falso'}</h2><div class="tarjeta pregunta">${esc(t)}</div>${globo(com)}${camino()}`); M.suena('bien'); await M.pausa(com.t ? 2 : 4.5); await dice(com); if (com.t) await M.pausa(1);
+      M.pinta(`<h2>${cierto ? 'Verdadero' : 'Falso'}</h2><div class="tarjeta pregunta">${esc(t)}</div>${camino()}${globo(com, 3)}`); M.suena('bien'); await M.pausa(com.t ? 2 : 4.5); await dice(com); if (com.t) await M.pausa(1);
       if (J.some(x => x.paso >= META)) break;
     }
     const top = Math.max(...J.map(x => x.paso)); let g = J.filter(x => x.paso === top);

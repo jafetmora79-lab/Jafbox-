@@ -19,8 +19,16 @@ const BICHOS = ['Torcido', 'Al Revés', 'Hueco', 'Antenas', 'Charco', 'Dientes',
 export const NUM_BICHOS = BICHOS.length;
 export const nombreBicho = i => BICHOS[i];
 export const bicho = (i, fantasma = false) => `<img class="bicho" src="img/${i % NUM_BICHOS}${fantasma ? 'f' : ''}.webp" alt="${BICHOS[i % NUM_BICHOS]}" width="360" height="360" draggable="false">`;
+// Dónde está la mecha de cada uno: [% desde la izquierda, % desde abajo].
+const MECHAS = [[53.1, 74.4], [50.6, 73.1], [50.6, 71.1], [52.8, 67.5], [48.6, 56.9], [50.3, 74.2], [34.2, 65.3], [49.7, 69.4]];
+const FUEGO = '<svg class="fuego" viewBox="0 0 100 170" aria-hidden="true"><path class="borde" d="M52 6Q58 34 78 58 84 48 82 38 98 66 95 104 91 160 50 160 9 160 5 108 4 82 20 62 21 76 30 80 32 40 52 6z"/><path d="M53 58Q58 78 72 92 82 108 78 128 72 155 50 155 27 155 23 128 22 110 34 96 38 104 43 104 44 80 53 58z" fill="#ffc62e"/><path d="M50 104Q66 122 63 138 60 152 50 152 40 152 37 138 35 122 50 104z" fill="#fff6c9"/></svg>';
+// Un personaje cuya llama es su vida: 2 grande, 1 chiquita, 0 apagada. «antes» anima el cambio.
+export const encendido = (i, vidas, antes = vidas) => {
+  const n = i % NUM_BICHOS, [x, y] = MECHAS[n], img = (k, c) => `<img class="bicho ${c}" src="img/${n}${k}.webp" alt="" width="360" height="360" draggable="false">`;
+  return `<div class="cuerpo v${vidas} ${antes > vidas ? 'baja' : ''}" role="img" aria-label="${BICHOS[n]}: ${['llama apagada', 'llama chica', 'llama grande'][vidas]}" style="--x:${x}%;--y:${y}%;--r:-${n * .37}s">${vidas ? img('v', '') : img('f', 'muerto')}${!vidas && antes ? img('v', 'vivo') : ''}${vidas || antes > vidas ? FUEGO : ''}</div>`;
+};
 // Se cargan desde el principio para que no parpadeen en plena partida.
-export const precargar = () => BICHOS.forEach((_, i) => ['', 'f'].forEach(f => { new Image().src = `img/${i}${f}.webp`; }));
+export const precargar = () => BICHOS.forEach((_, i) => ['', 'f', 'v'].forEach(f => { new Image().src = `img/${i}${f}.webp`; }));
 export const precargarDibujos = () => Object.keys(TAM).forEach(n => { new Image().src = `img/${n}.webp`; });
 
 // Dibujos de los juegos: img/<nombre>.webp, con su tamaño para que nada brinque al cargar.

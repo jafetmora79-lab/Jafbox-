@@ -21,7 +21,7 @@ Siempre hay alguien que alegra mi noche.
 No se sienta mal. Bueno, quizá un poquito.
 Los demás entendieron la pregunta. Fascinante.
 Tenemos un voluntario. Aunque todavía no lo sabe.`,
-    // Una sola persona pierde una vela y le queda otra
+    // Una sola persona pierde una vida y le queda otra
     pierdeVela: `
 Una menos. Qué acogedora se está poniendo la mansión.
 No se encariñe demasiado con la que le queda.
