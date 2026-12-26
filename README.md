@@ -78,6 +78,8 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | Archivo | Qué hace |
 | --- | --- |
 | `js/tv.js` | Sala, turnos, relojes, sonido. La TV decide todo. |
+| `js/taller.js` | El taller del celular, donde cada quien dibuja su propia vela paso a paso. |
+| `js/cerita.js` | Cómo se guardan, se colorean y se filtran esas velas. |
 | `js/trazos.js` | Cómo se guardan y se pintan los dibujos de Obra Maestra, y las falsificaciones automáticas. |
 | `js/chispa.js`, `js/vela.js`, `js/obra.js` | Las reglas de cada juego. |
 | `js/cel.js` | Lo que ve y manda cada celular. |

@@ -232,3 +232,7 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 .galeria.chica{grid-template-columns:repeat(var(--n),13rem);gap:.3rem 3.4rem}.chica .votos{min-height:2.2rem}.chica .votos .bicho{width:2.1rem}.chica .pie{min-height:2.2rem}
 .obra.apagada{opacity:1}.apagada .marco{opacity:.55}.chica .falsa .marco{transform:rotate(4deg)}.chica .falsa:nth-child(even) .marco{transform:rotate(-4deg)}
 .pie{position:relative;z-index:3}.chica .corona{top:-1.7rem;right:-2.4rem}
+
+#d-gente{width:min(40rem,92vw)}#g-quien{display:flex;align-items:center;gap:1.2rem;font-size:1.8rem}#g-quien .bicho{width:8rem}#d-gente .fila{justify-content:flex-start}
+.marco:has(.trazos){cursor:pointer}.tapado-ya .trazos{filter:blur(1.6rem)}.tapado-ya::after{content:'Censurado';position:absolute;inset:auto -.6rem;top:38%;background:var(--tinta);color:#fff;font:400 1.9rem/1.7 Brico;text-align:center;rotate:-6deg;z-index:1}.chica .tapado-ya::after{font-size:1.4rem}
+#d-gente .boton{padding:.6rem 1.4rem}

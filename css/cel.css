@@ -48,3 +48,12 @@ body.pinta{overscroll-behavior:none;height:100dvh;min-height:0;overflow:hidden}b
 .memoria{display:flex;flex-direction:column;gap:10px}.memoria .lienzo{width:min(100%,calc(100dvh - 190px))}.memoria .barra{height:12px;border:2px solid var(--tinta);border-radius:8px;background:#fff;overflow:hidden}.memoria .barra i{display:block;height:100%;background:var(--tomate);transform-origin:left;animation:baja linear forwards}
 .letras{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}.letras .opc{text-align:center;font:400 2.4rem Brico;min-height:88px}
 @media (max-height:480px) and (orientation:landscape){.lienzo{width:calc(100dvh - 150px)}}
+
+/* Taller de velas */
+#yo #cambia{margin-left:auto;background:none;border:2px solid rgba(255,255,255,.45);border-radius:10px;color:#fff;padding:5px 12px;font-size:.9rem}#yo #cambia+span{margin-left:6px}
+#dibuja{grid-column:span 4;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-color:var(--tinta)!important}#dibuja svg{width:32px}.bichos:has([data-b=mia]) #dibuja{grid-column:span 3}
+.taller main{padding-top:64px}.taller .lienzo{width:min(100%,calc(100dvh - 300px));background:#fff3d6}.mesa-cera{display:block;width:100%;height:auto;aspect-ratio:1}.taller .lienzo.viva{background:radial-gradient(circle at 50% 40%,#8a5fc0,#4a2580);cursor:default}.taller main>*{animation:none}.viva .mesa-cera{animation:posa 2.2s ease-in-out infinite;transform-origin:50% 97%}
+.rotulo span{display:block;font-size:.95rem;margin-top:2px}
+.taller-pie{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.taller-pie .opc{min-height:52px;padding:8px;text-align:center}.taller-pie .boton:disabled{opacity:.45}
+.ojeras{display:grid;grid-template-columns:repeat(5,1fr) 6px repeat(3,1fr);gap:4px}.ojeras button{border:3px solid var(--tinta);border-radius:10px;background:#fff3d6;padding:0;height:46px;display:grid;place-items:center}.ojeras svg{width:100%;max-width:40px;display:block}.ojeras [aria-pressed=true]{background:var(--maiz);transform:translateY(-3px)}
+@keyframes posa{50%{transform:scale(1.025,.965)}}

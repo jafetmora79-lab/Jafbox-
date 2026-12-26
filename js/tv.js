@@ -1,5 +1,5 @@
 // La TV manda: guarda el estado de la partida y le dice a cada celular qué mostrar.
-import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibujos, titulo, dibujo, condesa, critico, pantallaDespierta, apodo } from './comun.js';
+import { $, esc, azar, uno, mezclar, bicho, encendido, NUM_BICHOS, precargar, precargarDibujos, titulo, dibujo, condesa, critico, pantallaDespierta, apodo } from './comun.js';
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import { PRESENTADOR } from './contenido.js';
@@ -10,6 +10,7 @@ import { montaEscenario, ponEscena, escena } from './escenario.js';
 import { TEMAS, activo, prende } from './temas.js';
 import chispa from './chispa.js';
 import vela from './vela.js';
+import { esCera, pasa, urlCera } from './cerita.js';
 import obra from './obra.js';
 
 const MAX = 8, JUEGOS = { chispa, vela, obra };
@@ -17,6 +18,7 @@ const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ??
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
 
 // ---------- Sala ----------
+const tapados = new Set();
 const vieja = (() => { try { return JSON.parse(sessionStorage.sala); } catch { return null; } })();
 const codigo = vieja?.codigo ?? Array.from({ length: 4 }, () => uno([...'BCDFGHJKLMNPRSTVXZ'])).join('');
 let jugadores = vieja?.jugadores ?? [];
@@ -43,6 +45,17 @@ function difundir() {
 }
 setInterval(difundir, 10000); // latido: así el celular sabe que la TV sigue viva
 
+// Velas dibujadas por los jugadores. Se pueden apagar en Opciones, incluso a media partida.
+let propias = guardado('velas-propias', true);
+// El personaje que pide, si se puede; si no, uno del juego que esté libre.
+function avPara(pide, yo) {
+  if (propias && esCera(pide) && pasa(pide)) return pide;
+  const libre = i => !jugadores.some(x => x !== yo && x.av === i);
+  let av = Number.isInteger(pide) && pide >= 0 && pide < NUM_BICHOS ? pide : azar(NUM_BICHOS);
+  while (!libre(av)) av = (av + 1) % NUM_BICHOS;
+  return av;
+}
+const quitaCera = j => { if (esCera(j.av)) j.av = avPara(null, j); };
 function recibir(m) {
   if (!m || typeof m.id !== 'string') return;
   const j = jugadores.find(x => x.id === m.id);
@@ -50,15 +63,15 @@ function recibir(m) {
   if (m.t === 'entrar') {
     const nombre = String(m.nombre ?? '').trim().slice(0, 12);
     if (!nombre) return;
+    // Quien ya está puede cambiar de personaje mientras no haya juego.
+    if (j && !partida && m.av !== j.pidio) { const av = avPara(m.av, j); j.pidio = m.av; if (av !== j.av) { j.av = av; nuevo = j.id; guardarSala(); suena('entra'); lobby(); nuevo = null; } }
     if (!j) {
       if (partida || llena()) return difundir();
       if (jugadores.length >= MAX) jugadores.splice(jugadores.findLastIndex(esRobot), 1); // una persona real le quita el lugar a uno falso
-      const libre = i => !jugadores.some(x => x.av === i);
-      let av = Number.isInteger(m.av) && m.av >= 0 && m.av < NUM_BICHOS ? m.av : 0;
-      while (!libre(av)) av = (av + 1) % NUM_BICHOS;
+      const av = avPara(m.av);
       let n = nombre, k = 2;
       while (jugadores.some(x => x.nombre.toLowerCase() === n.toLowerCase())) n = nombre.slice(0, 10) + ' ' + k++;
-      jugadores.push({ id: m.id, nombre: n, av });
+      jugadores.push({ id: m.id, nombre: n, av, pidio: m.av });
       nuevo = m.id; guardarSala(); suena('entra'); lobby(); nuevo = null;
     }
     return difundir();
@@ -97,6 +110,7 @@ function pinta(html, sigue = false) {
   const m = $('#mesa'); m.innerHTML = html; medidor.disconnect();
   const hay = !!m.querySelector('.escena'); m.classList.toggle('con-condesa', hay);
   document.body.classList.toggle('tapado', hay && m.children.length > 1 || !!m.querySelector('.puertas,.opciones,.camino,.salida,.cielo,.fichas,.grandes,.simbolo')); // los retratos se apagan si algo les queda encima
+  m.querySelectorAll('.marco .trazos').forEach(s => s.parentElement.classList.toggle('tapado-ya', tapados.has(s.innerHTML)));
   m.classList.remove('entra'); ajusta(); for (const h of m.children) medidor.observe(h);
   m.classList.toggle('sigue', sigue);
   if (!nuevo && !sigue) m.classList.add('entra'); // si solo entró alguien, no se vuelve a animar todo
@@ -207,11 +221,19 @@ async function jugar(k) {
   catch (e) { if (!(e instanceof Abortado)) console.error(e); }
   if (partida === p || !partida) { partida = null; $('#b-saltar').hidden = $('#b-fin').hidden = true; $('#b-frases').hidden = $('#b-prueba').hidden = false; lobby(); }
 }
+// Un cuadro de Obra Maestra que no debería verse se tapa con un clic (y se destapa con otro).
+$('#mesa').addEventListener('click', e => {
+  const s = partida && e.target.closest('.marco')?.querySelector('.trazos'); if (!s) return;
+  tapados.has(s.innerHTML) ? tapados.delete(s.innerHTML) : tapados.add(s.innerHTML); s.parentElement.classList.toggle('tapado-ya', tapados.has(s.innerHTML));
+});
 $('#mesa').addEventListener('click', e => {
   if (partida) return;
   const g = e.target.closest('[data-juego]'), f = e.target.closest('[data-fuera]');
   if (g) jugar(g.dataset.juego);
-  if (f && confirm('¿Sacar a este jugador de la sala?')) { jugadores = jugadores.filter(j => j.id !== f.dataset.fuera); guardarSala(); lobby(); }
+  const j = f && jugadores.find(x => x.id === f.dataset.fuera); if (!j) return;
+  $('#g-quien').innerHTML = bicho(j.av) + `<b>${esc(j.nombre)}</b>`; $('#g-cambia').hidden = !esCera(j.av); $('#d-gente').showModal();
+  $('#g-saca').onclick = () => { jugadores = jugadores.filter(x => x !== j); guardarSala(); $('#d-gente').close(); lobby(); };
+  $('#g-cambia').onclick = () => { quitaCera(j); guardarSala(); $('#d-gente').close(); lobby(); };
 });
 
 // ---------- Botones ----------
@@ -227,6 +249,20 @@ $('#b-voz').onclick = e => { ponVoz(!opciones.voz); di(PRESENTADOR.hola, 'chispa
 function ponVoz(si) { opciones.voz = si; if (!si) calla(); alterna($('#b-voz'), si, 'Voz: ' + (si ? 'sí' : 'no')); }
 ponVoz(true);
 $('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; fondo(partida ? enJuego : 'menu'); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
+const pintaPropias = () => alterna($('#b-propias'), propias, 'Velas dibujadas: ' + (propias ? 'sí' : 'no'));
+$('#b-propias').onclick = () => {
+  propias = !propias; guardar('velas-propias', propias); pintaPropias(); if (propias) return;
+  const antes = new Map(jugadores.map(j => [j.id, j.av])); jugadores.forEach(quitaCera); guardarSala(); difundir();
+  if (!partida) return lobby();
+  for (const j of jugadores) {
+    const v = antes.get(j.id); if (v === j.av) continue;
+    const suyas = ['', 'f', 'v'].map(k => urlCera(v, k));
+    document.querySelectorAll('#mesa img.bicho').forEach(i => {
+      const k = suyas.indexOf(i.src); if (k < 0 || !i.isConnected) return;
+      const c = i.closest('.cuerpo'); if (c) c.outerHTML = encendido(j.av, +c.className.match(/v(\d)/)[1]); else i.outerHTML = bicho(j.av, k === 1);
+    });
+  }
+}; pintaPropias();
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();
 $('#b-frases').onclick = () => {

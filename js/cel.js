@@ -2,6 +2,8 @@
 import { $, esc, bicho, NUM_BICHOS, nombreBicho, plano, dibujo, titulo, pantallaDespierta } from './comun.js';
 import { montaEscenario, ponEscena } from './escenario.js';
 import { conectar } from './red.js';
+import { esCera } from './cerita.js';
+import { abreTaller } from './taller.js';
 import { COLORES, GROSORES, TOPE, PAPEL, linea, curva, cuadro, escribe, lee, revisa, aligera } from './trazos.js';
 
 const q = new URLSearchParams(location.search);
@@ -16,15 +18,22 @@ const app = $('#app');
 const aviso = t => { $('#aviso').hidden = !t; $('#aviso').textContent = t || ''; };
 
 function inicio() {
+  document.body.classList.remove('pinta', 'taller');
   $('#yo').hidden = $('#reloj').hidden = true;
   app.innerHTML = `<h1>${titulo('todos')}</h1><form class="hoja">
-  <label>Código de la sala<input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" required value="${esc((q.get('sala') ?? '').slice(0, 4))}"></label>
+  <label>Código de la sala<input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" required value="${esc((sala || (q.get('sala') ?? '')).slice(0, 4))}"></label>
   <label>Tu nombre<input id="nombre" maxlength="12" autocomplete="off" required value="${esc(mem.nombre)}"></label>
-  <div class="bichos" role="group" aria-label="Tu personaje">${Array.from({ length: NUM_BICHOS }, (_, i) => `<button type="button" data-b="${i}" aria-label="${nombreBicho(i)}" aria-pressed="${i === mem.av}">${bicho(i)}</button>`).join('')}</div>
+  <div class="bichos" role="group" aria-label="Tu personaje">${Array.from({ length: NUM_BICHOS }, (_, i) => `<button type="button" data-b="${i}" aria-label="${nombreBicho(i)}" aria-pressed="${i === mem.av}">${bicho(i)}</button>`).join('')}
+  ${esCera(mem.mia) ? `<button type="button" data-b="mia" aria-label="Mi vela" aria-pressed="${mem.av === mem.mia}">${bicho(mem.mia)}</button>` : ''}<button type="button" id="dibuja"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 50l4-14L40 10l10 10-26 26z" fill="#ffcb3d" stroke="#22172b" stroke-width="4" stroke-linejoin="round"/><path d="M34 16l10 10M10 50l8-2" stroke="#22172b" stroke-width="4"/></svg><b>${esCera(mem.mia) ? 'Cambiar mi vela' : 'Dibuja tu propia vela'}</b></button></div>
   <button class="boton">Entrar a jugar</button><a href="tv.html">Abrir la pantalla grande (TV o computadora)</a></form>`;
   app.querySelector('.bichos').onclick = e => {
     const b = e.target.closest('[data-b]'); if (!b) return;
-    mem.av = +b.dataset.b; app.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    mem.av = b.dataset.b === 'mia' ? mem.mia : +b.dataset.b; app.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  };
+  $('#dibuja').onclick = () => {
+    mem.nombre = $('#nombre').value.trim(); sala = $('#codigo').value.trim().toUpperCase(); guarda(); aviso('');
+    document.body.classList.add('pinta', 'taller');
+    abreTaller(app, esCera(mem.mia) ? mem.mia : null, s => { mem.mia = mem.av = s; guarda(); inicio(); }, inicio); scrollTo(0, 0);
   };
   app.querySelector('form').onsubmit = e => {
     e.preventDefault();
@@ -52,7 +61,8 @@ function recibir(m) {
     return;
   }
   dentro = true; aviso(''); ponEscena(m.escena); miBicho = yo.av;
-  $('#yo').hidden = false; $('#yo').innerHTML = `${bicho(yo.av)}${esc(yo.nombre)}<span>${esc(sala)}</span>`;
+  $('#yo').hidden = false; $('#yo').innerHTML = `${bicho(yo.av)}${esc(yo.nombre)}${m.jugando ? '' : '<button id="cambia">Cambiar</button>'}<span>${esc(sala)}</span>`;
+  if ($('#cambia')) $('#cambia').onclick = () => { red.cerrar(); red = null; dentro = quiereEntrar = false; inicio(); };
   const v = m.vistas[mem.id] ?? { tipo: 'espera', titulo: 'Un momento', texto: '' }, f = m.fase + JSON.stringify(v);
   if (f === firma) return;
   firma = f; fase = m.fase; pendiente = null; borrador = null;

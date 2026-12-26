@@ -2,7 +2,7 @@
 // Un dibujo son trazos separados con punto. Cada trazo: color, grosor y tres letras por punto (cuadrícula de 512×512).
 import { azar, uno } from './comun.js';
 
-const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+export const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 export const PAPEL = '#fffaf0', LADO = 512, TOPE = 9000; // TOPE: letras por dibujo
 export const COLORES = [['#22172b', 'Negro'], ['#8a5a34', 'Café'], ['#d8382b', 'Rojo'], ['#f28c28', 'Naranja'], ['#ffcb3d', 'Amarillo'], ['#3f9b57', 'Verde'], ['#2f6fd0', 'Azul'], ['#7c4bb5', 'Morado'], ['#f59ab5', 'Rosa'], [PAPEL, 'Borrador']];
 export const GROSORES = [6, 15, 38];
