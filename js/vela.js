@@ -1,5 +1,5 @@
 // La Última Vela: trivia en una mansión a oscuras con la condesa Penumbra.
-import { $, cuenta, esc, apodo, mezclar, uno, azar, bicho, encendido, dibujo, condesa, titulo } from './comun.js';
+import { $, cuenta, esc, apodo, mezclar, uno, azar, bicho, encendido, quitaVida, dibujo, condesa, titulo } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { dicho, grabada, sinNombre } from './voces.js';
 import { VERDAD, CONDESA, PULLAS, INTROS_VELA } from './contenido.js';
@@ -161,22 +161,21 @@ export default {
       // Si todos pasan la prueba, cae quien contestó de último: siempre pierde alguien.
       if (F.length > 1 && salvos.length === F.length) { lento = F.find(x => x.j.id === [...ultima.keys()].at(-1)); salvos = salvos.filter(x => x !== lento); }
       const caen = F.filter(x => !salvos.includes(x));
-      // La luz va de uno en uno hasta que se decide a quién se le va la vida.
+      // La luz va de uno en uno hasta que se decide a quién se le va la vida. Es una sola escena: nadie se mueve
+      // de su lugar y lo único que cambia al final es la llama.
       await M.funcion(async t => {
         M.pinta(`<h2>${lento ? 'Todos pasaron. Pero alguien tardó más…' : F.length > 1 ? '¿A quién se le va la vida?' : '¿Se salva?'}</h2>${velas([], F, 'grandes duda')}`);
-        const V = [...document.querySelectorAll('.duda .velador')], para = M.redoble('tambores'), vueltas = prueba === 'espejo' || lento ? Math.max(6, F.length * 2) : 3;
-        await t(.6);
-        for (let k = 0; k < vueltas; k++) { V.forEach((v, i) => v.classList.toggle('luz', i === k % V.length)); M.pop(-8 + k); await t(.24 + k * .03); }
-        para();
+        const caja = $('.duda'), V = [...caja.children], para = M.redoble('tambores'), vueltas = prueba === 'espejo' || lento ? Math.max(6, F.length * 2) : 3;
+        await t(1.3);
+        for (let k = 0; k < vueltas; k++) { V.forEach((v, i) => v.classList.toggle('alumbra', i === k % V.length)); M.pop(-8 + k); await t(.26 + k * .03); }
+        para(); V.forEach(v => v.classList.add('alumbra')); await t(.4);
+        caen.forEach(x => { x.velas--; quitaVida(V[F.indexOf(x)].querySelector('.cuerpo'), x.j.av, x.velas); });
+        const nuevos = caen.filter(x => !x.velas);
+        $('#mesa>h2').textContent = !caen.length ? 'Se salvó. Por ahora' : nuevos.length ? (nuevos.length > 1 ? 'Se apagaron' : 'Se apagó una llama') : 'Una vida menos';
+        await t(caen.length ? .7 : 0); M.efecto(caen.length ? 'soplo' : 'golpe'); if (nuevos.length) { await t(1.3); M.efecto('organo'); }
+        await t(2);
       });
-      caen.forEach(x => x.velas--);
       const nuevos = caen.filter(x => !x.velas);
-      await M.funcion(async t => {
-        M.pinta(`<h2>${!caen.length ? 'Se salvó. Por ahora' : nuevos.length ? (nuevos.length > 1 ? 'Se apagaron' : 'Se apagó una llama') : 'Una vida menos'}</h2>${velas(caen, F, 'grandes veredicto')}`, true);
-        [...document.querySelectorAll('.veredicto .velador')].forEach((v, i) => v.classList.add(caen.includes(F[i]) ? 'pierde' : 'salvo'));
-        await t(.6); M.efecto(caen.length ? 'soplo' : 'golpe'); if (nuevos.length) { await t(1.3); M.efecto('organo'); }
-        await t(1.9);
-      });
       M.celulares(j => { const x = J.find(y => y.j.id === j.id); return !F.includes(x) ? { tipo: 'espera', titulo: 'Mira la pantalla', texto: '' } : salvos.includes(x) ? { tipo: 'espera', titulo: 'Te salvaste', texto: 'Tu llama sigue igual.' } : { tipo: 'espera', titulo: x.velas ? 'Fffff…' : 'Ya eres un fantasma', texto: x.velas ? 'Tu llama se achicó. Te queda una vida.' : 'Sigue contestando: al final puedes regresar.' }; });
       // Los comentarios de fantasma y de vela le hablan a una sola persona.
       const P = PAQUETES[prueba], una = caen.length === 1;

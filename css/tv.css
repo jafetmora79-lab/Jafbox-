@@ -194,8 +194,8 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 #mesa .finalistas .persona.cae{animation:hoyo .9s cubic-bezier(.5,-.4,.9,.6) both}@keyframes hoyo{to{transform:translateY(45rem) rotate(80deg);opacity:0;visibility:hidden}}
 /* Mansión */
 .velas.grandes{gap:2.6rem;zoom:1.55}.velas.grandes:has(>:nth-child(5)){zoom:1.15;gap:1.4rem}
-.duda .velador{transition:opacity .15s,scale .15s;opacity:.4}.duda .velador.luz{opacity:1;scale:1.14}
-.veredicto .salvo{animation:brinca .5s cubic-bezier(.3,1.6,.5,1) .2s 2}.veredicto .pierde{animation:nervios .12s linear 6 alternate}
+.duda .velador{transition:filter .2s;filter:brightness(.45)}.duda .velador.alumbra{filter:none}
+.sigue .opciones .bien{animation:none!important}
 .fichas{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem;max-width:62rem}.ficha{width:13rem;background:var(--papel);border:.26rem solid var(--tinta);border-radius:1.4rem 1.6rem 1.3rem 1.7rem;box-shadow:0 .4rem 0 var(--tinta);padding:.7rem .8rem .8rem}.ficha .bicho{width:4.6rem;margin:auto}.ficha b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ficha em{display:block;font:400 2.3rem/1.1 Brico;font-variant-numeric:tabular-nums}
 .total{font-variant-numeric:tabular-nums}.late{animation:festeja .6s 2!important}
 .puerta.tiembla>.dibujo,.salida.tiembla>.dibujo{animation:nervios .09s linear infinite alternate}.puerta.doom .condesa{animation:sale .5s cubic-bezier(.2,1.8,.35,1) backwards}

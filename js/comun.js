@@ -23,22 +23,31 @@ export async function pantallaDespierta() {
 const BICHOS = ['Torcido', 'Al Revés', 'Hueco', 'Antenas', 'Charco', 'Dientes', 'Dos Opiniones', 'Patas'];
 export const NUM_BICHOS = BICHOS.length;
 export const nombreBicho = i => BICHOS[i];
-export const bicho = (i, fantasma = false) => `<img class="bicho" src="img/${i % NUM_BICHOS}${fantasma ? 'f' : ''}.webp" alt="${BICHOS[i % NUM_BICHOS]}" width="360" height="360" draggable="false">`;
+export const bicho = (i, fantasma = false) => `<img class="bicho" src="img/${i % NUM_BICHOS}${fantasma ? 'f' : ''}.webp" alt="${BICHOS[i % NUM_BICHOS]}" width="360" height="360" draggable="false" decoding="sync">`;
 // Dónde está la mecha de cada uno: [% desde la izquierda, % desde abajo].
 const MECHAS = [[53.1, 74.4], [50.6, 73.1], [50.6, 71.1], [52.8, 67.5], [48.6, 56.9], [50.3, 74.2], [34.2, 65.3], [49.7, 69.4]];
 const FUEGO = '<svg class="fuego" viewBox="0 0 100 170" aria-hidden="true"><path class="borde" d="M52 6Q58 34 78 58 84 48 82 38 98 66 95 104 91 160 50 160 9 160 5 108 4 82 20 62 21 76 30 80 32 40 52 6z"/><path d="M53 58Q58 78 72 92 82 108 78 128 72 155 50 155 27 155 23 128 22 110 34 96 38 104 43 104 44 80 53 58z" fill="#ffc62e"/><path d="M50 104Q66 122 63 138 60 152 50 152 40 152 37 138 35 122 50 104z" fill="#fff6c9"/></svg>';
 // Un personaje cuya llama es su vida: 2 grande, 1 chiquita, 0 apagada. «antes» anima el cambio.
 export const encendido = (i, vidas, antes = vidas) => {
-  const n = i % NUM_BICHOS, [x, y] = MECHAS[n], img = (k, c) => `<img class="bicho ${c}" src="img/${n}${k}.webp" alt="" width="360" height="360" draggable="false">`;
+  const n = i % NUM_BICHOS, [x, y] = MECHAS[n], img = (k, c) => `<img class="bicho ${c}" src="img/${n}${k}.webp" alt="" width="360" height="360" draggable="false" decoding="sync">`;
   return `<div class="cuerpo v${vidas} ${antes > vidas ? 'baja' : ''}" role="img" aria-label="${BICHOS[n]}: ${['llama apagada', 'llama chica', 'llama grande'][vidas]}" style="--x:${x}%;--y:${y}%;--r:-${n * .37}s">${vidas ? img('v', '') : img('f', 'muerto')}${!vidas && antes ? img('v', 'vivo') : ''}${vidas || antes > vidas ? FUEGO : ''}</div>`;
 };
+// Le quita una vida a un personaje que ya está en pantalla, sin volver a dibujarlo: solo cambia la llama.
+export function quitaVida(cuerpo, i, vidas) {
+  if (!vidas) {
+    cuerpo.querySelector('.bicho').classList.add('vivo');
+    cuerpo.insertAdjacentHTML('afterbegin', `<img class="bicho muerto" src="img/${i % NUM_BICHOS}f.webp" alt="" width="360" height="360" draggable="false" decoding="sync">`);
+  }
+  cuerpo.classList.remove('v1', 'v2'); cuerpo.classList.add('v' + vidas, 'baja');
+  cuerpo.setAttribute('aria-label', `${BICHOS[i % NUM_BICHOS]}: ${vidas ? 'llama chica' : 'llama apagada'}`);
+}
 // Se cargan desde el principio para que no parpadeen en plena partida.
 export const precargar = () => BICHOS.forEach((_, i) => ['', 'f', 'v'].forEach(f => { new Image().src = `img/${i}${f}.webp`; }));
 export const precargarDibujos = () => Object.keys(TAM).forEach(n => { new Image().src = `img/${n}.webp`; });
 
 // Dibujos de los juegos: img/<nombre>.webp, con su tamaño para que nada brinque al cargar.
 const TAM = {'condesa0': [229, 280], 'condesa1': [228, 280], 'condesa2': [229, 284], 'condesa3': [227, 284], 'vela': [186, 291], 'vela-off': [174, 291], 'puerta': [218, 261], 'puerta-abierta': [239, 278], 'polilla': [294, 226], 'luna': [235, 235], 'campana': [256, 256], 'sombrero': [252, 252], 'rosa': [260, 260], 'buho': [285, 285], 'llave': [263, 263], 'sol': [268, 286], 'papel': [180, 194], 'chispa': [190, 207], 'corona': [178, 182], 'risa': [198, 191], 'confeti': [172, 191]};
-export const dibujo = (n, clase = '', alt = '') => `<img class="dibujo ${clase}" src="img/${n}.webp" alt="${alt}" width="${TAM[n][0]}" height="${TAM[n][1]}" draggable="false">`;
+export const dibujo = (n, clase = '', alt = '') => `<img class="dibujo ${clase}" src="img/${n}.webp" alt="${alt}" width="${TAM[n][0]}" height="${TAM[n][1]}" draggable="false" decoding="sync">`;
 // Caras de la condesa Penumbra: 0 aburrida, 1 con malas intenciones, 2 ofendida, 3 riéndose de ti.
 export const condesa = (cara = 0) => dibujo('condesa' + cara, 'condesa', 'Condesa Penumbra');
 
