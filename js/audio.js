@@ -103,12 +103,12 @@ export function ambiente(si) {
 export const hayTormenta = () => !!tormenta;
 
 // ---------- Música y tictac ----------
-// Cada juego tiene dos canciones en musica/: su tema y otra para cuando contestan. Las dos dan vueltas sin parar
+// Cada juego tiene dos canciones en musica/: su tema y otra para cuando contestan. La sala tiene una («menu»). Las de un juego dan vueltas sin parar
 // y solo se oye una a la vez. Si la familia elige su propia canción en la TV, reemplaza al tema.
 // Segundos que dura cada vuelta. El archivo trae medio segundo más, para que la unión no se note.
-const VUELTA = { vela: 47.9876, chispa: 45.0103, 'vela-responde': 48.0034, 'chispa-responde': 51.433 };
+const VUELTA = { menu: 55.3897, vela: 47.9876, chispa: 45.0103, 'vela-responde': 48.0034, 'chispa-responde': 51.433 };
 // Volúmenes: siempre por debajo de la voz. El control de la TV los sube o los baja juntos.
-const NIVEL = { normal: .3, pensando: .26, hablando: .1 };
+const NIVEL = { menu: .22, normal: .3, pensando: .26, hablando: .1 };
 const banda = new Audio(); banda.loop = true;
 // Una canción dañada o en un formato que el navegador no entiende: suena la del juego y se avisa en Música.
 export let fallaMusica = '';
@@ -118,7 +118,7 @@ let juego = null, conVoz = false, pensando = false, callada = false, marcapasos 
 const salidas = {}, lazos = {}, rollos = new Map(); // por canal: 'tema' y 'responde'
 export const volumen = () => { try { return Number(localStorage.getItem('musica-volumen') ?? 1); } catch { return 1; } };
 export function ponVolumen(v) { try { localStorage.setItem('musica-volumen', v); } catch { /* modo privado */ } mezcla(); }
-export const nivelMusica = () => !juego || callada || !opciones.sonido ? 0 : NIVEL[conVoz ? 'hablando' : pensando ? 'pensando' : 'normal'] * volumen();
+export const nivelMusica = () => !juego || callada || !opciones.sonido || oyendo() ? 0 : NIVEL[conVoz ? 'hablando' : juego === 'menu' ? 'menu' : pensando ? 'pensando' : 'normal'] * volumen();
 // Qué canal se oye ahora.
 export const canal = () => pensando && lazos.responde?.suena ? 'responde' : 'tema';
 function mezcla() { for (const c in salidas) salidas[c].gain.setTargetAtTime(c === canal() ? nivelMusica() : 0, audio.currentTime, conVoz ? .12 : .4); }
@@ -143,7 +143,7 @@ async function ponLazo(c, n) {
     delete lazos[c]; if (c === 'tema' && juego === 'vela') ambiente(true); // sin música, suena la tormenta
   }
 }
-// La música del juego k, o nada.
+// La música del juego k, de la sala («menu») o nada.
 export async function fondo(k) {
   const nueva = juego !== k; juego = k; ambiente(false);
   if (nueva) { quitaLazo('tema'); quitaLazo('responde'); }
@@ -155,7 +155,7 @@ export async function fondo(k) {
     for (const c of ['tema', 'responde']) { salidas[c] = audio.createGain(); salidas[c].gain.value = 0; salidas[c].connect(audio.destination); }
     banda.volume = 1; audio.createMediaElementSource(banda).connect(salidas.tema);
   }
-  ponLazo('responde', k + '-responde');
+  if (k !== 'menu') ponLazo('responde', k + '-responde');
   if (!p) { ponLazo('tema', k); return; }
   quitaLazo('tema');
   if (!audio) banda.volume = .1; // todavía nadie toca la pantalla
@@ -180,7 +180,7 @@ export function tictac(ms, mudo = false) {
   }, 500);
 }
 // Para oír la canción de un juego desde la pantalla de Música. Sin argumento, se calla.
-const muestra = new Audio();
+const muestra = new Audio(); muestra.onplay = muestra.onpause = muestra.onended = mezcla; // lo demás se calla mientras tanto
 export async function oyePista(k) {
   muestra.pause(); if (!k) return; const p = await pista(k);
   muestra.src = p ? p.url : `musica/${k}.mp3`; muestra.volume = Math.min(1, .35 * volumen()); await muestra.play();

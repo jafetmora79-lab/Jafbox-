@@ -174,7 +174,7 @@ const M = {
 // ---------- Sala de espera ----------
 function lobby() {
   if (partida) return;
-  ponEscena(''); fondo(null); tictac();
+  ponEscena(''); fondo('menu'); tictac();
   reloj(0);
   const url = new URL('./', location.href); url.search = '?sala=' + codigo;
   const q = qrcode(0, 'M'); q.addData(url.href); q.make();
@@ -217,7 +217,7 @@ const alterna = (b, v, t) => { b.setAttribute('aria-pressed', v); b.textContent 
 $('#b-voz').onclick = e => { ponVoz(!opciones.voz); di(PRESENTADOR.hola, 'chispa'); };
 function ponVoz(si) { opciones.voz = si; if (!si) calla(); alterna($('#b-voz'), si, 'Voz: ' + (si ? 'sí' : 'no')); }
 ponVoz(true);
-$('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; if (partida) fondo(enJuego); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
+$('#b-son').onclick = e => { opciones.sonido = !opciones.sonido; fondo(partida ? enJuego : 'menu'); alterna(e.target, opciones.sonido, 'Sonido: ' + (opciones.sonido ? 'sí' : 'no')); };
 const pintaLento = () => alterna($('#b-lento'), lento, 'Tiempo: ' + (lento ? 'con calma' : 'normal'));
 $('#b-lento').onclick = () => { lento = !lento; guardar('lento', lento); pintaLento(); }; pintaLento();
 $('#b-frases').onclick = () => {
