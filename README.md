@@ -31,7 +31,7 @@ Los paquetes (Videojuegos, Anime, Absurdos y familia…) están en `js/temas.js`
 
 ### Paquetes de comentarios
 
-`js/paquetes.js` tiene los comentarios de la condesa en La Última Vela, separados por momento: la trivia, cada prueba (espejo, polillas, reloj, puertas) y la caminata final. Pega una línea por comentario entre las comillas invertidas. Un paquete vacío no afecta el juego. Mientras una línea no esté grabada, sale escrita en la pantalla sin voz.
+`js/paquetes.js` tiene los comentarios de la condesa en La Última Vela, separados por momento: la trivia, cada prueba (espejo, polillas, reloj, puertas) y la ronda final. Pega una línea por comentario entre las comillas invertidas. Una lista vacía no afecta el juego. Mientras una línea no esté grabada, sale escrita en la pantalla sin voz.
 
 ### Volver a grabar las voces
 
