@@ -28,7 +28,7 @@ async function graba(k, [quien, t]) {
   const { voz, efecto } = VOCES[quien];
   for (let intento = 1; ; intento++) {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, { method: 'POST', headers: { 'xi-api-key': llave, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model_id: 'eleven_v4', language_code: 'es', text: actua(t, quien) }) });
+      body: JSON.stringify({ model_id: 'eleven_v4', language_code: 'es', text: actua(t, quien), voice_settings: { stability: 1, similarity_boost: .75 } }) });
     if (r.ok) {
       gasto += Number(r.headers.get('character-cost')) || 0;
       const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', 'pipe:0', '-af', efecto, '-ar', '44100', '-ac', '1', '-b:a', '64k', dir + k + '.mp3'], { input: Buffer.from(await r.arrayBuffer()) });

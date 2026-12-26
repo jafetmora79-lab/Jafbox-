@@ -45,7 +45,7 @@ Si cambias una frase o una pregunta, esa línea usa la voz del navegador hasta q
 ELEVENLABS_API_KEY=tu-clave node herramientas/graba.mjs
 ```
 
-Solo graba lo que falta y borra lo que ya no se usa. La actuación (susurros, risas, sarcasmo) está en `herramientas/tono.mjs`. **Nunca** guardes la clave en el repositorio.
+Solo graba lo que falta y borra lo que ya no se usa. El tono de cada personaje está en `herramientas/tono.mjs`. **Nunca** guardes la clave en el repositorio.
 
 ### Publicar cambios
 
