@@ -20,7 +20,8 @@ export function suena(n) {
 // Los navegadores solo dejan sonar después de un toque o clic.
 export function despiertaAudio() {
   if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: suena aunque esté en silencio
-  audio ??= new AudioContext(); audio.resume(); pidePermiso();
+  if (!audio) { audio = new AudioContext(); EFECTOS.forEach(n => rollo('sonidos/' + n).catch(() => {})); }
+  audio.resume(); pidePermiso();
   // Si el juego empezó antes del primer toque, la música o la tormenta arrancan ahora.
   if (juego && (banda.getAttribute('src') ? !salidas.tema || banda.paused : !lazos.tema && !tormenta)) fondo(juego);
 }
@@ -108,7 +109,7 @@ export const hayTormenta = () => !!tormenta;
 // Segundos que dura cada vuelta. El archivo trae medio segundo más, para que la unión no se note.
 const VUELTA = { menu: 55.3897, vela: 47.9876, chispa: 45.0103, 'vela-responde': 48.0034, 'chispa-responde': 51.433 };
 // Volúmenes: siempre por debajo de la voz. El control de la TV los sube o los baja juntos.
-const NIVEL = { menu: .22, normal: .3, pensando: .26, hablando: .1 };
+const NIVEL = { menu: .22, normal: .3, pensando: .26, hablando: .1, tension: .06 };
 const banda = new Audio(); banda.loop = true;
 // Una canción dañada o en un formato que el navegador no entiende: suena la del juego y se avisa en Música.
 export let fallaMusica = '';
@@ -118,12 +119,13 @@ let juego = null, conVoz = false, pensando = false, callada = false, marcapasos 
 const salidas = {}, lazos = {}, rollos = new Map(); // por canal: 'tema' y 'responde'
 export const volumen = () => { try { return Number(localStorage.getItem('musica-volumen') ?? 1); } catch { return 1; } };
 export function ponVolumen(v) { try { localStorage.setItem('musica-volumen', v); } catch { /* modo privado */ } mezcla(); }
-export const nivelMusica = () => !juego || callada || !opciones.sonido || oyendo() ? 0 : NIVEL[conVoz ? 'hablando' : juego === 'menu' ? 'menu' : pensando ? 'pensando' : 'normal'] * volumen();
+export const nivelMusica = () => !juego || callada || !opciones.sonido || oyendo() ? 0 : NIVEL[bucles.size ? 'tension' : conVoz ? 'hablando' : juego === 'menu' ? 'menu' : pensando ? 'pensando' : 'normal'] * volumen();
 // Qué canal se oye ahora.
 export const canal = () => pensando && lazos.responde?.suena ? 'responde' : 'tema';
 function mezcla() { for (const c in salidas) salidas[c].gain.setTargetAtTime(c === canal() ? nivelMusica() : 0, audio.currentTime, conVoz ? .12 : .4); }
+// n: carpeta/nombre, sin .mp3
 const rollo = n => {
-  if (!rollos.has(n)) rollos.set(n, fetch(`musica/${n}.mp3`).then(r => { if (!r.ok) throw new Error('Falta la canción ' + n); return r.arrayBuffer(); }).then(b => audio.decodeAudioData(b)).catch(e => { rollos.delete(n); throw e; }));
+  if (!rollos.has(n)) rollos.set(n, fetch(n + '.mp3').then(r => { if (!r.ok) throw new Error('Falta el sonido ' + n); return r.arrayBuffer(); }).then(b => audio.decodeAudioData(b)).catch(e => { rollos.delete(n); throw e; }));
   return rollos.get(n);
 };
 function quitaLazo(c) {
@@ -134,7 +136,7 @@ async function ponLazo(c, n) {
   if (!audio || lazos[c]?.n === n) return;
   quitaLazo(c); const l = lazos[c] = { n };
   try {
-    const buffer = await rollo(n); if (lazos[c] !== l) return;
+    const buffer = await rollo('musica/' + n); if (lazos[c] !== l) return;
     const f = audio.createBufferSource(); l.sal = audio.createGain();
     f.buffer = buffer; f.loop = true; f.loopStart = .2; f.loopEnd = .2 + VUELTA[n]; // la unión va dentro del medio segundo repetido
     f.connect(l.sal).connect(salidas[c]); f.start(); l.suena = f; mezcla();
@@ -147,6 +149,7 @@ async function ponLazo(c, n) {
 export async function fondo(k) {
   const nueva = juego !== k; juego = k; ambiente(false);
   if (nueva) { quitaLazo('tema'); quitaLazo('responde'); }
+  if (nueva || !opciones.sonido) [...bucles].forEach(para => para());
   mezcla();
   const p = k && await pista(k); if (juego !== k) return;
   if (!p) { banda.pause(); banda.removeAttribute('src'); }
@@ -162,6 +165,28 @@ export async function fondo(k) {
   if (banda.src !== p.url) banda.src = p.url;
   if (nueva) banda.currentTime = 0; // cada partida empieza desde el principio de la canción
   mezcla(); banda.play().catch(() => { /* empieza con el primer toque */ });
+}
+// ---------- Efectos grabados (carpeta sonidos/) ----------
+const EFECTOS = ['redoble', 'tambores', 'golpe', 'empujon', 'aplauso', 'organo', 'soplo', 'puerta', 'caida'], bucles = new Set();
+export function efecto(n, vol = .8) {
+  if (!opciones.sonido || !audio) return;
+  rollo('sonidos/' + n).then(b => { const f = audio.createBufferSource(), g = audio.createGain(); f.buffer = b; g.gain.value = vol; f.connect(g).connect(audio.destination); f.start(); }).catch(() => {});
+}
+// Redoble de suspenso ('redoble' o 'tambores') que crece hasta que se llama a la función que devuelve.
+export function redoble(n) {
+  if (!opciones.sonido || !audio) return () => {};
+  const g = audio.createGain(); let f = null, fin = false; g.gain.value = 0; g.connect(audio.destination);
+  const para = () => { if (fin) return; fin = true; bucles.delete(para); mezcla(); g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, audio.currentTime, .03); f?.stop(audio.currentTime + .3); };
+  bucles.add(para); mezcla();
+  rollo('sonidos/' + n).then(b => { if (fin) return; f = audio.createBufferSource(); f.buffer = b; f.loop = true; f.loopStart = .2; f.loopEnd = 1.8; f.connect(g); const t = audio.currentTime; g.gain.setValueAtTime(.25, t); g.gain.linearRampToValueAtTime(.8, t + 3.5); f.start(); }).catch(() => {});
+  return para;
+}
+// Un «plop» de cera; con cada paso sube medio tono.
+export function pop(paso = 0) {
+  if (!opciones.sonido || !audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime, h = 300 * 2 ** (paso / 12);
+  o.frequency.setValueAtTime(h, a); o.frequency.exponentialRampToValueAtTime(h * 2.1, a + .07); g.gain.setValueAtTime(.22, a); g.gain.exponentialRampToValueAtTime(.001, a + .16);
+  o.connect(g).connect(audio.destination); o.start(a); o.stop(a + .18);
 }
 // Mientras contestan suena la otra canción, con tictac en los últimos diez segundos (al doble en los últimos cinco).
 // mudo: ni música ni tictac, porque servirían para contar los segundos. Sin argumentos, vuelve el tema.

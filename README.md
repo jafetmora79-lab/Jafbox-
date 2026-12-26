@@ -81,6 +81,7 @@ Abre `http://localhost:8000/tv.html` y, en otras pestañas, `http://localhost:80
 | `js/cel.js` | Lo que ve y manda cada celular. |
 | `img/` | Personajes: `N.webp` con llama y `Nf.webp` como fantasma. Más los dibujos de cada juego. |
 | `js/audio.js` | Efectos, voz y tormenta. |
+| `musica/`, `sonidos/` | Canciones y efectos (redobles, golpes, aplausos), hechos con ElevenLabs. |
 | `js/musica.js` | Guarda en el navegador la música que eligen. |
 | `js/voces.js`, `voz/` | Las grabaciones de la condesa y del presentador (hechas con [ElevenLabs](https://elevenlabs.io)). |
 | `js/robots.js` | Los jugadores falsos. |

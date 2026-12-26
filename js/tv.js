@@ -3,7 +3,7 @@ import { $, esc, azar, uno, mezclar, bicho, NUM_BICHOS, precargar, precargarDibu
 import { conectar, enLinea } from './red.js';
 import { qrcode } from '../vendor/qrcode.mjs';
 import { PRESENTADOR } from './contenido.js';
-import { opciones, precargaVoz, suena, di, calla, finDeVoz, fondo, tictac, volumen, ponVolumen, oyePista, oyendo, fallaMusica, despiertaAudio } from './audio.js';
+import { opciones, precargaVoz, suena, efecto, redoble, pop, di, calla, finDeVoz, fondo, tictac, volumen, ponVolumen, oyePista, oyendo, fallaMusica, despiertaAudio } from './audio.js';
 import { pista, guardaPista, quitaPista } from './musica.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
 import { montaEscenario, ponEscena } from './escenario.js';
@@ -91,12 +91,14 @@ function reloj(ms) {
   $('#reloj').innerHTML = ms ? `<i style="animation-duration:${ms}ms"></i>` : '';
   $('#reloj').classList.toggle('activo', !!ms);
 }
-function pinta(html) {
+// sigue: es la misma escena con algo cambiado, así que lo que ya estaba no vuelve a entrar.
+function pinta(html, sigue = false) {
   const m = $('#mesa'); m.innerHTML = html; medidor.disconnect();
   const hay = !!m.querySelector('.escena'); m.classList.toggle('con-condesa', hay);
-  document.body.classList.toggle('tapado', hay && m.children.length > 1); // los retratos se apagan si algo les queda encima
+  document.body.classList.toggle('tapado', hay && m.children.length > 1 || !!m.querySelector('.puertas,.opciones,.camino,.salida,.cielo,.fichas,.grandes,.simbolo')); // los retratos se apagan si algo les queda encima
   m.classList.remove('entra'); ajusta(); for (const h of m.children) medidor.observe(h);
-  if (!nuevo) m.classList.add('entra'); // si solo entró alguien, no se vuelve a animar todo
+  m.classList.toggle('sigue', sigue);
+  if (!nuevo && !sigue) m.classList.add('entra'); // si solo entró alguien, no se vuelve a animar todo
 }
 // Si algo no cabe (muchos jugadores, textos largos, TV chica), lo encoge hasta que quepa.
 function ajusta() {
@@ -118,6 +120,12 @@ async function pausa(seg) {
   const p = partida; vivo(p);
   await new Promise(ok => { const t = setTimeout(ok, seg * 1000); despertar = () => { clearTimeout(t); ok(); }; });
   despertar = null; vivo(p);
+}
+// Una revelación por partes: f recibe t(segundos), que espera entre un paso y otro. Saltar va directo al resultado.
+let prisa = null;
+async function funcion(f) {
+  const p = partida, yo = prisa = { ya: false };
+  try { await f(async seg => { if (yo.ya) vivo(p); else await pausa(seg); }); } finally { if (prisa === yo) prisa = null; }
 }
 // No interrumpe a quien esté hablando (el botón Saltar sí).
 async function hastaCallar() {
@@ -166,7 +174,7 @@ function sacar(banco, clave, n, propios = []) {
 }
 const persona = (j, c = '') => `<div class="persona ${c}" data-id="${esc(j.id)}">${bicho(j.av)}${apodo(j.nombre)}</div>`;
 const M = {
-  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, precargaVoz, hastaCallar, persona,
+  get jugadores() { return jugadores; }, pinta, pausa, pedir, celulares, sacar, suena, di, precargaVoz, hastaCallar, persona, funcion, efecto, redoble, pop,
   frases: () => guardado('mis-frases', []), trivia: () => guardado('mi-trivia', []),
   marcaListo: j => document.querySelector(`#mesa .persona[data-id="${CSS.escape(j.id)}"]`)?.classList.replace('falta', 'listo'),
 };
@@ -210,7 +218,7 @@ const abreMenu = si => { $('#menu').hidden = !si; $('#b-menu').setAttribute('ari
 $('#b-menu').onclick = () => abreMenu($('#menu').hidden);
 addEventListener('click', e => { if (!e.target.closest('#menu,#b-menu') || e.target.closest('#b-frases,#b-temas,#b-musica,#b-prueba,#b-fin')) abreMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') abreMenu(false); });
-$('#b-saltar').onclick = () => despertar?.();
+$('#b-saltar').onclick = () => { if (prisa) prisa.ya = true; despertar?.(); };
 $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la sala?')) { partida = null; despertar?.(); } };
 $('#b-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 const alterna = (b, v, t) => { b.setAttribute('aria-pressed', v); b.textContent = t; };

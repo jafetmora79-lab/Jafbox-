@@ -7,6 +7,11 @@ export function mezclar(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = azar(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+// Sube un número en pantalla de a hasta b.
+export function cuenta(el, a, b, ms = 500, ver = n => n) {
+  const t0 = performance.now(), paso = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = ver(p < 1 ? Math.round(a + (b - a) * p) : b); if (p < 1 && el.isConnected) requestAnimationFrame(paso); };
+  if (document.hidden) el.textContent = ver(b); else requestAnimationFrame(paso);
+}
 // Para comparar respuestas sin importar tildes, mayúsculas ni signos.
 export const plano = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 

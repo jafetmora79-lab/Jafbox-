@@ -1,5 +1,5 @@
 // Pura Chispa: escribe algo gracioso y que el grupo vote.
-import { esc, mezclar, uno, bicho, plano, dibujo, titulo } from './comun.js';
+import { $, esc, mezclar, uno, bicho, plano, dibujo, titulo, cuenta } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { sinNombre } from './voces.js';
 import { banco } from './temas.js';
@@ -22,12 +22,22 @@ export default {
     ponEscena('chispa');
     const J = [...M.jugadores], puntos = new Map(J.map(j => [j.id, 0]));
     const suma = (j, n) => puntos.set(j.id, puntos.get(j.id) + n);
-    const autor = (j, n) => `<div class="autor">${bicho(j.av)}${esc(j.nombre)} <em>+${n}</em></div>`;
+    const autor = (j, n = '') => `<div class="autor">${bicho(j.av)}${esc(j.nombre)}${n === '' ? '' : ` <em>+${n}</em>`}</div>`;
 
     const dice = (...partes) => M.di(partes.join(' '), 'chispa', partes);
-    async function marcador(titulo, seg = 7) {
+    // Del último lugar al primero, sumando lo que ganó cada quien desde la vez pasada.
+    const vistos = new Map(J.map(j => [j.id, 0]));
+    async function marcador(titulo, seg = 5) {
       const o = [...J].sort((a, b) => puntos.get(b.id) - puntos.get(a.id));
-      M.pinta(`<h2>${titulo}</h2><div class="marcador">${o.map(j => `<div>${bicho(j.av)}${esc(j.nombre)}<span>${puntos.get(j.id)}</span></div>`).join('')}</div>`);
+      M.pinta(`<h2>${titulo}</h2><div class="marcador">${o.map(j => `<div class="espera">${bicho(j.av)}${esc(j.nombre)}<span>${vistos.get(j.id)}</span></div>`).join('')}</div>`);
+      const filas = [...document.querySelectorAll('.marcador>div')];
+      await M.funcion(async t => {
+        await t(.6);
+        for (const [i, j] of [...o.entries()].reverse()) {
+          filas[i].classList.replace('espera', 'sale'); M.pop(o.length - i); cuenta(filas[i].querySelector('span'), vistos.get(j.id), puntos.get(j.id)); await t(i === 1 ? .9 : .4);
+        }
+      });
+      o.forEach(j => vistos.set(j.id, puntos.get(j.id)));
       await M.pausa(seg);
     }
     async function escribir(titulo, detalle, partes, tareas, seg) {
@@ -56,21 +66,29 @@ export default {
         const t = resp.get(j.id)?.[i] ?? '';
         d.r[d.par.indexOf(j)] = d.palabra && !plano(t).includes(plano(d.palabra)) ? '' : t;
       });
-      for (const d of duelos) await duelo(d, num);
+      await M.funcion(async t => { M.pinta(`<h1>¡A ver qué escribieron!</h1>${dibujo('risa', 'media')}`); const para = M.redoble('redoble'); await t(2.2); para(); M.efecto('golpe'); await t(.9); });
+      for (const [i, d] of duelos.entries()) await duelo(d, num, `${i + 1} de ${duelos.length}`);
     }
 
-    async function duelo(d, mult) {
-      const cuerpo = (clases = ['', ''], pies = ['', '']) => `<div class="tarjeta pregunta">${esc(d.texto)}</div><div class="duelo">${[0, 1].map(i =>
-        `<div class="resp ${clases[i]}"><div class="tarjeta mano"><span>${d.r[i] ? resalta(d.r[i], d.palabra) : '(en blanco)'}</span></div>${pies[i]}</div>`).join('')}</div>`;
-      M.pinta(`<div class="tarjeta pregunta">${esc(d.texto)}</div>`); M.suena('pregunta'); M.di(d.texto, 'chispa', [d.oye]);
-      await M.pausa(4); await M.hastaCallar();
+    async function duelo(d, mult, num) {
+      // Todo el duelo es una sola escena: se pinta una vez y se va descubriendo.
+      M.pinta(`<div class="tarjeta pregunta sola" data-num="${num}">${esc(d.texto)}</div><div class="duelo">${[0, 1].map(i =>
+        `<div class="resp espera" style="--d:${i ? -1 : 1}"><div class="tarjeta mano"><span>${d.r[i] ? resalta(d.r[i], d.palabra) : '(en blanco)'}</span><b class="suma" hidden>0</b></div><div class="votos"></div>${autor(d.par[i])}</div>`).join('')}</div>`);
+      M.suena('pregunta'); M.di(d.texto, 'chispa', [d.oye]);
+      const R = [...document.querySelectorAll('.duelo .resp')], S = R.map(x => x.querySelector('.suma'));
+      await M.pausa(2.5); await M.hastaCallar();
       if (!d.r[0] && !d.r[1]) { M.pinta(`<h2>Nadie contestó «${esc(d.texto)}»</h2><p>Qué silencio tan incómodo.</p>`); dice(PRESENTADOR.nadie); return M.pausa(4); }
-      const vacio = d.r.findIndex(x => !x);
+      await M.funcion(async t => {
+        await t(.8); $('.sola')?.classList.remove('sola'); await t(.7);
+        for (const i of [0, 1]) { R[i].classList.replace('espera', 'sale'); M.pop(i * 4); await t(2 + d.r[i].length * .03); } // un momento para leer y reírse
+      });
+      R.forEach(x => x.classList.replace('espera', 'sale'));
+      const vacio = d.r.findIndex(x => !x), iguales = vacio < 0 && plano(d.r[0]) === plano(d.r[1]);
       const premio = [0, 0], votos = [[], []]; let chispazo = false;
       if (vacio >= 0) premio[1 - vacio] = 500 * mult;
-      else if (plano(d.r[0]) === plano(d.r[1])) premio[0] = premio[1] = 500 * mult;
+      else if (iguales) premio[0] = premio[1] = 500 * mult;
       else {
-        M.pinta(cuerpo()); dice(uno(A_VOTAR));
+        dice(uno(A_VOTAR));
         const votan = J.filter(j => !d.par.includes(j));
         const v = await M.pedir({
           quienes: votan, seg: 20, gracias: 'Voto recibido.', validar: x => x === 0 || x === 1 ? x : undefined,
@@ -84,11 +102,32 @@ export default {
         if (total > 1 && g >= 0) { chispazo = true; premio[g] += 500 * mult; }
       }
       d.par.forEach((j, i) => suma(j, premio[i]));
-      const gana = premio[0] === premio[1] ? -1 : premio[0] > premio[1] ? 0 : 1;
-      M.pinta(cuerpo([0, 1].map(i => i === gana ? 'gana' : ''), [0, 1].map(i => autor(d.par[i], premio[i]) + `<div class="votos">${votos[i].map(j => bicho(j.av)).join('')}</div>`))
-        + (chispazo ? `<div class="chispazo">${dibujo('chispa')}¡Chispazo! Votación unánime</div>` : ''));
-      M.suena(chispazo ? 'final' : 'bien'); if (chispazo) dice(PRESENTADOR.chispazo);
-      await M.pausa(chispazo ? 8 : 6.5);
+      const gana = premio[0] === premio[1] ? -1 : premio[0] > premio[1] ? 0 : 1, total = votos[0].length + votos[1].length;
+      await M.hastaCallar();
+      await M.funcion(async t => {
+        // Los votos caen de uno en uno, alternados, para que no se sepa quién gana hasta el final.
+        const para = M.redoble('redoble'), cola = [0, 1].map(i => mezclar(votos[i])), va = [0, 0], menos = gana === 0 ? 1 : 0;
+        for (let k = 0; k < total; k++) {
+          const i = cola[menos].length && (k % 2 === 0 || !cola[1 - menos].length) ? menos : 1 - menos, antes = va[i];
+          va[i] = votos[i].length - cola[i].length + 1; const punto = n => Math.round(1000 * mult * n / total / 10) * 10;
+          R[i].querySelector('.votos').insertAdjacentHTML('beforeend', bicho(cola[i].pop().av)); S[i].hidden = false; cuenta(S[i], punto(antes), punto(va[i]), 350, n => '+' + n); M.pop(k * 2);
+          await t(Math.max(.45, Math.min(.85, 4.5 / total)));
+        }
+        await t(total ? 1 : 1.6); para();
+        if (gana < 0) {
+          R.forEach(x => x.classList.add('topa')); await t(.35); M.efecto('empujon');
+          $('.duelo')?.insertAdjacentHTML('beforeend', `<div class="aviso">${iguales ? '¡Pensaron lo mismo!' : total ? '¡Empate!' : 'Nadie votó'}</div>`);
+        } else {
+          // Quien gana toma impulso, saca a la otra de la pantalla y se queda en el centro con la corona.
+          R[gana].classList.add('empuja'); R[1 - gana].classList.add('vuela'); await t(.5); M.efecto('empujon'); await t(.75);
+          R[1 - gana].className = 'resp ida'; R[gana].classList.add('gana'); R[gana].insertAdjacentHTML('afterbegin', dibujo('corona', 'corona')); M.efecto('golpe');
+          $('.duelo')?.insertAdjacentHTML('beforeend', `<div class="perdio ${gana ? '' : 'der'}">${autor(d.par[1 - gana], premio[1 - gana])}</div>`);
+        }
+        R.forEach((x, i) => { x.classList.add('firma'); S[i].hidden = false; S[i].textContent = '+' + premio[i]; });
+        if (chispazo) { await t(.9); $('#mesa').insertAdjacentHTML('beforeend', `<div class="chispazo">${dibujo('chispa')}¡Chispazo! Votación unánime</div>`); M.efecto('aplauso'); dice(PRESENTADOR.chispazo); }
+        else if (total) { await t(.5); M.efecto('aplauso', .5); }
+      });
+      await M.pausa(chispazo ? 5 : 4); await M.hastaCallar();
     }
 
     async function refran() {
@@ -97,9 +136,13 @@ export default {
       const resp = await escribir('El refrán roto', `Todos terminan el mismo refrán, pero a su manera: «${r}»`, [PRESENTADOR.refran, r], () => [{ pregunta: r, palabra: '' }], 70);
       const hay = mezclar(J.filter(j => resp.get(j.id)?.[0]).map(j => ({ j, t: resp.get(j.id)[0], n: 0 })));
       if (!hay.length) return;
-      const pinta = fin => M.pinta(`<div class="tarjeta pregunta">${esc(r)}</div><div class="rejilla" style="--n:${Math.min(4, hay.length > 4 ? Math.ceil(hay.length / 2) : hay.length)}">${hay.map(h =>
-        `<div class="resp ${fin && h.n === Math.max(...hay.map(x => x.n)) && h.n ? 'gana' : ''}"><div class="tarjeta"><div class="mano">${esc(h.t)}</div>${fin ? `<small>${esc(h.j.nombre)}: ${h.n} ${h.n === 1 ? 'chispa' : 'chispas'}, +${h.n * vale}</small>` : ''}</div></div>`).join('')}</div>${fin ? '' : '<p>Reparte tres chispas entre las que más te gusten.</p>'}`);
-      pinta(false); if (hay.length > 1) dice(PRESENTADOR.repartir);
+      M.pinta(`<div class="tarjeta pregunta">${esc(r)}</div><div class="rejilla" style="--n:${Math.min(4, hay.length > 4 ? Math.ceil(hay.length / 2) : hay.length)}">${hay.map(h =>
+        `<div class="resp espera"><div class="tarjeta"><div class="mano">${esc(h.t)}</div><small>&nbsp;</small></div></div>`).join('')}</div><p>${hay.length > 1 ? 'Reparte tres chispas entre las que más te gusten.' : 'Una sola respuesta. Gana por insistencia.'}</p>`);
+      hay.forEach((h, i) => { h.el = document.querySelectorAll('.rejilla .resp')[i]; });
+      await M.hastaCallar();
+      await M.funcion(async t => { await t(1); for (const [i, h] of hay.entries()) { h.el.classList.replace('espera', 'sale'); M.pop(i); await t(Math.max(1.2, 2.6 - hay.length * .15)); } });
+      hay.forEach(h => h.el.classList.replace('espera', 'sale'));
+      if (hay.length > 1) dice(PRESENTADOR.repartir);
       if (hay.length > 1) {
         const votos = await M.pedir({
           quienes: J, seg: 45, gracias: 'Chispas repartidas.',
@@ -108,8 +151,18 @@ export default {
         });
         for (const d of votos.values()) d.forEach(v => hay[v].n++);
       }
-      hay.sort((a, b) => b.n - a.n).forEach(h => suma(h.j, h.n * vale));
-      pinta(true); M.suena('bien'); await M.pausa(11);
+      hay.forEach(h => suma(h.j, h.n * vale));
+      const mejor = Math.max(...hay.map(h => h.n)), ganan = hay.filter(h => h.n && h.n === mejor);
+      await M.hastaCallar();
+      await M.funcion(async t => {
+        const pie = h => { h.el.querySelector('small').textContent = `${h.j.nombre}: ${h.n} ${h.n === 1 ? 'chispa' : 'chispas'}, +${h.n * vale}`; };
+        $('#mesa>p')?.classList.add('espera'); const para = M.redoble('redoble'); await t(1);
+        for (const [i, h] of hay.filter(h => !ganan.includes(h)).sort((a, b) => a.n - b.n).entries()) { pie(h); h.el.classList.add('apagada'); M.pop(i); await t(.8); }
+        await t(1.4); para();
+        ganan.forEach(h => { pie(h); h.el.classList.add('gana'); h.el.insertAdjacentHTML('afterbegin', dibujo('corona', 'corona')); });
+        if (ganan.length) { M.efecto('golpe'); await t(.5); M.efecto('aplauso'); }
+      });
+      await M.pausa(7);
     }
 
     M.pinta(`<h1>${titulo('chispa')}</h1>${dibujo('risa', 'media')}`); M.celulares({ tipo: 'espera', titulo: 'Prepárate', texto: 'Ve pensando en algo gracioso.' }); M.suena('final');
@@ -120,9 +173,16 @@ export default {
     await ronda(2); dice(PRESENTADOR.vamos); await marcador('Así vamos');
     await refran();
     const max = Math.max(...puntos.values()), g = J.filter(j => puntos.get(j.id) === max);
+    // Van saliendo de escena, del último lugar hacia arriba, hasta que queda quien ganó.
+    await M.funcion(async t => {
+      M.pinta(`<h1>¿Quién ganó?</h1><div class="fila finalistas">${J.map(j => M.persona(j)).join('')}</div>`);
+      const para = M.redoble('redoble'); await t(1.8);
+      for (const j of J.filter(j => !g.includes(j)).sort((a, b) => puntos.get(a.id) - puntos.get(b.id))) { $(`#mesa .persona[data-id="${CSS.escape(j.id)}"]`)?.classList.add('cae'); M.efecto('caida', .5); await t(1); }
+      await t(1); para(); M.efecto('golpe'); M.efecto('aplauso');
+    });
     M.celulares(j => ({ tipo: 'espera', titulo: g.includes(j) ? '¡Ganaste!' : 'Fin del juego', texto: `Hiciste ${puntos.get(j.id)} puntos.` }));
     M.pinta(`<h1>${g.length > 1 ? 'Empate de chispas' : 'Pura chispa'}</h1><div class="fila podio gana-todo">${dibujo('confeti', 'papelitos')}${dibujo('confeti', 'papelitos der')}${g.map(j => M.persona(j)).join('')}</div><p>${max} puntos</p>`);
-    M.suena('final'); M.di('¡Ganó ' + g.map(j => j.nombre).join(' y ') + '!', 'chispa', [PRESENTADOR.gana]);
-    await M.pausa(8); await marcador('Marcador final', 12);
+    M.di('¡Ganó ' + g.map(j => j.nombre).join(' y ') + '!', 'chispa', [PRESENTADOR.gana]);
+    await M.pausa(8); await marcador('Marcador final', 10);
   },
 };
