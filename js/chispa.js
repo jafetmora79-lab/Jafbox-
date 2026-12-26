@@ -2,7 +2,8 @@
 import { esc, mezclar, uno, bicho, plano, dibujo, titulo } from './comun.js';
 import { ponEscena } from './escenario.js';
 import { sinNombre } from './voces.js';
-import { FRASES, PALABRAS, REFRANES, PRESENTADOR, A_VOTAR } from './contenido.js';
+import { banco } from './temas.js';
+import { PRESENTADOR, A_VOTAR } from './contenido.js';
 
 const LARGO = 60;
 export const resalta = (texto, palabra) => {
@@ -40,7 +41,7 @@ export default {
 
     async function ronda(num) {
       const palabraDe = num === 2;
-      const orden = mezclar(J), textos = M.sacar(FRASES, 'frases', J.length, M.frases()), palabras = mezclar(PALABRAS);
+      const orden = mezclar(J), textos = M.sacar(banco('chispa', 'frases'), 'frases', J.length, M.frases()), palabras = mezclar(banco('chispa', 'palabras'));
       const duelos = textos.map((t, i) => {
         const par = [orden[i], orden[(i + 1) % J.length]], otros = J.filter(j => !par.includes(j));
         return { oye: sinNombre(t), texto: t.replaceAll('{jugador}', uno(otros).nombre), par, palabra: palabraDe ? palabras[i % palabras.length] : '', r: ['', ''] };
@@ -92,7 +93,7 @@ export default {
 
     async function refran() {
       const vale = Math.round(2400 / J.length / 50) * 50; // con más gente hay más chispas, así que cada una vale menos
-      const [r] = M.sacar(REFRANES, 'refranes', 1);
+      const [r] = M.sacar(banco('chispa', 'refranes'), 'refranes', 1);
       const resp = await escribir('El refrán roto', `Todos terminan el mismo refrán, pero a su manera: «${r}»`, [PRESENTADOR.refran, r], () => [{ pregunta: r, palabra: '' }], 70);
       const hay = mezclar(J.filter(j => resp.get(j.id)?.[0]).map(j => ({ j, t: resp.get(j.id)[0], n: 0 })));
       if (!hay.length) return;

@@ -7,6 +7,7 @@ import { opciones, precargaVoz, suena, di, calla, finDeVoz, fondo, tictac, volum
 import { pista, guardaPista, quitaPista } from './musica.js';
 import { mete, saca, contesta, esRobot } from './robots.js';
 import { montaEscenario, ponEscena } from './escenario.js';
+import { TEMAS, activo, prende } from './temas.js';
 import chispa from './chispa.js';
 import vela from './vela.js';
 
@@ -157,7 +158,7 @@ function sacar(banco, clave, n, propios = []) {
   let usados = new Set(guardado('usados-' + clave, []));
   const libres = a => mezclar(a.filter(x => !usados.has(x)));
   let s = [...libres(propios), ...libres(banco)].slice(0, n);
-  if (s.length < n) { usados = new Set(); s = [...s, ...mezclar(banco.filter(x => !s.includes(x)))].slice(0, n); }
+  if (s.length < n) { [...propios, ...banco].forEach(x => usados.delete(x)); s = [...s, ...mezclar(banco.filter(x => !s.includes(x)))].slice(0, n); }
   s.forEach(x => usados.add(x)); guardar('usados-' + clave, [...usados]);
   return mezclar(s);
 }
@@ -205,7 +206,7 @@ $('#mesa').addEventListener('click', e => {
 // ---------- Botones ----------
 const abreMenu = si => { $('#menu').hidden = !si; $('#b-menu').setAttribute('aria-expanded', si); };
 $('#b-menu').onclick = () => abreMenu($('#menu').hidden);
-addEventListener('click', e => { if (!e.target.closest('#menu,#b-menu') || e.target.closest('#b-frases,#b-musica,#b-prueba,#b-fin')) abreMenu(false); });
+addEventListener('click', e => { if (!e.target.closest('#menu,#b-menu') || e.target.closest('#b-frases,#b-temas,#b-musica,#b-prueba,#b-fin')) abreMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') abreMenu(false); });
 $('#b-saltar').onclick = () => despertar?.();
 $('#b-fin').onclick = () => { if (confirm('¿Terminar este juego y volver a la sala?')) { partida = null; despertar?.(); } };
@@ -221,6 +222,16 @@ $('#b-frases').onclick = () => {
   $('#t-frases').value = guardado('mis-frases', []).join('\n'); $('#t-trivia').value = guardado('mi-trivia', []).join('\n');
   $('#e-frases').textContent = ''; $('#d-frases').showModal();
 };
+// ---------- Paquetes ----------
+$('#b-temas').onclick = () => {
+  $('#l-temas').innerHTML = Object.entries(TEMAS).map(([j, g]) => `<fieldset><legend>${JUEGOS[j].nombre}</legend>${Object.entries(g).map(([k, x]) => `<label><input type="checkbox" data-tema="${j}.${k}" ${activo(j, k) ? 'checked' : ''}><span>${x.nombre}</span><small>${x.trivia ? `${x.trivia.length} preguntas` : `${x.frases?.length ?? 0} frases`}</small></label>`).join('')}</fieldset>`).join('');
+  $('#e-temas').textContent = ''; $('#d-temas').showModal();
+};
+$('#l-temas').addEventListener('change', e => {
+  const [j, k] = e.target.dataset.tema.split('.');
+  if (!e.target.checked && !Object.keys(TEMAS[j]).some(x => x !== k && activo(j, x))) { e.target.checked = true; $('#e-temas').textContent = 'Deja al menos un paquete en cada juego.'; return; }
+  prende(j, k, e.target.checked); $('#e-temas').textContent = '';
+});
 // ---------- Música ----------
 const hayPista = async () => { for (const li of document.querySelectorAll('#d-musica [data-pista]')) { const p = await pista(li.dataset.pista); li.querySelector('span').textContent = p ? p.nombre : 'Sin música'; li.querySelectorAll('button').forEach(b => { b.hidden = !p; }); } };
 const callaMuestra = () => { oyePista(); document.querySelectorAll('[data-oye]').forEach(b => { b.textContent = 'Escuchar'; }); };

@@ -153,3 +153,6 @@ dialog{border:.28rem solid var(--tinta);border-radius:1.8rem}dialog[open]{animat
 .pista span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pista label.boton{display:inline-block;margin:0;padding:.4rem 1.2rem;cursor:pointer}.pista input{position:absolute;opacity:0;width:1px;height:1px}
 .pista label.boton:focus-within{outline:.2rem solid var(--tinta);outline-offset:.2rem}.pista button{color:inherit;background:none;border:0;text-decoration:underline}.pista button[hidden]{display:none}#volumen{width:100%}
 #d-musica>p{margin-bottom:.9rem}#volumen{accent-color:var(--tomate)}
+.comentario{font-size:1.35rem;font-style:italic;max-width:46rem;padding:.6rem 1.4rem;border-radius:1.2rem;background:#4b2f86;color:#fff}
+#l-temas{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1rem}#l-temas fieldset{border:0;padding:0;min-width:0}#l-temas legend{font-weight:800;font-size:1.3rem;margin-bottom:.3rem}
+#l-temas label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8rem;margin:0;padding:.75rem 0;border-top:.15rem solid rgba(34,23,43,.15);cursor:pointer}#l-temas input{width:1.6rem;height:1.6rem;accent-color:var(--tomate)}#l-temas small{font-weight:400}#e-temas:empty{display:none}#e-temas{margin-top:.8rem}

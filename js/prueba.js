@@ -3,7 +3,9 @@ import { $, esc, plano } from './comun.js';
 import { opciones, NOTAS, suena, di, habla, calla, finDeVoz, ambiente, hayTormenta, despiertaAudio, voces, ajustesVoz, guardaVoz, VOZ_BASE } from './audio.js';
 import { dicho, grabada, sinNombre } from './voces.js';
 import { montaEscenario } from './escenario.js';
-import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, FRASES, PALABRAS, REFRANES, TRIVIA, VERDAD } from './contenido.js';
+import { CONDESA, PULLAS, PRESENTADOR, A_VOTAR, FRASES, VERDAD } from './contenido.js';
+import { TEMAS } from './temas.js';
+import { PAQUETES } from './paquetes.js';
 
 opciones.voz = true;
 addEventListener('pointerdown', despiertaAudio); addEventListener('click', despiertaAudio);
@@ -13,13 +15,16 @@ const ejemplo = t => t.replaceAll('{nombres}', 'Ana y Leo').replaceAll('{n}', '7
 const GRUPOS = {
   'Condesa': ['condesa', Object.entries(CONDESA).map(([k, t]) => [ejemplo(t), k, dicho(k, 7)])],
   'Burlas': ['condesa', PULLAS.map(t => [t])],
+  ...Object.fromEntries(Object.entries(PAQUETES).map(([k, g]) => ['Comentarios ' + k, ['condesa', Object.entries(g).flatMap(([m, a]) => a.map(t => [ejemplo(t), m, sinNombre(t)]))]])),
   'Presentador': ['chispa', [...Object.values(PRESENTADOR), ...A_VOTAR].map(t => [t])],
-  'Frases': ['chispa', FRASES.map(t => [ejemplo(t), t.includes('{jugador}') ? 'usa el nombre de un jugador' : '', sinNombre(t)])],
-  'Palabras': ['chispa', PALABRAS.map(t => [t])],
-  'Refranes': ['chispa', REFRANES.map(t => [t])],
-  'Trivia': ['condesa', TRIVIA.map(l => { const [p, ok, ...mal] = l.split('|'); return [p, `${ok} (correcta) · ${mal.join(' · ')}`]; })],
+  ...Object.fromEntries(Object.values(TEMAS.chispa).flatMap(x => [
+    ['Frases: ' + x.nombre, ['chispa', (x.frases ?? []).map(t => [ejemplo(t), t.includes('{jugador}') ? 'usa el nombre de un jugador' : '', sinNombre(t)])]],
+    ['Palabras: ' + x.nombre, ['chispa', (x.palabras ?? []).map(t => [t])]],
+    ['Refranes: ' + x.nombre, ['chispa', (x.refranes ?? []).map(t => [t])]]])),
+  ...Object.fromEntries(Object.values(TEMAS.vela).map(x => ['Trivia: ' + x.nombre, ['condesa', x.trivia.map(l => { const [p, ok, ...mal] = l.split('|'); return [p, `${ok} (correcta) · ${mal.join(' · ')}`]; })]])),
   'Verdadero o falso': ['condesa', VERDAD.map(l => [l.slice(2), l[0] === 'V' ? 'Verdadero' : 'Falso'])],
 };
+for (const k in GRUPOS) if (!GRUPOS[k][1].length) delete GRUPOS[k];
 let grupo = 'Condesa', corrida = 0;
 
 // ---------- Voz ----------
@@ -56,7 +61,7 @@ function pintaLista() {
   const [quien, textos] = GRUPOS[grupo], q = plano($('#busca').value);
   const ver = textos.map((t, i) => [t, i]).filter(([t]) => !q || plano(t.join(' ')).includes(q));
   $('#grupos').innerHTML = Object.entries(GRUPOS).map(([k, g]) => `<button data-g="${k}" aria-pressed="${k === grupo}">${k} (${g[1].length})</button>`).join('');
-  $('#cuenta').textContent = ver.length ? '' : 'Nada coincide con la búsqueda.';
+  $('#cuenta').textContent = ver.length ? '' : textos.length ? 'Nada coincide con la búsqueda.' : 'Esta lista todavía está vacía.';
   $('#lista').innerHTML = ver.map(([[t, nota, oye = t], i]) => `<li value="${i + 1}" data-i="${i}"><button aria-label="Escuchar: ${esc(t)}">Oír</button><div>${esc(t)}${nota ? `<small>${esc(nota)}</small>` : ''}${quien && !grabada(oye, quien) ? '<small class="falta">Sin grabar: usa la voz del navegador</small>' : ''}</div></li>`).join('');
 }
 $('#grupos').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { corrida++; calla(); grupo = b.dataset.g; pintaLista(); } };

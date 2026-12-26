@@ -27,7 +27,11 @@ Para sacar a alguien, haz clic en su dibujo en la sala. Si un celular se recarga
 
 ## Agregar contenido
 
-Todo está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por el nombre de un jugador.
+Los paquetes (Videojuegos, Anime, Absurdos y familia…) están en `js/temas.js` y se prenden o apagan en la TV, en **Opciones → Paquetes**. El contenido original está en `js/contenido.js`, una línea por frase o pregunta. `{jugador}` se cambia por el nombre de un jugador.
+
+### Paquetes de comentarios
+
+`js/paquetes.js` tiene los comentarios de la condesa en La Última Vela, separados por momento: la trivia, cada prueba (espejo, polillas, reloj, puertas) y la caminata final. Pega una línea por comentario entre las comillas invertidas. Un paquete vacío no afecta el juego. Mientras una línea no esté grabada, sale escrita en la pantalla sin voz.
 
 ### Volver a grabar las voces
 
