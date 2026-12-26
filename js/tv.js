@@ -139,7 +139,7 @@ async function pedir({ quienes, vista, seg, validar = d => d, resto = MIRA, grac
   if (!quienes.length) return r;
   const ms = seg * 1000 * (lento ? 1.7 : 1);
   celulares(j => quienes.includes(j) ? vista(j) : resto);
-  finFase = Date.now() + ms; reloj(ms); if (!callado) tictac(ms);
+  finFase = Date.now() + ms; reloj(ms); tictac(ms, callado);
   const turno = fase;
   for (const j of quienes.filter(esRobot)) {
     const v = vista(j);
@@ -235,7 +235,7 @@ $('#l-temas').addEventListener('change', e => {
   prende(j, k, e.target.checked); $('#e-temas').textContent = '';
 });
 // ---------- Música ----------
-const hayPista = async () => { for (const li of document.querySelectorAll('#d-musica [data-pista]')) { const p = await pista(li.dataset.pista); li.querySelector('span').textContent = p ? p.nombre : 'Sin música'; li.querySelectorAll('button').forEach(b => { b.hidden = !p; }); } };
+const hayPista = async () => { for (const li of document.querySelectorAll('#d-musica [data-pista]')) { const p = await pista(li.dataset.pista); li.querySelector('span').textContent = p ? p.nombre : 'La del juego'; li.querySelector('[data-quita]').hidden = !p; } };
 const callaMuestra = () => { oyePista(); document.querySelectorAll('[data-oye]').forEach(b => { b.textContent = 'Escuchar'; }); };
 $('#d-musica').addEventListener('close', callaMuestra);
 $('#b-musica').onclick = () => { $('#volumen').value = volumen(); $('#e-musica').textContent = fallaMusica ? 'La última vez el navegador no pudo tocar la canción. Prueba con un archivo MP3.' : ''; hayPista(); $('#d-musica').showModal(); };

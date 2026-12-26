@@ -18,7 +18,7 @@ Juegos de fiesta originales, en español, para jugar en familia: una pantalla gr
 La primera persona en entrar elige el juego desde su celular (también se puede desde la TV). En la barra de la TV:
 
 - **Voz** lee todo en voz alta. La condesa y el presentador de Pura Chispa usan grabaciones (carpeta `voz/`); lo que no esté grabado usa la voz en español del navegador. Las respuestas de los jugadores no se leen.
-- **Música** pone una canción de fondo a cada juego. Se elige en la TV, se guarda solo en ese navegador y baja sola cuando alguien habla o mientras contestan.
+- **Música**: cada juego trae un tema y otra canción para cuando contestan (carpeta `musica/`, hechas con [ElevenLabs](https://elevenlabs.io)). En la TV se puede cambiar el tema por una canción propia, que se guarda solo en ese navegador. Baja sola cuando alguien habla.
 - **Tiempo: con calma** da 70 % más de tiempo.
 - **Nuestras preguntas** guarda frases y trivia de la familia en ese navegador; salen primero.
 - **Saltar** no espera a los que faltan.

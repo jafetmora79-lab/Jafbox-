@@ -22,7 +22,7 @@ export function despiertaAudio() {
   if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: suena aunque esté en silencio
   audio ??= new AudioContext(); audio.resume(); pidePermiso();
   // Si el juego empezó antes del primer toque, la música o la tormenta arrancan ahora.
-  if (juego && (banda.src ? !salida || banda.paused : juego === 'vela' && !tormenta)) fondo(juego);
+  if (juego && (banda.getAttribute('src') ? !salidas.tema || banda.paused : !lazos.tema && !tormenta)) fondo(juego);
 }
 
 // Ajustes de voz, compartidos entre el laboratorio y el juego por medio del navegador.
@@ -103,48 +103,86 @@ export function ambiente(si) {
 export const hayTormenta = () => !!tormenta;
 
 // ---------- Música y tictac ----------
+// Cada juego tiene dos canciones en musica/: su tema y otra para cuando contestan. Las dos dan vueltas sin parar
+// y solo se oye una a la vez. Si la familia elige su propia canción en la TV, reemplaza al tema.
+// Segundos que dura cada vuelta. El archivo trae medio segundo más, para que la unión no se note.
+const VUELTA = { vela: 47.9876, chispa: 45.0103, 'vela-responde': 48.0034, 'chispa-responde': 51.433 };
 // Volúmenes: siempre por debajo de la voz. El control de la TV los sube o los baja juntos.
-const NIVEL = { normal: .3, pensando: .17, hablando: .1 };
+const NIVEL = { normal: .3, pensando: .26, hablando: .1 };
 const banda = new Audio(); banda.loop = true;
-// Una canción dañada o en un formato que el navegador no entiende: vuelve la tormenta y se avisa en Música.
+// Una canción dañada o en un formato que el navegador no entiende: suena la del juego y se avisa en Música.
 export let fallaMusica = '';
-banda.onerror = () => { if (!banda.getAttribute('src')) return; fallaMusica = juego; if (juego === 'vela') ambiente(true); };
+banda.onerror = () => { if (!banda.getAttribute('src')) return; fallaMusica = juego; if (juego) ponLazo('tema', juego); };
 banda.onplaying = () => { fallaMusica = ''; };
-let salida = null, juego = null, conVoz = false, pensando = false, marcapasos = null;
+let juego = null, conVoz = false, pensando = false, callada = false, marcapasos = null;
+const salidas = {}, lazos = {}, rollos = new Map(); // por canal: 'tema' y 'responde'
 export const volumen = () => { try { return Number(localStorage.getItem('musica-volumen') ?? 1); } catch { return 1; } };
 export function ponVolumen(v) { try { localStorage.setItem('musica-volumen', v); } catch { /* modo privado */ } mezcla(); }
-export const nivelMusica = () => !juego || !opciones.sonido ? 0 : NIVEL[conVoz ? 'hablando' : pensando ? 'pensando' : 'normal'] * volumen();
-function mezcla() { if (salida) salida.gain.setTargetAtTime(nivelMusica(), audio.currentTime, conVoz ? .12 : .5); }
-// La música del juego k, o nada. Si la mansión no tiene música, suena la tormenta.
+export const nivelMusica = () => !juego || callada || !opciones.sonido ? 0 : NIVEL[conVoz ? 'hablando' : pensando ? 'pensando' : 'normal'] * volumen();
+// Qué canal se oye ahora.
+export const canal = () => pensando && lazos.responde?.suena ? 'responde' : 'tema';
+function mezcla() { for (const c in salidas) salidas[c].gain.setTargetAtTime(c === canal() ? nivelMusica() : 0, audio.currentTime, conVoz ? .12 : .4); }
+const rollo = n => {
+  if (!rollos.has(n)) rollos.set(n, fetch(`musica/${n}.mp3`).then(r => { if (!r.ok) throw new Error('Falta la canción ' + n); return r.arrayBuffer(); }).then(b => audio.decodeAudioData(b)).catch(e => { rollos.delete(n); throw e; }));
+  return rollos.get(n);
+};
+function quitaLazo(c) {
+  const l = lazos[c]; delete lazos[c]; if (!l?.suena) return;
+  l.sal.gain.setTargetAtTime(0, audio.currentTime, .12); l.suena.stop(audio.currentTime + .8);
+}
+async function ponLazo(c, n) {
+  if (!audio || lazos[c]?.n === n) return;
+  quitaLazo(c); const l = lazos[c] = { n };
+  try {
+    const buffer = await rollo(n); if (lazos[c] !== l) return;
+    const f = audio.createBufferSource(); l.sal = audio.createGain();
+    f.buffer = buffer; f.loop = true; f.loopStart = .2; f.loopEnd = .2 + VUELTA[n]; // la unión va dentro del medio segundo repetido
+    f.connect(l.sal).connect(salidas[c]); f.start(); l.suena = f; mezcla();
+  } catch {
+    if (lazos[c] !== l) return;
+    delete lazos[c]; if (c === 'tema' && juego === 'vela') ambiente(true); // sin música, suena la tormenta
+  }
+}
+// La música del juego k, o nada.
 export async function fondo(k) {
-  const nueva = juego !== k; juego = k; ambiente(false); mezcla();
+  const nueva = juego !== k; juego = k; ambiente(false);
+  if (nueva) { quitaLazo('tema'); quitaLazo('responde'); }
+  mezcla();
   const p = k && await pista(k); if (juego !== k) return;
-  if (!p) { banda.pause(); banda.removeAttribute('src'); if (k === 'vela') ambiente(true); return; }
-  if (audio && !salida) { salida = audio.createGain(); salida.gain.value = 0; banda.volume = 1; audio.createMediaElementSource(banda).connect(salida).connect(audio.destination); }
-  if (!salida) banda.volume = .1; // todavía nadie toca la pantalla
+  if (!p) { banda.pause(); banda.removeAttribute('src'); }
+  if (!k) return;
+  if (audio && !salidas.tema) {
+    for (const c of ['tema', 'responde']) { salidas[c] = audio.createGain(); salidas[c].gain.value = 0; salidas[c].connect(audio.destination); }
+    banda.volume = 1; audio.createMediaElementSource(banda).connect(salidas.tema);
+  }
+  ponLazo('responde', k + '-responde');
+  if (!p) { ponLazo('tema', k); return; }
+  quitaLazo('tema');
+  if (!audio) banda.volume = .1; // todavía nadie toca la pantalla
   if (banda.src !== p.url) banda.src = p.url;
   if (nueva) banda.currentTime = 0; // cada partida empieza desde el principio de la canción
   mezcla(); banda.play().catch(() => { /* empieza con el primer toque */ });
 }
-// Tictac mientras contestan; en los últimos cinco segundos va al doble. Sin argumento, se calla.
-export function tictac(ms) {
-  clearInterval(marcapasos); marcapasos = null; pensando = !!ms; mezcla();
-  if (!ms) return;
+// Mientras contestan suena la otra canción, con tictac en los últimos diez segundos (al doble en los últimos cinco).
+// mudo: ni música ni tictac, porque servirían para contar los segundos. Sin argumentos, vuelve el tema.
+export function tictac(ms, mudo = false) {
+  clearInterval(marcapasos); marcapasos = null; pensando = !!ms && !mudo; callada = mudo; mezcla();
+  if (!ms || mudo) return;
   const fin = Date.now() + ms; let n = 0;
   marcapasos = setInterval(() => {
-    n++; const prisa = fin - Date.now() < 5500;
-    if (Date.now() > fin) return clearInterval(marcapasos);
-    if ((!prisa && n % 2) || !opciones.sonido || !audio) return;
+    n++; const falta = fin - Date.now(), prisa = falta < 5500;
+    if (falta < 0) return clearInterval(marcapasos);
+    if (falta > 10500 || (!prisa && n % 2) || !opciones.sonido || !audio) return;
     const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime, tic = prisa ? n % 2 : n % 4 === 0;
     o.type = 'square'; o.frequency.setValueAtTime(tic ? 1500 : 1050, a); o.frequency.exponentialRampToValueAtTime(tic ? 700 : 480, a + .03);
     g.gain.setValueAtTime((prisa ? .09 : .05) * (conVoz ? .4 : 1), a); g.gain.exponentialRampToValueAtTime(.0005, a + .045);
     o.connect(g).connect(audio.destination); o.start(a); o.stop(a + .05);
   }, 500);
 }
-// Para comprobar una canción guardada desde la pantalla de Música. Sin argumento, se calla.
+// Para oír la canción de un juego desde la pantalla de Música. Sin argumento, se calla.
 const muestra = new Audio();
 export async function oyePista(k) {
-  muestra.pause(); const p = k && await pista(k); if (!p) return;
-  muestra.src = p.url; muestra.volume = Math.min(1, .35 * volumen()); await muestra.play();
+  muestra.pause(); if (!k) return; const p = await pista(k);
+  muestra.src = p ? p.url : `musica/${k}.mp3`; muestra.volume = Math.min(1, .35 * volumen()); await muestra.play();
 }
 export const oyendo = () => !muestra.paused;
